@@ -1,0 +1,77 @@
+let token = 0;
+let clip = null;
+let keepAlive = 0;
+
+function pickVoice() {
+  const voices = window.speechSynthesis?.getVoices?.() || [];
+  return (
+    voices.find((item) => /^ru([-_]|$)/i.test(item.lang) && /female|жен|irina|milena|katya/i.test(item.name)) ||
+    voices.find((item) => /^ru([-_]|$)/i.test(item.lang)) ||
+    null
+  );
+}
+
+function makeUtterance(text) {
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'ru-RU';
+  utterance.rate = 0.9;
+  utterance.pitch = 1.08;
+  const voice = pickVoice();
+  if (voice) utterance.voice = voice;
+  return utterance;
+}
+
+function pumpSpeech() {
+  window.clearInterval(keepAlive);
+  keepAlive = window.setInterval(() => {
+    if (!window.speechSynthesis?.speaking) {
+      window.clearInterval(keepAlive);
+      return;
+    }
+    window.speechSynthesis.pause();
+    window.speechSynthesis.resume();
+  }, 8000);
+}
+
+if (window.speechSynthesis) {
+  window.speechSynthesis.addEventListener('voiceschanged', () => {});
+}
+
+export function createSpeech() {
+  return {
+    cancel() {
+      token += 1;
+      window.clearInterval(keepAlive);
+      if (clip) {
+        clip.pause();
+        clip = null;
+      }
+      window.speechSynthesis?.cancel();
+    },
+    say(text, url) {
+      this.cancel();
+      const mine = token;
+      if (url) {
+        clip = new Audio(url);
+        clip.play().catch(() => {
+          if (mine !== token || !text) return;
+          clip = null;
+          window.speechSynthesis?.speak(makeUtterance(text));
+          pumpSpeech();
+        });
+        return;
+      }
+      if (!text || !window.speechSynthesis) return;
+      const speakNow = () => {
+        if (mine !== token) return;
+        window.speechSynthesis.speak(makeUtterance(text));
+        pumpSpeech();
+      };
+      speakNow();
+      window.requestAnimationFrame(() => {
+        if (mine !== token) return;
+        if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) speakNow();
+      });
+    },
+  };
+}
