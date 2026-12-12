@@ -1,0 +1,844 @@
+function rafLoop(step) {
+  let frame = 0;
+  let last = performance.now();
+  let running = true;
+  function tick(now) {
+    if (!running) return;
+    const dt = Math.min(0.034, (now - last) / 1000);
+    last = now;
+    step(dt);
+    frame = requestAnimationFrame(tick);
+  }
+  frame = requestAnimationFrame(tick);
+  return () => {
+    running = false;
+    cancelAnimationFrame(frame);
+  };
+}
+
+function session(ctx) {
+  const stops = [];
+  let done = false;
+  const api = {
+    add(fn) {
+      stops.push(fn);
+    },
+    finish() {
+      if (done || !ctx.alive()) return;
+      done = true;
+      ctx.play('fanfare');
+      ctx.confetti();
+      const id = window.setTimeout(() => {
+        if (ctx.alive()) ctx.gotoNext();
+      }, 1100);
+      stops.push(() => window.clearTimeout(id));
+    },
+    stop() {
+      stops.forEach((fn) => fn());
+    },
+  };
+  const onDev = () => api.finish();
+  ctx.screen.addEventListener('dev-finish', onDev);
+  stops.push(() => ctx.screen.removeEventListener('dev-finish', onDev));
+  return api;
+}
+
+function shell(ctx, title, hint) {
+  ctx.screen.innerHTML = `
+    <section class="play game-screen">
+      <p class="kicker game-title">${title}</p>
+      <div class="meter" aria-hidden="true"><i></i></div>
+      <div class="arena"></div>
+      <p class="hint">${hint}</p>
+    </section>`;
+  return {
+    root: ctx.screen.querySelector('.game-screen'),
+    arena: ctx.screen.querySelector('.arena'),
+    hint: ctx.screen.querySelector('.hint'),
+    meter: ctx.screen.querySelector('.meter i'),
+  };
+}
+
+function mountPigs(ctx) {
+  const play = session(ctx);
+  const view = shell(ctx, 'Прятки с миньонами', 'Поймай плюшевых свинок!');
+  view.meter.parentElement.hidden = true;
+  const spots = [
+    [16, 18], [62, 14], [38, 34], [74, 36],
+    [12, 52], [48, 58], [78, 62], [28, 74],
+  ];
+  let left = spots.length;
+  spots.forEach(([x, y], index) => {
+    const pig = document.createElement('button');
+    pig.type = 'button';
+    pig.className = 'pig';
+    pig.style.left = `${x}%`;
+    pig.style.top = `${y}%`;
+    pig.style.animationDelay = `${index * 0.12}s`;
+    pig.textContent = '🐷';
+    pig.setAttribute('aria-label', 'Миньон');
+    pig.addEventListener('click', () => {
+      if (pig.disabled) return;
+      pig.disabled = true;
+      pig.classList.add('gone');
+      ctx.play('pop');
+      const box = pig.getBoundingClientRect();
+      const stage = ctx.stage.getBoundingClientRect();
+      ctx.burst(box.left - stage.left + box.width / 2, box.top - stage.top + box.height / 2, 12);
+      left -= 1;
+      view.hint.textContent = left ? `Осталось ${left}` : 'Все разлетелись!';
+      if (!left) play.finish();
+    });
+    view.arena.append(pig);
+  });
+  return play.stop;
+}
+
+function mountRunner(ctx) {
+  const play = session(ctx);
+  const view = shell(ctx, 'Полёт над землёй', 'Нажимай — Мехринур взлетает выше!');
+  const canvas = document.createElement('canvas');
+  canvas.className = 'game-canvas';
+  view.arena.append(canvas);
+  const context = canvas.getContext('2d');
+  const state = {
+    y: 0,
+    vy: 0,
+    ready: false,
+    progress: 0,
+    speed: 1,
+    slow: 0,
+    obstacles: [],
+    spawn: 0,
+  };
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!state.ready && rect.height > 0) {
+      state.y = rect.height * 0.62;
+      state.ready = true;
+    }
+  }
+  resize();
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+  play.add(() => observer.disconnect());
+
+  const jump = () => {
+    if (!state.ready || state.progress >= 1) return;
+    state.vy = -720;
+    ctx.play('whoosh');
+  };
+  view.root.addEventListener('pointerdown', jump);
+  play.add(() => view.root.removeEventListener('pointerdown', jump));
+
+  play.add(rafLoop((dt) => {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (width < 2 || height < 2 || state.progress >= 1) return;
+    const base = height * 0.62;
+    state.slow = Math.max(0, state.slow - dt);
+    state.speed = state.slow > 0 ? 0.42 : 1;
+    state.progress = Math.min(1, state.progress + (dt / 18) * (0.72 + 0.28 * state.speed));
+    view.meter.style.width = `${state.progress * 100}%`;
+    state.vy += 1500 * dt;
+    state.y += state.vy * dt;
+    if (state.y > base) {
+      state.y = base;
+      state.vy = 0;
+    }
+    state.spawn -= dt;
+    if (state.spawn <= 0) {
+      state.obstacles.push({
+        x: width + 20,
+        emoji: Math.random() < 0.5 ? '🪵' : '❄️',
+        hit: false,
+      });
+      state.spawn = 1.15 + Math.random() * 0.7;
+    }
+    state.obstacles.forEach((item) => {
+      item.x -= 220 * state.speed * dt;
+      const px = width * 0.28;
+      const nearX = Math.abs(item.x - px) < 36;
+      const low = state.y > base - 28;
+      if (nearX && low && !item.hit) {
+        item.hit = true;
+        state.slow = 0.55;
+        ctx.play('nudge');
+        ctx.floatText(px, state.y - 30, '✨');
+      }
+    });
+    state.obstacles = state.obstacles.filter((item) => item.x > -40);
+    context.clearRect(0, 0, width, height);
+    context.fillStyle = 'rgba(255,255,255,0.18)';
+    context.fillRect(0, height * 0.78, width, 3);
+    context.font = '34px "Segoe UI Emoji", serif';
+    context.textAlign = 'center';
+    state.obstacles.forEach((item) => {
+      context.fillText(item.emoji, item.x, base + 16);
+    });
+    context.font = '46px "Segoe UI Emoji", serif';
+    context.fillText('👸', width * 0.28, state.y);
+    if (state.progress >= 1) {
+      view.hint.textContent = 'Богатое королевство!';
+      play.finish();
+    }
+  }));
+  return play.stop;
+}
+
+function mountCrystals(ctx) {
+  const play = session(ctx);
+  const view = shell(ctx, 'Прорыв в пещере', 'Разбей ледяные камни!');
+  view.meter.parentElement.hidden = true;
+  const spots = [
+    [18, 16], [58, 12], [36, 32], [76, 30],
+    [14, 50], [46, 48], [72, 58], [30, 72], [62, 76],
+  ];
+  let left = spots.length;
+  spots.forEach(([x, y], index) => {
+    const rock = document.createElement('button');
+    rock.type = 'button';
+    rock.className = 'crystal';
+    rock.style.left = `${x}%`;
+    rock.style.top = `${y}%`;
+    rock.textContent = index % 2 ? '💎' : '🧊';
+    rock.setAttribute('aria-label', 'Кристалл');
+    rock.addEventListener('click', () => {
+      if (rock.disabled) return;
+      rock.disabled = true;
+      rock.classList.add('gone');
+      ctx.play('bell');
+      const box = rock.getBoundingClientRect();
+      const stage = ctx.stage.getBoundingClientRect();
+      ctx.burst(box.left - stage.left + box.width / 2, box.top - stage.top + box.height / 2, 14);
+      left -= 1;
+      view.hint.textContent = left ? 'Ещё искорки!' : 'Путь открыт!';
+      if (!left) play.finish();
+    });
+    view.arena.append(rock);
+  });
+  return play.stop;
+}
+
+function mountLocks(ctx) {
+  const play = session(ctx);
+  const view = shell(ctx, 'Волшебные замки', 'Нажми ключ или перетащи его к замку своего цвета');
+  view.meter.parentElement.hidden = true;
+  const colors = [
+    { id: 'red', name: 'Красный', color: '#e23d4a' },
+    { id: 'blue', name: 'Синий', color: '#3d7eff' },
+    { id: 'gold', name: 'Золотой', color: '#f0c14a' },
+  ];
+  const locks = document.createElement('div');
+  locks.className = 'lock-row';
+  const keys = document.createElement('div');
+  keys.className = 'key-row';
+  view.arena.append(locks, keys);
+  const lockEls = {};
+  colors.forEach((item) => {
+    const lock = document.createElement('div');
+    lock.className = 'lock';
+    lock.dataset.color = item.id;
+    lock.style.setProperty('--c', item.color);
+    lock.textContent = '🔒';
+    lock.setAttribute('aria-label', `${item.name} замок`);
+    locks.append(lock);
+    lockEls[item.id] = lock;
+  });
+  let open = 0;
+  const shuffled = [...colors].sort(() => Math.random() - 0.5);
+  shuffled.forEach((item) => {
+    const key = document.createElement('button');
+    key.type = 'button';
+    key.className = 'key';
+    key.dataset.color = item.id;
+    key.style.setProperty('--c', item.color);
+    key.textContent = '🔑';
+    key.setAttribute('aria-label', `${item.name} ключ`);
+    keys.append(key);
+    let startX = 0;
+    let startY = 0;
+    let dragged = false;
+    const move = (event) => {
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      if (Math.hypot(dx, dy) > 8) dragged = true;
+      key.style.position = 'fixed';
+      key.style.left = `${event.clientX - 32}px`;
+      key.style.top = `${event.clientY - 32}px`;
+      key.style.zIndex = '30';
+    };
+    const up = (event) => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      key.style.pointerEvents = 'none';
+      const hit = document.elementFromPoint(event.clientX, event.clientY);
+      key.style.pointerEvents = '';
+      key.style.position = '';
+      key.style.left = '';
+      key.style.top = '';
+      const lock = hit?.closest?.('.lock');
+      if (!dragged || lock?.dataset.color === item.id) {
+        unlock(item.id, key);
+        return;
+      }
+      key.classList.remove('wobble');
+      void key.offsetWidth;
+      key.classList.add('wobble');
+      ctx.play('nudge');
+    };
+    key.addEventListener('pointerdown', (event) => {
+      if (key.disabled) return;
+      dragged = false;
+      startX = event.clientX;
+      startY = event.clientY;
+      try { key.setPointerCapture(event.pointerId); } catch { /* synthetic */ }
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+    });
+    play.add(() => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    });
+  });
+
+  function unlock(id, key) {
+    const lock = lockEls[id];
+    if (!lock || lock.dataset.open === '1') return;
+    lock.dataset.open = '1';
+    lock.textContent = '🔓';
+    lock.classList.add('open');
+    key.disabled = true;
+    key.classList.add('gone');
+    ctx.play('bell');
+    open += 1;
+    view.hint.textContent = open === 3 ? 'Защитник свободен!' : 'Ещё замочек!';
+    if (open === 3) play.finish();
+  }
+  return play.stop;
+}
+
+function mountMage(ctx) {
+  const play = session(ctx);
+  const view = shell(ctx, 'Загадка Главного Мага', 'Сколько звёзд?');
+  view.meter.parentElement.hidden = true;
+  const rounds = [3, 5, 2];
+  let round = 0;
+  const stars = document.createElement('p');
+  stars.className = 'star-count';
+  const row = document.createElement('div');
+  row.className = 'choice-row';
+  view.arena.append(stars, row);
+
+  function optionsFor(answer) {
+    const bag = new Set([answer]);
+    const pool = [1, 2, 3, 4, 5].filter((value) => value !== answer);
+    while (bag.size < 3) bag.add(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    return [...bag].sort(() => Math.random() - 0.5);
+  }
+
+  function ask() {
+    const answer = rounds[round];
+    stars.textContent = '⭐'.repeat(answer);
+    row.replaceChildren();
+    view.hint.textContent = `Раунд ${round + 1} из 3. Сколько звёзд?`;
+    ctx.say(`Сколько звёзд?`);
+    optionsFor(answer).forEach((value) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'choice';
+      button.textContent = String(value);
+      if (value === answer) button.dataset.right = '1';
+      button.addEventListener('click', () => {
+        if (value !== answer) {
+          ctx.play('funny');
+          const right = row.querySelector('[data-right="1"]');
+          right.classList.remove('need');
+          void right.offsetWidth;
+          right.classList.add('need');
+          view.hint.textContent = `Их ${answer}! Нажми ${answer}.`;
+          ctx.say(`Их ${answer}! Нажми ${answer}.`);
+          return;
+        }
+        ctx.play('bell');
+        round += 1;
+        if (round >= rounds.length) {
+          view.hint.textContent = 'Маг побеждён смекалкой!';
+          play.finish();
+          return;
+        }
+        ask();
+      });
+      row.append(button);
+    });
+  }
+  ask();
+  return play.stop;
+}
+
+function mountMoon(ctx) {
+  const play = session(ctx);
+  const view = shell(ctx, 'Полёт на Кобальте и Юане', 'Нажимай, чтобы собрать игрушки');
+  const canvas = document.createElement('canvas');
+  canvas.className = 'game-canvas';
+  view.arena.append(canvas);
+  const context = canvas.getContext('2d');
+  const goal = 13;
+  const state = { x: 0, y: 0, vx: 0, vy: -40, got: 0, items: [], spawn: 0.2, ready: false };
+  const toys = ['🔴', '🔵', '🟡', '🎀', '🔔', '🍬', '⭐'];
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!state.ready && rect.width > 0) {
+      state.x = rect.width * 0.5;
+      state.y = rect.height * 0.72;
+      state.ready = true;
+    }
+  }
+  resize();
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+  play.add(() => observer.disconnect());
+
+  const steer = (event) => {
+    if (state.got >= goal) return;
+    const rect = canvas.getBoundingClientRect();
+    const tx = event.clientX - rect.left;
+    state.vx += tx < state.x ? -90 : 90;
+    state.vy = -280;
+    ctx.play('whoosh');
+  };
+  view.root.addEventListener('pointerdown', steer);
+  play.add(() => view.root.removeEventListener('pointerdown', steer));
+
+  play.add(rafLoop((dt) => {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (width < 2 || state.got >= goal) return;
+    state.vx *= 0.92;
+    state.vy = Math.min(-30, state.vy + 80 * dt);
+    state.x = Math.max(36, Math.min(width - 36, state.x + state.vx * dt));
+    state.y = Math.max(height * 0.28, Math.min(height * 0.78, state.y + state.vy * dt));
+    state.spawn -= dt;
+    if (state.spawn <= 0 && state.items.length < 5) {
+      const near = Math.random() < 0.45;
+      state.items.push({
+        x: near ? state.x + (Math.random() * 80 - 40) : 30 + Math.random() * (width - 60),
+        y: -20,
+        emoji: toys[Math.floor(Math.random() * toys.length)],
+      });
+      state.spawn = 0.85;
+    }
+    const kept = [];
+    state.items.forEach((item) => {
+      item.y += 150 * dt;
+      const hit = Math.abs(item.x - state.x) < 54 && Math.abs(item.y - state.y) < 54;
+      if (hit) {
+        state.got += 1;
+        ctx.play('bell');
+        return;
+      }
+      if (item.y < height + 30) kept.push(item);
+    });
+    state.items = kept;
+    view.meter.style.width = `${(state.got / goal) * 100}%`;
+    view.hint.textContent = `Игрушки ${state.got} / ${goal}`;
+    context.clearRect(0, 0, width, height);
+    context.font = '28px "Segoe UI Emoji", serif';
+    context.textAlign = 'center';
+    state.items.forEach((item) => context.fillText(item.emoji, item.x, item.y));
+    context.font = '40px "Segoe UI Emoji", serif';
+    context.fillText('🦄', state.x - 28, state.y + 8);
+    context.fillText('🦄', state.x + 28, state.y + 8);
+    context.font = '34px "Segoe UI Emoji", serif';
+    context.fillText('👸', state.x, state.y + 34);
+    if (state.got >= goal) {
+      view.hint.textContent = 'Луна всё ближе!';
+      play.finish();
+    }
+  }));
+  return play.stop;
+}
+
+function mountRabbit(ctx) {
+  const play = session(ctx);
+  const view = shell(ctx, 'Поймай Генерала Зайца', 'Нажми на зайца 5 раз');
+  view.meter.parentElement.hidden = true;
+  const tree = document.createElement('div');
+  tree.className = 'center-tree';
+  tree.textContent = '🎄';
+  const rabbit = document.createElement('button');
+  rabbit.type = 'button';
+  rabbit.className = 'rabbit';
+  rabbit.textContent = '🐰';
+  rabbit.setAttribute('aria-label', 'Генерал Заяц');
+  view.arena.append(tree, rabbit);
+  let hits = 0;
+  const spots = [
+    [12, 20], [68, 16], [8, 58], [70, 62], [40, 70], [58, 36], [22, 40],
+  ];
+  let spot = 0;
+  const hop = () => {
+    const [x, y] = spots[spot % spots.length];
+    spot += 1;
+    rabbit.style.left = `${x}%`;
+    rabbit.style.top = `${y}%`;
+  };
+  hop();
+  const timer = window.setInterval(hop, 900);
+  play.add(() => window.clearInterval(timer));
+  rabbit.addEventListener('click', () => {
+    hits += 1;
+    ctx.play('pop');
+    view.meter.parentElement.hidden = false;
+    view.meter.style.width = `${(hits / 5) * 100}%`;
+    view.hint.textContent = hits < 5 ? `Ещё ${5 - hits}!` : 'Звезда наша!';
+    hop();
+    if (hits >= 5) {
+      rabbit.classList.add('gone');
+      const star = document.createElement('div');
+      star.className = 'big-star';
+      star.textContent = '⭐';
+      view.arena.append(star);
+      play.finish();
+    }
+  });
+  return play.stop;
+}
+
+function mountTree(ctx) {
+  const play = session(ctx);
+  const view = shell(ctx, 'Наряди Лунную Ёлку', 'Нажми игрушку — она повиснет на ветке');
+  view.meter.parentElement.hidden = true;
+  view.arena.classList.add('tree-arena');
+  const tree = document.createElement('div');
+  tree.className = 'fir';
+  tree.innerHTML = '<span class="fir-body">🎄</span><div class="slots"></div><div class="lights"></div>';
+  const tray = document.createElement('div');
+  tray.className = 'tray';
+  view.arena.append(tree, tray);
+  const slotBox = tree.querySelector('.slots');
+  const lights = tree.querySelector('.lights');
+  for (let index = 0; index < 10; index += 1) {
+    const bulb = document.createElement('i');
+    bulb.style.left = `${18 + (index % 5) * 16}%`;
+    bulb.style.top = `${22 + Math.floor(index / 5) * 28}%`;
+    lights.append(bulb);
+  }
+  const layout = [
+    { x: 50, y: 10, star: true },
+    { x: 30, y: 28 },
+    { x: 70, y: 30 },
+    { x: 22, y: 48 },
+    { x: 50, y: 46 },
+    { x: 78, y: 50 },
+    { x: 34, y: 66 },
+    { x: 66, y: 66 },
+  ];
+  layout.forEach((spot) => {
+    const slot = document.createElement('div');
+    slot.className = 'slot';
+    slot.style.left = `${spot.x}%`;
+    slot.style.top = `${spot.y}%`;
+    if (spot.star) slot.dataset.star = '1';
+    slotBox.append(slot);
+  });
+  const toys = ['🔴', '🔵', '🟡', '🟢', '🎀', '🔔', '🍬'];
+  let hung = 0;
+
+  function firstBranch() {
+    return [...slotBox.children].find((slot) => !slot.dataset.star && !slot.dataset.filled);
+  }
+  function starSlot() {
+    return slotBox.querySelector('[data-star="1"]');
+  }
+  function hang(slot, emoji) {
+    slot.dataset.filled = '1';
+    slot.textContent = emoji;
+    ctx.play('bell');
+    hung += 1;
+    view.hint.textContent = hung < 7 ? `Игрушек на ёлке: ${hung}` : 'Теперь звезда на макушку!';
+    if (hung === 7) addStar();
+    if (hung === 8) {
+      tree.classList.add('lit');
+      view.hint.textContent = 'Ёлка зажглась!';
+      ctx.play('magic');
+      play.finish();
+    }
+  }
+  function addToy(emoji, star) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'toy';
+    button.textContent = emoji;
+    button.setAttribute('aria-label', star ? 'Звезда' : 'Игрушка');
+    tray.append(button);
+    let startX = 0;
+    let startY = 0;
+    let moved = false;
+    const move = (event) => {
+      if (Math.hypot(event.clientX - startX, event.clientY - startY) > 8) moved = true;
+      button.style.position = 'fixed';
+      button.style.left = `${event.clientX - 28}px`;
+      button.style.top = `${event.clientY - 28}px`;
+      button.style.zIndex = '30';
+    };
+    const up = (event) => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      button.style.pointerEvents = 'none';
+      const hit = document.elementFromPoint(event.clientX, event.clientY);
+      button.style.pointerEvents = '';
+      button.style.position = '';
+      button.style.left = '';
+      button.style.top = '';
+      let slot = null;
+      if (moved) {
+        const target = hit?.closest?.('.slot');
+        const ok = target && !target.dataset.filled && (star ? target.dataset.star : !target.dataset.star);
+        slot = ok ? target : null;
+        if (!slot) {
+          button.classList.remove('wobble');
+          void button.offsetWidth;
+          button.classList.add('wobble');
+          ctx.play('nudge');
+          return;
+        }
+      } else {
+        slot = star ? starSlot() : firstBranch();
+      }
+      if (!slot || slot.dataset.filled) return;
+      button.remove();
+      hang(slot, emoji);
+    };
+    button.addEventListener('pointerdown', (event) => {
+      moved = false;
+      startX = event.clientX;
+      startY = event.clientY;
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+    });
+    play.add(() => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    });
+  }
+  toys.forEach((emoji) => addToy(emoji, false));
+  function addStar() {
+    addToy('⭐', true);
+  }
+  return play.stop;
+}
+
+function mountRope(ctx) {
+  const play = session(ctx);
+  const view = shell(ctx, 'Переход по канату', 'Нажимай, чтобы держать равновесие');
+  const rope = document.createElement('div');
+  rope.className = 'rope';
+  const hero = document.createElement('div');
+  hero.className = 'rope-hero';
+  hero.textContent = '👸';
+  view.arena.append(rope, hero);
+  let tilt = 0;
+  let time = 0;
+  let progress = 0;
+  let grabCool = 0;
+  const tap = () => {
+    tilt *= 0.35;
+    ctx.play('whoosh');
+  };
+  view.root.addEventListener('pointerdown', tap);
+  play.add(() => view.root.removeEventListener('pointerdown', tap));
+  play.add(rafLoop((dt) => {
+    if (progress >= 1) return;
+    time += dt;
+    grabCool = Math.max(0, grabCool - dt);
+    const wind = Math.sin(time * 1.4) * 22 + Math.sin(time * 0.6) * 10;
+    tilt += (wind - tilt) * Math.min(1, dt * 1.4);
+    if (Math.abs(tilt) > 26 && grabCool <= 0) {
+      tilt *= 0.25;
+      grabCool = 0.85;
+      hero.classList.add('grab');
+      window.setTimeout(() => hero.classList.remove('grab'), 280);
+      ctx.play('pop');
+    }
+    progress = Math.min(1, progress + dt / 18);
+    hero.style.transform = `translateX(-50%) rotate(${tilt.toFixed(2)}deg)`;
+    view.meter.style.width = `${progress * 100}%`;
+    if (progress >= 1) {
+      view.hint.textContent = 'Логово совсем рядом!';
+      play.finish();
+    }
+  }));
+  return play.stop;
+}
+
+function mountProton(ctx) {
+  const play = session(ctx);
+  const view = shell(ctx, 'Почини Протон', 'Нажимай на светящиеся частицы');
+  view.meter.parentElement.hidden = true;
+  view.arena.classList.add('proton-arena');
+  const core = document.createElement('div');
+  core.className = 'core';
+  core.textContent = '⚛️';
+  view.arena.append(core);
+  const spots = [
+    [14, 22], [72, 16], [10, 58], [78, 54],
+    [28, 74], [68, 76], [46, 12], [18, 78],
+  ];
+  let left = spots.length;
+  spots.forEach(([x, y], index) => {
+    const bit = document.createElement('button');
+    bit.type = 'button';
+    bit.className = 'particle';
+    bit.style.left = `${x}%`;
+    bit.style.top = `${y}%`;
+    bit.style.animationDelay = `${index * 0.15}s`;
+    bit.textContent = '✨';
+    bit.setAttribute('aria-label', 'Частица');
+    bit.addEventListener('click', () => {
+      if (bit.disabled) return;
+      bit.disabled = true;
+      bit.classList.add('sucked');
+      ctx.play('magic');
+      left -= 1;
+      view.hint.textContent = left ? `Ещё ${left}` : 'Электроны закружились!';
+      if (!left) {
+        const ringA = document.createElement('i');
+        const ringB = document.createElement('i');
+        ringA.className = 'orbit a';
+        ringB.className = 'orbit b';
+        view.arena.append(ringA, ringB);
+        play.finish();
+      }
+    });
+    view.arena.append(bit);
+  });
+  return play.stop;
+}
+
+function mountBattle(ctx) {
+  const play = session(ctx);
+  const view = shell(ctx, 'Сила артефактов', 'Нажми на подсвеченный артефакт');
+  view.meter.parentElement.hidden = true;
+  const tools = [
+    { id: 'ring', emoji: '💍', name: 'Кольцо Света' },
+    { id: 'armor', emoji: '🛡️', name: 'Доспехи АвусиниВлачьКизи' },
+    { id: 'crystals', emoji: '💎', name: 'Термезий и Тандырий' },
+  ];
+  const steps = ['ring', 'armor', 'crystals', 'ring'];
+  let step = 0;
+  const row = document.createElement('div');
+  row.className = 'choice-row arts';
+  view.arena.append(row);
+  const buttons = {};
+  tools.forEach((tool) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'choice art';
+    button.innerHTML = `<span class="art-emoji">${tool.emoji}</span><span>${tool.name}</span>`;
+    button.addEventListener('click', () => choose(tool.id));
+    row.append(button);
+    buttons[tool.id] = button;
+  });
+  function mark() {
+    Object.entries(buttons).forEach(([id, button]) => {
+      button.classList.toggle('need', id === steps[step]);
+    });
+    view.hint.textContent = `Волна ${step + 1} из ${steps.length}`;
+  }
+  function choose(id) {
+    if (step >= steps.length) return;
+    if (id !== steps[step]) {
+      ctx.play('funny');
+      buttons[steps[step]].classList.remove('need');
+      void buttons[steps[step]].offsetWidth;
+      buttons[steps[step]].classList.add('need');
+      view.hint.textContent = 'Нажми на подсвеченный артефакт!';
+      ctx.say('Нажми на подсвеченный артефакт!');
+      return;
+    }
+    ctx.play('magic');
+    ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.4, 16);
+    step += 1;
+    view.meter.parentElement.hidden = false;
+    view.meter.style.width = `${(step / steps.length) * 100}%`;
+    if (step >= steps.length) {
+      view.hint.textContent = 'Атака отражена!';
+      Object.values(buttons).forEach((button) => button.classList.remove('need'));
+      play.finish();
+      return;
+    }
+    mark();
+  }
+  mark();
+  return play.stop;
+}
+
+function mountWords(ctx) {
+  const play = session(ctx);
+  const view = shell(ctx, 'Заветные слова Папы', 'Какие слова разбудят Посох?');
+  view.meter.parentElement.hidden = true;
+  const dragon = document.createElement('div');
+  dragon.className = 'dragon-face';
+  dragon.textContent = '🐲';
+  const row = document.createElement('div');
+  row.className = 'choice-col';
+  view.arena.append(dragon, row);
+  const options = [
+    { label: 'Абра-кадабра', sound: 'funny', line: 'Пшик! Это не те слова. Попробуй ещё!' },
+    { label: 'Чихус-максимус', sound: 'sneeze', line: 'Дракон смешно чихнул! Попробуй ещё!' },
+    { label: '✨ Ангел во плоти ✨', win: true },
+  ];
+  options.forEach((option) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = option.win ? 'choice spell win-word' : 'choice spell';
+    button.textContent = option.label;
+    button.addEventListener('click', () => {
+      if (option.win) {
+        ctx.play('magic');
+        ctx.whiteFlash();
+        view.hint.textContent = 'Посох проснулся!';
+        play.finish();
+        return;
+      }
+      ctx.play(option.sound);
+      view.hint.textContent = option.line;
+      ctx.say(option.line);
+      dragon.classList.remove('wobble');
+      void dragon.offsetWidth;
+      dragon.classList.add('wobble');
+    });
+    row.append(button);
+  });
+  return play.stop;
+}
+
+const GAMES = {
+  g1: mountPigs,
+  g2: mountRunner,
+  g3: mountCrystals,
+  g4: mountLocks,
+  g5: mountMage,
+  g6: mountMoon,
+  g7: mountRabbit,
+  g8: mountTree,
+  g9: mountRope,
+  g10: mountProton,
+  g11: mountBattle,
+  g12: mountWords,
+};
+
+export function mountGame(ctx, id) {
+  return GAMES[id](ctx);
+}

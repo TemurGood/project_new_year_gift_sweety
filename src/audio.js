@@ -91,6 +91,16 @@ export function createAudio() {
         tone(freq, now + index * 0.07, 0.4, 'sine', 0.12);
       });
     },
+    funny() {
+      const now = ctx.currentTime;
+      slide(640, 180, now, 0.22, 'triangle', 0.12);
+      tone(320, now + 0.18, 0.14, 'sine', 0.08);
+    },
+    sneeze() {
+      const now = ctx.currentTime;
+      slide(880, 220, now, 0.09, 'triangle', 0.1);
+      tone(540, now + 0.1, 0.16, 'sine', 0.1);
+    },
   };
 
   function play(name) {

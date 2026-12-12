@@ -1,201 +1,203 @@
 import './style.css';
-import { ASSETS_CONFIG, getCharacter } from './config/assets.js';
+import { ASSETS_CONFIG, FLOW, nextId, partyAt, seenBefore } from './config/assets.js';
 import { createAudio } from './audio.js';
 import { createSpeech } from './speech.js';
-import { burst, clearFxTimers, confetti, fireworks, flash, floatText, stagePoint, startSky } from './fx.js';
-import { mountChapterIntro, mountPrologue, mountTitle } from './chapters/story.js';
-import { mountFlight } from './chapters/flight.js';
-import { mountTree } from './chapters/tree.js';
-import { mountMirror } from './chapters/mirror.js';
-import { mountClouds } from './chapters/clouds.js';
-import { mountFinale } from './chapters/finale.js';
+import {
+  burst,
+  clearFxTimers,
+  confetti,
+  fireworks,
+  flash,
+  floatText,
+  mountSalute,
+  startSky,
+  whiteFlash,
+} from './fx.js';
+import { bindImageFallbacks, escapeHtml, faceMarkup } from './ui.js';
+import { mountComic } from './comic.js';
+import { mountGame } from './games.js';
 
 const stage = document.querySelector('#stage');
 const screen = document.querySelector('#screen');
-const fx = document.querySelector('#fx');
 const devToggle = document.querySelector('#dev-toggle');
 const devPanel = document.querySelector('#dev-panel');
+const partyBar = document.querySelector('#party');
+const voiceToggle = document.querySelector('#voice-toggle');
 
 const audio = createAudio();
 const speech = createSpeech();
-const game = { scene: 'title', slide: 0 };
+const game = { scene: 'c1', party: [], seen: new Set() };
+
 let stop = () => {};
+let generation = 0;
 let devOpen = false;
-
-const mounts = {
-  title: mountTitle,
-  prologue: mountPrologue,
-  'ch1-intro': (ctx) => mountChapterIntro(ctx, 'ch1', 'ch1'),
-  ch1: mountFlight,
-  'ch2-intro': (ctx) => mountChapterIntro(ctx, 'ch2', 'ch2'),
-  ch2: mountTree,
-  'ch3-intro': (ctx) => mountChapterIntro(ctx, 'ch3', 'ch3'),
-  ch3: mountMirror,
-  'ch4-intro': (ctx) => mountChapterIntro(ctx, 'ch4', 'ch4'),
-  ch4: (ctx) => mountClouds(ctx, 1),
-  'ch4-call': (ctx) => mountClouds(ctx, 2),
-  ch5: mountFinale,
-};
-
-function devRoutes() {
-  const routes = [
-    { label: 'Титул', scene: 'title', slide: 0 },
-    ...ASSETS_CONFIG.story.prologue.map((_, index) => ({
-      label: `Пролог ${index + 1}`,
-      scene: 'prologue',
-      slide: index,
-    })),
-    { label: 'Гл.1 вступление', scene: 'ch1-intro', slide: 0 },
-    { label: 'Гл.1 полёт', scene: 'ch1', slide: 0 },
-    { label: 'Гл.2 вступление', scene: 'ch2-intro', slide: 0 },
-    { label: 'Гл.2 ёлка', scene: 'ch2', slide: 0 },
-    { label: 'Гл.3 вступление', scene: 'ch3-intro', slide: 0 },
-    ...ASSETS_CONFIG.cast.elders.map((id, index) => ({
-      label: `Зеркало ${index + 1}`,
-      scene: 'ch3',
-      slide: index,
-    })),
-    { label: 'Гл.4 вступление', scene: 'ch4-intro', slide: 0 },
-    { label: 'Гл.4 тучи', scene: 'ch4', slide: 0 },
-    ...ASSETS_CONFIG.cast.brothers.map((id, index) => ({
-      label: getCharacter(id).displayName,
-      scene: 'ch4-call',
-      slide: index,
-    })),
-    ...ASSETS_CONFIG.story.finale.map((_, index) => ({
-      label: `Финал ${index + 1}`,
-      scene: 'ch5',
-      slide: index,
-    })),
-  ];
-  return routes;
-}
-
-function routeMatches(route) {
-  if (game.scene !== route.scene) return false;
-  if (['title', 'ch1', 'ch1-intro', 'ch2', 'ch2-intro', 'ch3-intro', 'ch4', 'ch4-intro'].includes(route.scene)) {
-    return true;
-  }
-  return game.slide === route.slide;
-}
-
-function refreshDev() {
-  const buttons = devRoutes()
-    .map(
-      (route) =>
-        `<button type="button" class="${routeMatches(route) ? 'is-current' : ''}" data-scene="${route.scene}" data-slide="${route.slide}">${route.label}</button>`,
-    )
-    .join('');
-  devPanel.innerHTML = `<p>Переход по главам</p>${buttons}<button type="button" class="dev-finish" data-action="finish">✨ Завершить экран</button>`;
-  devPanel.hidden = !devOpen;
-  devToggle.setAttribute('aria-expanded', String(devOpen));
-  devPanel.querySelectorAll('button[data-scene]').forEach((button) => {
-    button.onclick = () => {
-      devOpen = false;
-      audio.unlock();
-      goto(button.dataset.scene, Number(button.dataset.slide));
-    };
-  });
-  devPanel.querySelector('[data-action="finish"]').onclick = () => {
-    devOpen = false;
-    refreshDev();
-    audio.unlock();
-    stage.dispatchEvent(new Event('dev-complete'));
-  };
-}
-
-function goto(scene, slide = 0) {
-  devOpen = false;
-  game.scene = scene;
-  game.slide = slide;
-  render();
-}
-
-function render() {
-  stop();
-  stop = () => {};
-  clearFxTimers();
-  fx.replaceChildren();
-  speech.cancel();
-  stage.dataset.scene = game.scene;
-  const mount = mounts[game.scene] || mountTitle;
-  const cleanup = mount(ctx);
-  stop = typeof cleanup === 'function' ? cleanup : () => {};
-  refreshDev();
-}
-
-function onDevComplete(handler) {
-  const listener = () => handler();
-  stage.addEventListener('dev-complete', listener);
-  return () => stage.removeEventListener('dev-complete', listener);
-}
+let soundOn = true;
 
 const ctx = {
   stage,
   screen,
-  audio,
-  speech,
-  assets: ASSETS_CONFIG,
-  get slide() {
-    return game.slide;
-  },
   get scene() {
     return game.scene;
   },
-  goto,
-  setSlide(slide) {
-    game.slide = slide;
-    refreshDev();
+  get seen() {
+    return game.seen;
   },
-  onDevComplete,
-  burst: (x, y, count) => burst(stage, x, y, count),
-  confetti: () => confetti(stage),
-  fireworks: () => fireworks(stage),
-  flash: () => flash(stage),
-  floatText: (x, y, text) => floatText(stage, x, y, text),
-  point: (element) => stagePoint(stage, element),
-  haptic(kind) {
-    const feedback = window.Telegram?.WebApp?.HapticFeedback;
-    if (!feedback) return;
-    if (kind === 'success') feedback.notificationOccurred?.('success');
-    else feedback.impactOccurred?.('light');
+  alive: () => false,
+  play(name) {
+    if (!soundOn) return;
+    audio.play(name);
+  },
+  say(text, url, force = false) {
+    if (!soundOn && !force) return;
+    speech.say(text, url || null, Boolean(force));
+  },
+  sayForce(text, url) {
+    speech.say(text, url || null, true);
+  },
+  burst(x, y, count) {
+    burst(stage, x, y, count);
+  },
+  confetti() {
+    confetti(stage);
+  },
+  fireworks() {
+    fireworks(stage);
+  },
+  flash() {
+    flash(stage);
+  },
+  whiteFlash() {
+    whiteFlash(stage);
+  },
+  floatText(x, y, text) {
+    floatText(stage, x, y, text);
+  },
+  salute() {
+    return mountSalute(stage);
+  },
+  shake() {
+    stage.classList.remove('shake');
+    void stage.offsetWidth;
+    stage.classList.add('shake');
+  },
+  addCompanion(id) {
+    if (game.party.includes(id)) return;
+    game.party.push(id);
+    renderParty(id);
+  },
+  goto(id) {
+    goto(id);
+  },
+  gotoNext() {
+    goto(nextId(game.scene));
   },
 };
 
-function initTelegram() {
+function renderParty(freshId) {
+  if (!game.party.length) {
+    partyBar.hidden = true;
+    partyBar.innerHTML = '';
+    stage.classList.remove('has-party');
+    return;
+  }
+  partyBar.hidden = false;
+  stage.classList.add('has-party');
+  partyBar.innerHTML = game.party.map((id) => {
+    const person = ASSETS_CONFIG.characters[id];
+    const fresh = id === freshId ? ' pop' : '';
+    return `<span class="party-medal${fresh}" title="${escapeHtml(`${person.title} ${person.name}`)}" style="background:linear-gradient(160deg, ${person.colors[0]}, ${person.colors[1]})">${faceMarkup(person)}</span>`;
+  }).join('');
+  bindImageFallbacks(partyBar, '✨');
+}
+
+function renderDev() {
+  let act = '';
+  devPanel.innerHTML = FLOW.map((item) => {
+    const head = item.act !== act ? `<p>${escapeHtml(item.act)}</p>` : '';
+    act = item.act;
+    const current = item.id === game.scene ? ' is-current' : '';
+    return `${head}<button type="button" class="${item.kind}${current}" data-id="${item.id}">${escapeHtml(item.title)}</button>`;
+  }).join('');
+}
+
+function closeDev() {
+  devOpen = false;
+  devPanel.hidden = true;
+  devToggle.setAttribute('aria-expanded', 'false');
+}
+
+function goto(id) {
+  generation += 1;
+  const gen = generation;
+  ctx.alive = () => gen === generation;
+  stop();
+  stop = () => {};
+  clearFxTimers();
+  document.querySelector('#fx').replaceChildren();
+  speech.cancel();
+  stage.classList.remove('shake');
+  game.scene = id;
+  game.party = partyAt(id);
+  game.seen = new Set(seenBefore(id));
+  renderParty();
+  closeDev();
+  const scene = FLOW.find((item) => item.id === id);
+  if (!scene) return;
+  if (scene.kind === 'comic') stop = mountComic(ctx, id);
+  else stop = mountGame(ctx, id);
+  renderDev();
+}
+
+function bootTelegram() {
   const telegram = window.Telegram?.WebApp;
   if (!telegram) return;
-  telegram.ready();
-  telegram.expand();
+  telegram.ready?.();
+  telegram.expand?.();
   telegram.disableVerticalSwipes?.();
   telegram.setHeaderColor?.('#070b1e');
-  telegram.setBackgroundColor?.('#070b1e');
-  const applyViewport = () => {
+  const apply = () => {
     if (telegram.viewportStableHeight) {
       document.documentElement.style.setProperty('--tg-vh', `${telegram.viewportStableHeight}px`);
     }
   };
-  telegram.onEvent?.('viewportChanged', applyViewport);
-  applyViewport();
+  apply();
+  telegram.onEvent?.('viewportChanged', apply);
 }
 
-devToggle.addEventListener('click', (event) => {
-  event.stopPropagation();
+voiceToggle.addEventListener('click', () => {
+  soundOn = !soundOn;
+  speech.enabled = soundOn;
+  voiceToggle.textContent = soundOn ? '🔊' : '🔇';
+  voiceToggle.setAttribute('aria-pressed', String(soundOn));
+  voiceToggle.setAttribute('aria-label', soundOn ? 'Звук сказки включён' : 'Звук сказки выключен');
+  if (!soundOn) speech.cancel();
+  else audio.play('click');
+});
+
+devToggle.addEventListener('click', () => {
   devOpen = !devOpen;
-  refreshDev();
+  devPanel.hidden = !devOpen;
+  devToggle.setAttribute('aria-expanded', String(devOpen));
+  if (devOpen) renderDev();
 });
 
-document.addEventListener('pointerdown', (event) => {
+devPanel.addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-id]');
+  if (!button) return;
   audio.unlock();
-  if (!devOpen) return;
-  if (event.target instanceof Element && event.target.closest('#dev-panel, #dev-toggle')) return;
-  devOpen = false;
-  refreshDev();
+  goto(button.dataset.id);
 });
 
-initTelegram();
+stage.addEventListener('pointerdown', () => audio.unlock(), { capture: true });
+
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'F9') screen.dispatchEvent(new Event('dev-finish'));
+});
+
 startSky(document.querySelector('#sky'));
-goto('title', 0);
+bootTelegram();
+renderDev();
+goto('c1');
 
 if (import.meta.env.DEV) {
   window.__M = { goto, audio, speech, game };

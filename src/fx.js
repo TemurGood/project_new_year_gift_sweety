@@ -75,6 +75,89 @@ export function flash(stage) {
   node.addEventListener('animationend', () => node.remove());
 }
 
+export function whiteFlash(stage) {
+  const node = document.createElement('div');
+  node.className = 'white-flash';
+  layerOf(stage).appendChild(node);
+  node.addEventListener('animationend', () => node.remove());
+}
+
+export function mountSalute(host) {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'salute';
+  host.appendChild(canvas);
+  const context = canvas.getContext('2d');
+  const sparks = [];
+  let running = true;
+  let frame = 0;
+  let cool = 0;
+
+  function resize() {
+    const rect = host.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function boom(x, y, color) {
+    for (let index = 0; index < 26; index += 1) {
+      const angle = (Math.PI * 2 * index) / 26 + Math.random() * 0.2;
+      const speed = 1.1 + Math.random() * 2.5;
+      sparks.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 1,
+        color,
+      });
+    }
+  }
+
+  function draw() {
+    if (!running) return;
+    const width = canvas.clientWidth || host.clientWidth;
+    const height = canvas.clientHeight || host.clientHeight;
+    context.clearRect(0, 0, width, height);
+    cool -= 1;
+    if (cool <= 0) {
+      boom(
+        width * (0.18 + Math.random() * 0.64),
+        height * (0.12 + Math.random() * 0.22),
+        COLORS[Math.floor(Math.random() * COLORS.length)],
+      );
+      cool = 22;
+    }
+    for (let index = sparks.length - 1; index >= 0; index -= 1) {
+      const spark = sparks[index];
+      spark.x += spark.vx;
+      spark.y += spark.vy;
+      spark.vy += 0.025;
+      spark.life -= 0.014;
+      if (spark.life <= 0) {
+        sparks.splice(index, 1);
+        continue;
+      }
+      context.globalAlpha = Math.max(0, spark.life);
+      context.fillStyle = spark.color;
+      context.beginPath();
+      context.arc(spark.x, spark.y, 2.6, 0, Math.PI * 2);
+      context.fill();
+    }
+    context.globalAlpha = 1;
+    frame = requestAnimationFrame(draw);
+  }
+
+  resize();
+  frame = requestAnimationFrame(draw);
+  return () => {
+    running = false;
+    cancelAnimationFrame(frame);
+    canvas.remove();
+  };
+}
+
 export function floatText(stage, x, y, text) {
   const node = document.createElement('span');
   node.className = 'float-text';

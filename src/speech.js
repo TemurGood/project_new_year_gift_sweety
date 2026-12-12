@@ -38,7 +38,8 @@ if (window.speechSynthesis) {
 }
 
 export function createSpeech() {
-  return {
+  const api = {
+    enabled: true,
     cancel() {
       token += 1;
       window.clearInterval(keepAlive);
@@ -48,7 +49,8 @@ export function createSpeech() {
       }
       window.speechSynthesis?.cancel();
     },
-    say(text, url) {
+    say(text, url, force = false) {
+      if (!api.enabled && !force) return;
       this.cancel();
       const mine = token;
       if (url) {
@@ -74,4 +76,5 @@ export function createSpeech() {
       });
     },
   };
+  return api;
 }
