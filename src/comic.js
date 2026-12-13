@@ -1,7 +1,11 @@
 import { COMICS, ASSETS_CONFIG } from './config/assets.js';
 import { bindImageFallbacks, escapeHtml, faceMarkup, illustrationMarkup } from './ui.js';
+import { mountPrologue } from './prologue.js';
+import { mountForestStory } from './storybook.js';
 
 export function mountComic(ctx, comicId) {
+  if (comicId === 'c1') return mountPrologue(ctx);
+  if (comicId === 'f1' || comicId === 'c2') return mountForestStory(ctx, comicId);
   const comic = COMICS[comicId];
   let index = 0;
   const timers = [];

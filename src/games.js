@@ -1,3 +1,5 @@
+import { FOREST_ART, MINION_SPRITES } from './config/forest.js';
+
 function rafLoop(step) {
   let frame = 0;
   let last = performance.now();
@@ -61,45 +63,84 @@ function shell(ctx, title, hint) {
 
 function mountPigs(ctx) {
   const play = session(ctx);
-  const view = shell(ctx, 'Прятки с миньонами', 'Поймай плюшевых свинок!');
-  view.meter.parentElement.hidden = true;
   const spots = [
-    [16, 18], [62, 14], [38, 34], [74, 36],
-    [12, 52], [48, 58], [78, 62], [28, 74],
+    [14, 32], [82, 28], [10, 50], [86, 48],
+    [16, 68], [78, 66], [34, 78],
   ];
+  const deck = [...MINION_SPRITES].sort(() => Math.random() - 0.5);
+  ctx.screen.innerHTML = `
+    <section class="forest-game">
+      <img class="forest-bg" src="${FOREST_ART.mini}" alt="Тётя Феруза в лесу ждёт помощи">
+      <div class="forest-arena"></div>
+      <p class="forest-hint">Тапни по миньонам!</p>
+    </section>`;
+  const arena = ctx.screen.querySelector('.forest-arena');
+  const hint = ctx.screen.querySelector('.forest-hint');
   let left = spots.length;
   spots.forEach(([x, y], index) => {
-    const pig = document.createElement('button');
-    pig.type = 'button';
-    pig.className = 'pig';
-    pig.style.left = `${x}%`;
-    pig.style.top = `${y}%`;
-    pig.style.animationDelay = `${index * 0.12}s`;
-    pig.textContent = '🐷';
-    pig.setAttribute('aria-label', 'Миньон');
-    pig.addEventListener('click', () => {
-      if (pig.disabled) return;
-      pig.disabled = true;
-      pig.classList.add('gone');
+    const minion = document.createElement('button');
+    minion.type = 'button';
+    minion.className = 'forest-minion';
+    minion.style.left = `${x}%`;
+    minion.style.top = `${y}%`;
+    minion.style.animationDelay = `${index * 0.08}s`;
+    minion.setAttribute('aria-label', 'Миньон');
+    const sprite = document.createElement('img');
+    sprite.src = deck[index % deck.length];
+    sprite.alt = '';
+    minion.append(sprite);
+    minion.addEventListener('click', () => {
+      if (minion.disabled) return;
+      minion.disabled = true;
+      minion.classList.add('gone');
       ctx.play('pop');
-      const box = pig.getBoundingClientRect();
+      const box = minion.getBoundingClientRect();
       const stage = ctx.stage.getBoundingClientRect();
-      ctx.burst(box.left - stage.left + box.width / 2, box.top - stage.top + box.height / 2, 12);
+      ctx.burst(box.left - stage.left + box.width / 2, box.top - stage.top + box.height / 2, 14);
       left -= 1;
-      view.hint.textContent = left ? `Осталось ${left}` : 'Все разлетелись!';
-      if (!left) play.finish();
+      hint.textContent = left ? `Ещё ${left}!` : 'Феруза свободна!';
+      if (!left) {
+        ctx.play('magic');
+        play.finish();
+      }
     });
-    view.arena.append(pig);
+    arena.append(minion);
   });
   return play.stop;
 }
 
+function loadArt(src) {
+  const image = new Image();
+  image.decoding = 'async';
+  image.src = src;
+  return image;
+}
+
+function artReady(image) {
+  return image.complete && image.naturalWidth > 0;
+}
+
 function mountRunner(ctx) {
   const play = session(ctx);
-  const view = shell(ctx, 'Полёт над землёй', 'Нажимай — Мехринур взлетает выше!');
-  const canvas = document.createElement('canvas');
-  canvas.className = 'game-canvas';
-  view.arena.append(canvas);
+  const pictures = {
+    road: loadArt(FOREST_ART.flight),
+    mehr: loadArt(FOREST_ART.knightRing),
+    jedi: loadArt(FOREST_ART.jedi),
+    log: loadArt(FOREST_ART.log),
+    snow: loadArt(FOREST_ART.snowdrift),
+  };
+  ctx.screen.innerHTML = `
+    <section class="forest-game flight-game">
+      <canvas class="flight-world"></canvas>
+      <div class="meter" aria-hidden="true"><i></i></div>
+      <p class="forest-hint">Нажми 👆 — чтобы лететь</p>
+    </section>`;
+  const view = {
+    root: ctx.screen.querySelector('.flight-game'),
+    hint: ctx.screen.querySelector('.forest-hint'),
+    meter: ctx.screen.querySelector('.meter i'),
+  };
+  const canvas = ctx.screen.querySelector('.flight-world');
   const context = canvas.getContext('2d');
   const state = {
     y: 0,
@@ -109,7 +150,9 @@ function mountRunner(ctx) {
     speed: 1,
     slow: 0,
     obstacles: [],
-    spawn: 0,
+    spawn: 0.25,
+    clock: 0,
+    holding: false,
   };
 
   function resize() {
@@ -119,7 +162,7 @@ function mountRunner(ctx) {
     canvas.height = Math.max(1, Math.floor(rect.height * dpr));
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!state.ready && rect.height > 0) {
-      state.y = rect.height * 0.62;
+      state.y = rect.height * 0.86;
       state.ready = true;
     }
   }
@@ -128,63 +171,122 @@ function mountRunner(ctx) {
   observer.observe(canvas);
   play.add(() => observer.disconnect());
 
-  const jump = () => {
-    if (!state.ready || state.progress >= 1) return;
-    state.vy = -720;
+  const press = () => {
+    if (!state.ready || state.progress >= 1 || state.holding) return;
+    state.holding = true;
     ctx.play('whoosh');
   };
-  view.root.addEventListener('pointerdown', jump);
-  play.add(() => view.root.removeEventListener('pointerdown', jump));
+  const release = () => {
+    state.holding = false;
+  };
+  view.root.addEventListener('pointerdown', press);
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+  play.add(() => {
+    view.root.removeEventListener('pointerdown', press);
+    window.removeEventListener('pointerup', release);
+    window.removeEventListener('pointercancel', release);
+  });
+
+  function spriteBox(image, height) {
+    const aspect = artReady(image) ? image.naturalWidth / image.naturalHeight : 1.6;
+    return { w: height * aspect, h: height };
+  }
+
+  function drawSprite(image, x, feet, box) {
+    if (!artReady(image)) return;
+    context.drawImage(image, x, feet - box.h, box.w, box.h);
+  }
 
   play.add(rafLoop((dt) => {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (width < 2 || height < 2 || state.progress >= 1) return;
-    const base = height * 0.62;
+    state.clock += dt;
+    const cruise = height * 0.86;
+    const hover = cruise - height * 0.1;
+    const ground = height * 0.92;
     state.slow = Math.max(0, state.slow - dt);
-    state.speed = state.slow > 0 ? 0.42 : 1;
-    state.progress = Math.min(1, state.progress + (dt / 18) * (0.72 + 0.28 * state.speed));
+    state.speed = state.slow > 0 ? 0.34 : 1;
+    state.progress = Math.min(1, state.progress + (dt / 20) * (0.7 + 0.3 * state.speed));
     view.meter.style.width = `${state.progress * 100}%`;
-    state.vy += 1500 * dt;
+    if (state.holding) {
+      state.vy += (state.y > hover ? -720 : 180) * dt;
+      state.vy *= 0.9;
+    } else {
+      state.vy += 1750 * dt;
+    }
     state.y += state.vy * dt;
-    if (state.y > base) {
-      state.y = base;
+    if (state.holding && state.y < hover) {
+      state.y += (hover - state.y) * Math.min(1, dt * 8);
+      state.vy *= 0.5;
+    }
+    if (!state.holding && state.y > cruise) {
+      state.y = cruise;
       state.vy = 0;
     }
-    state.spawn -= dt;
+    const bob = Math.sin(state.clock * 3.2) * 3;
+    const feet = state.y + bob;
+    const mehrH = height * 0.17;
+    const jediH = mehrH * 1.44;
+    const mehr = spriteBox(pictures.mehr, mehrH);
+    const jedi = spriteBox(pictures.jedi, jediH);
+    const pairX = width * 0.1;
+    const jediX = pairX;
+    const mehrX = pairX + jedi.w * 0.42;
+    const pairLeft = jediX + jedi.w * 0.16;
+    const pairRight = mehrX + mehr.w * 0.78;
+    const pair = { x: pairLeft, w: pairRight - pairLeft };
+
+    state.spawn -= dt * state.speed;
     if (state.spawn <= 0) {
-      state.obstacles.push({
-        x: width + 20,
-        emoji: Math.random() < 0.5 ? '🪵' : '❄️',
-        hit: false,
-      });
-      state.spawn = 1.15 + Math.random() * 0.7;
+      const kind = state.obstacles.length % 2 === 0 ? 'log' : 'snow';
+      const image = pictures[kind];
+      const box = spriteBox(image, height * (kind === 'log' ? 0.09 : 0.1));
+      box.w *= 0.62;
+      state.obstacles.push({ kind, x: width + 24, w: box.w, h: box.h, hit: false });
+      state.spawn = 3.2 + Math.random() * 1.1;
     }
     state.obstacles.forEach((item) => {
-      item.x -= 220 * state.speed * dt;
-      const px = width * 0.28;
-      const nearX = Math.abs(item.x - px) < 36;
-      const low = state.y > base - 28;
-      if (nearX && low && !item.hit) {
+      item.x -= 210 * state.speed * dt;
+      const top = ground - item.h;
+      const overlapX = item.x < pair.x + pair.w && item.x + item.w > pair.x;
+      const low = feet > top + item.h * 0.12;
+      if (overlapX && low && !item.hit) {
         item.hit = true;
-        state.slow = 0.55;
+        state.slow = 1.25;
         ctx.play('nudge');
-        ctx.floatText(px, state.y - 30, '✨');
+        ctx.floatText(item.x + item.w * 0.5, top, '✨');
       }
     });
-    state.obstacles = state.obstacles.filter((item) => item.x > -40);
+    state.obstacles = state.obstacles.filter((item) => item.x + item.w > -20);
+
     context.clearRect(0, 0, width, height);
-    context.fillStyle = 'rgba(255,255,255,0.18)';
-    context.fillRect(0, height * 0.78, width, 3);
-    context.font = '34px "Segoe UI Emoji", serif';
-    context.textAlign = 'center';
+    const road = pictures.road;
+    if (artReady(road)) {
+      const drawH = height;
+      const drawW = drawH * (road.naturalWidth / road.naturalHeight);
+      const maxScroll = Math.max(0, drawW - width);
+      context.drawImage(road, -maxScroll * state.progress, 0, drawW, drawH);
+    } else {
+      context.fillStyle = '#d7e4f4';
+      context.fillRect(0, 0, width, height);
+    }
     state.obstacles.forEach((item) => {
-      context.fillText(item.emoji, item.x, base + 16);
+      drawSprite(pictures[item.kind], item.x, ground, { w: item.w, h: item.h });
     });
-    context.font = '46px "Segoe UI Emoji", serif';
-    context.fillText('👸', width * 0.28, state.y);
+    const lift = Math.max(0, cruise - state.y);
+    const shadow = Math.max(0.35, 1 - lift / (height * 0.4));
+    context.save();
+    context.fillStyle = 'rgba(40, 50, 70, 0.28)';
+    context.beginPath();
+    context.ellipse(mehrX + mehr.w * 0.15, ground - 6, (mehr.w + jedi.w) * 0.16 * shadow, 8 * shadow, 0, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+    drawSprite(pictures.jedi, jediX, feet, jedi);
+    drawSprite(pictures.mehr, mehrX, feet, mehr);
     if (state.progress >= 1) {
-      view.hint.textContent = 'Богатое королевство!';
+      view.hint.textContent = 'Богатейшее королевство!';
       play.finish();
     }
   }));

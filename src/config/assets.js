@@ -2,6 +2,9 @@
  * Все фото, картинки и звуки сказки живут здесь.
  * Пока поле равно null, игра рисует красивую заглушку.
  *
+ * Пролог (7 кадров): public/assets/illustrations/1.jpg … 7.jpg
+ * На сайте это /assets/illustrations/1.jpg … 7.jpg
+ *
  * TODO: Заменить на реальное фото / иллюстрацию / mp3
  * Файлы положи в public/assets/photos, public/assets/illustrations или public/assets/audio.
  * В конфиге путь от корня сайта: '/assets/photos/mehrinur.jpg'
@@ -117,14 +120,57 @@ const PAPA_LINE = 'Спасибо, дочка, что спасла меня... �
 export const COMICS = {
   c1: {
     kicker: 'Пролог',
+    living: true,
     frames: [
-      frame('kingdom', 'Далеко-далеко было доброе царство. Все жили дружно. И вдруг начались странные бури и холода.', { introduce: ['mehrinur'] }),
-      frame('ball', 'На новогоднем балу танцевала вся большая семья: Мама, Папа, бабушки, дедушка, тёти и братья. Как же было весело!', { introduce: ['mama', 'papa'] }),
-      frame('dragon', 'Вдруг стало очень холодно, и Мама исчезла. Прилетел огромный Ледяной Дракон, схватил Папу и родных. Замок покрылся льдом и стал бесцветным.'),
-      frame('pigs', 'Мехринур видит: плюшевые свинки-миньоны уводят Тётю-Оракула Ферузу!', {
-        introduce: ['feruza'],
-        action: { label: '⚔️ Надеть мантию и взять меч!', sound: 'magic', effect: 'flash', then: 'scene' },
-      }),
+      {
+        image: '/assets/illustrations/1.jpg',
+        alt: 'Замок, над которым сгущается буря',
+        mood: 'storm',
+        slot: 'low',
+        lines: ['В далёком светлом царстве вдруг сгустилась буря...'],
+      },
+      {
+        image: '/assets/illustrations/2.jpg',
+        alt: 'Новогодний бал, вся семья вместе',
+        mood: 'warm',
+        slot: 'high',
+        lines: ['Но на новогоднем балу вся семья рядом и веселится!'],
+      },
+      {
+        image: '/assets/illustrations/3.jpg',
+        alt: 'Мама исчезает в морозном свете',
+        mood: 'frost',
+        slot: 'high',
+        lines: ['Ой! Вдруг подул холод...', 'Куда исчезла Мама?!'],
+      },
+      {
+        image: '/assets/illustrations/4.jpg',
+        alt: 'Ледяной Дракон в зале',
+        mood: 'ice',
+        slot: 'mid',
+        lines: ['Ледяной Дракон!', 'Всё вокруг покрылось инеем и льдом!'],
+      },
+      {
+        image: '/assets/illustrations/5.jpg',
+        alt: 'Мехринур одна в зале',
+        mood: 'alone',
+        slot: 'high',
+        lines: ['Все пропали...', 'Осталась только смелая Мехринур.'],
+      },
+      {
+        image: '/assets/illustrations/6.jpg',
+        alt: 'В окне миньоны уводят Оракула',
+        mood: 'window',
+        slot: 'high',
+        lines: ['Смотри в окно!', 'Миньоны уводят Тётю-Оракула Ферузу!'],
+      },
+      {
+        image: '/assets/illustrations/7.jpg',
+        alt: 'Мехринур в доспехах с мечом',
+        mood: 'ready',
+        slot: 'high',
+        lines: ['Мехринур готова!', 'Время спасти Тётю Ферузу!'],
+      },
     ],
   },
   c2: {
@@ -247,9 +293,10 @@ export const COMICS = {
 };
 
 export const FLOW = [
-  { id: 'c1', kind: 'comic', act: 'Акт 1', title: 'Комикс 1. Пролог' },
-  { id: 'g1', kind: 'game', act: 'Акт 1', title: 'Игра 1. Прятки с миньонами' },
-  { id: 'c2', kind: 'comic', act: 'Акт 1', title: 'Комикс 2. Пророчество' },
+  { id: 'c1', kind: 'comic', act: 'Акт 1', title: 'Пролог. Старт' },
+  { id: 'f1', kind: 'comic', act: 'Акт 1', title: 'Лес. Феруза в плену' },
+  { id: 'g1', kind: 'game', act: 'Акт 1', title: 'Игра 1. Спасти Оракула' },
+  { id: 'c2', kind: 'comic', act: 'Акт 1', title: 'Пророчество. Путь' },
   { id: 'g2', kind: 'game', act: 'Акт 1', title: 'Игра 2. Полёт над землёй' },
   { id: 'c3', kind: 'comic', act: 'Акт 2', title: 'Комикс 3. Осада и пещера' },
   { id: 'g3', kind: 'game', act: 'Акт 2', title: 'Игра 3. Прорыв в пещере' },
