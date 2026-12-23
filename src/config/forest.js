@@ -89,7 +89,6 @@ export const FOREST_SCENES = {
       ],
       sprite: { src: FOREST_ART.jedi, alt: 'Джедай Борийходжа', place: 'jedi', at: 0 },
       keepKnight: true,
-      join: ['boriykhoja'],
     },
     {
       image: FOREST_ART.spell,

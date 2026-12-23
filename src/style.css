@@ -1291,50 +1291,16 @@ button:focus-visible {
   .pig,
   .particle,
   .orbit,
-  .party-medal.pop,
   .stage.shake {
     animation: none;
   }
 }
 
-#party {
-  position: absolute;
-  z-index: 6;
-  top: calc(8px + var(--safe-top));
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 6px;
-  pointer-events: none;
-}
-
-.party-medal {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  font-size: 20px;
-  box-shadow: 0 0 0 2px #f6d48a;
-}
-
-.party-medal img,
 .hero-medal img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   border-radius: inherit;
-}
-
-.party-medal.pop {
-  animation: medal-pop 0.55s ease;
-}
-
-@keyframes medal-pop {
-  0% { transform: scale(0.4); }
-  60% { transform: scale(1.15); }
-  100% { transform: scale(1); }
 }
 
 #voice-toggle {
@@ -1360,11 +1326,6 @@ button:focus-visible {
 #dev-panel {
   width: min(292px, calc(100% - 16px));
   grid-template-columns: 1fr;
-}
-
-.stage.has-party .story,
-.stage.has-party .play {
-  padding-top: calc(48px + var(--safe-top));
 }
 
 .stage.shake {

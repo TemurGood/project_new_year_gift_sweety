@@ -1,5 +1,5 @@
 import './style.css';
-import { ASSETS_CONFIG, FLOW, nextId, partyAt, seenBefore } from './config/assets.js';
+import { FLOW, nextId, seenBefore } from './config/assets.js';
 import { createAudio } from './audio.js';
 import { createSpeech } from './speech.js';
 import {
@@ -13,7 +13,7 @@ import {
   startSky,
   whiteFlash,
 } from './fx.js';
-import { bindImageFallbacks, escapeHtml, faceMarkup } from './ui.js';
+import { escapeHtml } from './ui.js';
 import { mountComic } from './comic.js';
 import { mountGame } from './games.js';
 
@@ -21,12 +21,11 @@ const stage = document.querySelector('#stage');
 const screen = document.querySelector('#screen');
 const devToggle = document.querySelector('#dev-toggle');
 const devPanel = document.querySelector('#dev-panel');
-const partyBar = document.querySelector('#party');
 const voiceToggle = document.querySelector('#voice-toggle');
 
 const audio = createAudio();
 const speech = createSpeech();
-const game = { scene: 'c1', party: [], seen: new Set() };
+const game = { scene: 'c1', seen: new Set() };
 
 let stop = () => {};
 let generation = 0;
@@ -80,11 +79,6 @@ const ctx = {
     void stage.offsetWidth;
     stage.classList.add('shake');
   },
-  addCompanion(id) {
-    if (game.party.includes(id)) return;
-    game.party.push(id);
-    renderParty(id);
-  },
   goto(id) {
     goto(id);
   },
@@ -92,23 +86,6 @@ const ctx = {
     goto(nextId(game.scene));
   },
 };
-
-function renderParty(freshId) {
-  if (!game.party.length) {
-    partyBar.hidden = true;
-    partyBar.innerHTML = '';
-    stage.classList.remove('has-party');
-    return;
-  }
-  partyBar.hidden = false;
-  stage.classList.add('has-party');
-  partyBar.innerHTML = game.party.map((id) => {
-    const person = ASSETS_CONFIG.characters[id];
-    const fresh = id === freshId ? ' pop' : '';
-    return `<span class="party-medal${fresh}" title="${escapeHtml(`${person.title} ${person.name}`)}" style="background:linear-gradient(160deg, ${person.colors[0]}, ${person.colors[1]})">${faceMarkup(person)}</span>`;
-  }).join('');
-  bindImageFallbacks(partyBar, '✨');
-}
 
 function renderDev() {
   let act = '';
@@ -137,9 +114,7 @@ function goto(id) {
   speech.cancel();
   stage.classList.remove('shake');
   game.scene = id;
-  game.party = partyAt(id);
   game.seen = new Set(seenBefore(id));
-  renderParty();
   closeDev();
   const scene = FLOW.find((item) => item.id === id);
   if (!scene) return;

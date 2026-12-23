@@ -154,10 +154,6 @@ export function mountForestStory(ctx, sceneId) {
     const frame = frames[index];
     line = 0;
     locked = false;
-    (frame.join || []).forEach((id) => {
-      ctx.seen.add(id);
-      ctx.addCompanion(id);
-    });
     const dots = frames.map((_, dot) => `<i class="${dot === index ? 'on' : ''}"></i>`).join('');
     const action = frame.action
       ? `<button class="book-rescue" type="button"></button>`
