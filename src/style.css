@@ -1999,6 +1999,17 @@ button:focus-visible {
   right: 16px;
 }
 
+.book-bubble.is-long {
+  max-height: 38%;
+  overflow: auto;
+  font-size: clamp(1.02rem, 3.7vw, 1.28rem);
+  line-height: 1.28;
+}
+
+.book.is-night {
+  background: #05060e;
+}
+
 .book-bubble.is-high::after {
   right: 36px;
   bottom: -11px;
