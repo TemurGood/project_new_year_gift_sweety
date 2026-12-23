@@ -87,21 +87,35 @@ const ctx = {
   gotoNext() {
     goto(nextId(game.scene));
   },
-  setSlide(index) {
-    pageNum.textContent = String(pageOf(game.scene, index));
+  setSlide(index, line = 0) {
+    pageNum.textContent = String(pageOf(game.scene, index, line));
   },
 };
 
-function slidesIn(id) {
-  if (id === 'f1' || id === 'c2') return FOREST_SCENES[id].length;
-  if (COMICS[id]) return COMICS[id].frames.length;
-  return 1;
+function framesOf(id) {
+  if (id === 'f1' || id === 'c2') return FOREST_SCENES[id];
+  return COMICS[id]?.frames || null;
 }
 
-function pageOf(sceneId, frameIndex) {
+function beatsIn(frame) {
+  return frame.lines ? frame.lines.length : 1;
+}
+
+function slidesIn(id) {
+  const frames = framesOf(id);
+  if (!frames) return 1;
+  return frames.reduce((sum, frame) => sum + beatsIn(frame), 0);
+}
+
+function pageOf(sceneId, frameIndex, lineIndex = 0) {
   let page = 1;
   for (const item of FLOW) {
-    if (item.id === sceneId) return page + frameIndex;
+    if (item.id === sceneId) {
+      const frames = framesOf(sceneId);
+      if (!frames) return page;
+      for (let i = 0; i < frameIndex; i += 1) page += beatsIn(frames[i]);
+      return page + lineIndex;
+    }
     page += slidesIn(item.id);
   }
   return 1;

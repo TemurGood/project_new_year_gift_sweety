@@ -122,6 +122,7 @@ export function mountPrologue(ctx) {
     void bubble.offsetWidth;
     bubble.classList.add('is-in');
     ctx.say(frame.lines[line]);
+    ctx.setSlide(index, line);
   }
 
   function enterFx(frame) {

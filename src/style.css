@@ -2282,6 +2282,7 @@ button:focus-visible {
   bottom: calc(16px + var(--safe-bottom));
   transform: translateX(-50%);
   margin: 0;
+  max-width: calc(100% - 32px);
   padding: 10px 16px;
   border-radius: 999px;
   background: rgba(255, 250, 243, 0.94);
@@ -2289,6 +2290,8 @@ button:focus-visible {
   font-family: "Balsamiq Sans", Rubik, Comfortaa, Nunito, sans-serif;
   font-size: 1.15rem;
   font-weight: 700;
+  text-align: center;
+  text-wrap: balance;
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
   pointer-events: none;
 }

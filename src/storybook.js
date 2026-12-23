@@ -110,6 +110,7 @@ export function mountForestStory(ctx, sceneId) {
     void bubble.offsetWidth;
     bubble.classList.add('is-in');
     ctx.say(frame.lines[line]);
+    ctx.setSlide(index, line);
     showSprite(frame);
     if (frame.spellLine === line) {
       ctx.play('magic');
