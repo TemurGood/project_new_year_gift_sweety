@@ -24,14 +24,20 @@ const devToggle = document.querySelector('#dev-toggle');
 const devPanel = document.querySelector('#dev-panel');
 const voiceToggle = document.querySelector('#voice-toggle');
 const pageNum = document.querySelector('#page-num');
+const pageJump = document.querySelector('#page-jump');
+const pageJumpForm = document.querySelector('#page-jump-form');
+const pageJumpInput = document.querySelector('#page-jump-input');
+const pageJumpGrid = document.querySelector('#page-jump-grid');
+const pageJumpClose = document.querySelector('#page-jump-close');
 
 const audio = createAudio();
 const speech = createSpeech();
-const game = { scene: 'c1', seen: new Set() };
+const game = { scene: 'c1', seen: new Set(), startFrame: 0, startLine: 0 };
 
 let stop = () => {};
 let generation = 0;
 let devOpen = false;
+let pageJumpOpen = false;
 let soundOn = true;
 
 const ctx = {
@@ -42,6 +48,12 @@ const ctx = {
   },
   get seen() {
     return game.seen;
+  },
+  get startFrame() {
+    return game.startFrame;
+  },
+  get startLine() {
+    return game.startLine;
   },
   alive: () => false,
   play(name) {
@@ -88,7 +100,9 @@ const ctx = {
     goto(nextId(game.scene));
   },
   setSlide(index, line = 0) {
-    pageNum.textContent = String(pageOf(game.scene, index, line));
+    const page = pageOf(game.scene, index, line);
+    pageNum.textContent = String(page);
+    pageNum.setAttribute('aria-label', `Страница ${page}`);
   },
 };
 
@@ -121,6 +135,28 @@ function pageOf(sceneId, frameIndex, lineIndex = 0) {
   return 1;
 }
 
+function totalPages() {
+  return FLOW.reduce((sum, item) => sum + slidesIn(item.id), 0);
+}
+
+function locatePage(page) {
+  let cursor = 1;
+  for (const item of FLOW) {
+    const frames = framesOf(item.id);
+    if (!frames) {
+      if (cursor === page) return { id: item.id, frame: 0, line: 0 };
+      cursor += 1;
+      continue;
+    }
+    for (let frame = 0; frame < frames.length; frame += 1) {
+      const beats = beatsIn(frames[frame]);
+      if (page < cursor + beats) return { id: item.id, frame, line: page - cursor };
+      cursor += beats;
+    }
+  }
+  return null;
+}
+
 function renderDev() {
   let act = '';
   devPanel.innerHTML = FLOW.map((item) => {
@@ -137,7 +173,41 @@ function closeDev() {
   devToggle.setAttribute('aria-expanded', 'false');
 }
 
-function goto(id) {
+function closePageJump() {
+  pageJumpOpen = false;
+  pageJump.hidden = true;
+}
+
+function renderPageJump() {
+  const current = Number(pageNum.textContent) || 1;
+  const last = totalPages();
+  pageJumpInput.max = String(last);
+  pageJumpInput.value = String(current);
+  pageJumpGrid.innerHTML = Array.from({ length: last }, (_, index) => {
+    const page = index + 1;
+    const currentClass = page === current ? ' class="is-current"' : '';
+    return `<button type="button" data-page="${page}"${currentClass}>${page}</button>`;
+  }).join('');
+}
+
+function openPageJump() {
+  closeDev();
+  pageJumpOpen = true;
+  pageJump.hidden = false;
+  renderPageJump();
+  pageJumpInput.focus();
+  pageJumpInput.select();
+}
+
+function gotoPage(page) {
+  const last = totalPages();
+  const next = Math.min(last, Math.max(1, Number(page) || 1));
+  const place = locatePage(next);
+  if (!place) return;
+  goto(place.id, place.frame, place.line);
+}
+
+function goto(id, frame = 0, line = 0) {
   generation += 1;
   const gen = generation;
   ctx.alive = () => gen === generation;
@@ -149,8 +219,11 @@ function goto(id) {
   stage.classList.remove('shake');
   game.scene = id;
   game.seen = new Set(seenBefore(id));
-  ctx.setSlide(0);
+  game.startFrame = frame;
+  game.startLine = line;
+  ctx.setSlide(frame, line);
   closeDev();
+  closePageJump();
   const scene = FLOW.find((item) => item.id === id);
   if (!scene) return;
   if (scene.kind === 'comic') stop = mountComic(ctx, id);
@@ -185,6 +258,7 @@ voiceToggle.addEventListener('click', () => {
 });
 
 devToggle.addEventListener('click', () => {
+  closePageJump();
   devOpen = !devOpen;
   devPanel.hidden = !devOpen;
   devToggle.setAttribute('aria-expanded', String(devOpen));
@@ -198,10 +272,36 @@ devPanel.addEventListener('click', (event) => {
   goto(button.dataset.id);
 });
 
+pageNum.addEventListener('click', () => {
+  audio.unlock();
+  if (pageJumpOpen) closePageJump();
+  else openPageJump();
+});
+
+pageJump.addEventListener('click', (event) => {
+  if (event.target === pageJump) closePageJump();
+});
+
+pageJumpClose.addEventListener('click', () => closePageJump());
+
+pageJumpForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  audio.unlock();
+  gotoPage(pageJumpInput.value);
+});
+
+pageJumpGrid.addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-page]');
+  if (!button) return;
+  audio.unlock();
+  gotoPage(button.dataset.page);
+});
+
 stage.addEventListener('pointerdown', () => audio.unlock(), { capture: true });
 
 window.addEventListener('keydown', (event) => {
   if (event.key === 'F9') screen.dispatchEvent(new Event('dev-finish'));
+  if (event.key === 'Escape' && pageJumpOpen) closePageJump();
 });
 
 startSky(document.querySelector('#sky'));
@@ -210,5 +310,5 @@ renderDev();
 goto('c1');
 
 if (import.meta.env.DEV) {
-  window.__M = { goto, audio, speech, game };
+  window.__M = { goto, gotoPage, audio, speech, game };
 }

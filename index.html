@@ -22,13 +22,24 @@
       <div class="stage" id="stage">
         <canvas id="sky" aria-hidden="true"></canvas>
         <button id="voice-toggle" type="button" aria-pressed="true" aria-label="Звук сказки включён">🔊</button>
-        <span id="page-num" aria-live="polite">1</span>
+        <button id="page-num" type="button" aria-live="polite" aria-haspopup="dialog" aria-label="Страница 1">1</button>
         <div id="screen"></div>
         <div id="fx" aria-hidden="true"></div>
         <button id="dev-toggle" type="button" aria-label="Меню разработчика" aria-expanded="false">
           ⚙️ Dev
         </button>
         <div id="dev-panel" hidden></div>
+        <div id="page-jump" hidden>
+          <div class="page-jump-card" role="dialog" aria-modal="true" aria-labelledby="page-jump-title">
+            <p id="page-jump-title">Перейти к странице</p>
+            <form id="page-jump-form">
+              <input id="page-jump-input" type="number" min="1" inputmode="numeric" aria-label="Номер страницы" />
+              <button type="submit">Перейти</button>
+            </form>
+            <div id="page-jump-grid"></div>
+            <button id="page-jump-close" type="button">Закрыть</button>
+          </div>
+        </div>
       </div>
     </div>
     <script type="module" src="/src/main.js"></script>

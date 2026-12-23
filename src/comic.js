@@ -7,7 +7,7 @@ export function mountComic(ctx, comicId) {
   if (comicId === 'c1') return mountPrologue(ctx);
   if (comicId === 'f1' || comicId === 'c2') return mountForestStory(ctx, comicId);
   const comic = COMICS[comicId];
-  let index = 0;
+  let index = Math.min(Math.max(ctx.startFrame || 0, 0), comic.frames.length - 1);
   const timers = [];
   let stopSalute = () => {};
 

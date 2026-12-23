@@ -17,8 +17,9 @@ const MOTES = {
 
 export function mountPrologue(ctx) {
   const frames = COMICS.c1.frames;
-  let index = 0;
+  let index = Math.min(Math.max(ctx.startFrame || 0, 0), frames.length - 1);
   let line = 0;
+  let started = false;
   let locked = false;
   let gate = false;
   const timers = [];
@@ -123,6 +124,20 @@ export function mountPrologue(ctx) {
     bubble.classList.add('is-in');
     ctx.say(frame.lines[line]);
     ctx.setSlide(index, line);
+    syncBar();
+  }
+
+  function syncBar() {
+    const bar = ctx.screen.querySelector('.book-bar');
+    const lastLine = line >= frames[index].lines.length - 1;
+    const lastPage = index === frames.length - 1 && lastLine;
+    bar.innerHTML = lastPage
+      ? '<button class="book-rescue" type="button">⚔️ Спасти Тётю Ферузу!</button>'
+      : '<button class="book-next" type="button">Дальше</button>';
+    const next = bar.querySelector('.book-next');
+    if (next) next.addEventListener('click', advance);
+    const rescueButton = bar.querySelector('.book-rescue');
+    if (rescueButton) rescueButton.addEventListener('click', rescue);
   }
 
   function enterFx(frame) {
@@ -169,14 +184,14 @@ export function mountPrologue(ctx) {
   function paint() {
     clearTimers();
     const frame = frames[index];
-    line = 0;
+    if (started) line = 0;
+    else {
+      line = Math.min(Math.max(ctx.startLine || 0, 0), frame.lines.length - 1);
+      started = true;
+    }
     locked = false;
-    ctx.setSlide(index);
-    const last = index === frames.length - 1;
+    ctx.setSlide(index, line);
     const dots = frames.map((_, dot) => `<i class="${dot === index ? 'on' : ''}"></i>`).join('');
-    const action = last
-      ? '<button class="book-rescue" type="button">⚔️ Спасти Тётю Ферузу!</button>'
-      : '<button class="book-next" type="button">Дальше</button>';
     ctx.screen.innerHTML = `
       <section class="book" data-mood="${frame.mood}">
         <div class="book-art">
@@ -189,9 +204,7 @@ export function mountPrologue(ctx) {
         <button class="book-hit" type="button" tabindex="-1" aria-hidden="true"></button>
         <p class="book-bubble is-${frame.slot}" aria-live="polite"></p>
         <div class="book-dots" aria-hidden="true">${dots}</div>
-        <div class="book-bar">
-          ${action}
-        </div>
+        <div class="book-bar"></div>
       </section>`;
     const image = ctx.screen.querySelector('.book-img');
     image.src = frame.image;
@@ -200,10 +213,6 @@ export function mountPrologue(ctx) {
     showBubble();
     enterFx(frame);
     ctx.screen.querySelector('.book-hit').addEventListener('click', advance);
-    const next = ctx.screen.querySelector('.book-next');
-    if (next) next.addEventListener('click', advance);
-    const rescueButton = ctx.screen.querySelector('.book-rescue');
-    if (rescueButton) rescueButton.addEventListener('click', rescue);
   }
 
   paint();

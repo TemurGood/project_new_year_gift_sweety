@@ -2,8 +2,9 @@ import { FOREST_ART, FOREST_SCENES } from './config/forest.js';
 
 export function mountForestStory(ctx, sceneId) {
   const frames = FOREST_SCENES[sceneId];
-  let index = 0;
+  let index = Math.min(Math.max(ctx.startFrame || 0, 0), frames.length - 1);
   let line = 0;
+  let started = false;
   let locked = false;
   let gate = false;
   const timers = [];
@@ -111,11 +112,27 @@ export function mountForestStory(ctx, sceneId) {
     bubble.classList.add('is-in');
     ctx.say(frame.lines[line]);
     ctx.setSlide(index, line);
+    syncBar();
     showSprite(frame);
     if (frame.spellLine === line) {
       ctx.play('magic');
       ctx.flash();
     }
+  }
+
+  function syncBar() {
+    const bar = ctx.screen.querySelector('.book-bar');
+    const frame = frames[index];
+    const lastLine = line >= frame.lines.length - 1;
+    if (frame.action && lastLine) {
+      bar.innerHTML = '<button class="book-rescue" type="button"></button>';
+      const rescue = bar.querySelector('.book-rescue');
+      rescue.textContent = frame.action;
+      rescue.addEventListener('click', goOn);
+      return;
+    }
+    bar.innerHTML = '<button class="book-next" type="button">Дальше</button>';
+    bar.querySelector('.book-next').addEventListener('click', advance);
   }
 
   function advance() {
@@ -153,13 +170,14 @@ export function mountForestStory(ctx, sceneId) {
   function paint() {
     clearTimers();
     const frame = frames[index];
-    line = 0;
+    if (started) line = 0;
+    else {
+      line = Math.min(Math.max(ctx.startLine || 0, 0), frame.lines.length - 1);
+      started = true;
+    }
     locked = false;
-    ctx.setSlide(index);
+    ctx.setSlide(index, line);
     const dots = frames.map((_, dot) => `<i class="${dot === index ? 'on' : ''}"></i>`).join('');
-    const action = frame.action
-      ? `<button class="book-rescue" type="button"></button>`
-      : '<button class="book-next" type="button">Дальше</button>';
     ctx.screen.innerHTML = `
       <section class="book" data-mood="warm">
         <div class="book-art">
@@ -169,7 +187,7 @@ export function mountForestStory(ctx, sceneId) {
         <button class="book-hit" type="button" tabindex="-1" aria-hidden="true"></button>
         <p class="book-bubble is-${frame.slot}" aria-live="polite"></p>
         <div class="book-dots" aria-hidden="true">${dots}</div>
-        <div class="book-bar">${action}</div>
+        <div class="book-bar"></div>
       </section>`;
     const image = ctx.screen.querySelector('.book-img');
     image.src = frame.image;
@@ -183,13 +201,6 @@ export function mountForestStory(ctx, sceneId) {
       );
     }
     ctx.screen.querySelector('.book-hit').addEventListener('click', advance);
-    const next = ctx.screen.querySelector('.book-next');
-    if (next) next.addEventListener('click', advance);
-    const rescue = ctx.screen.querySelector('.book-rescue');
-    if (rescue) {
-      rescue.textContent = frame.action;
-      rescue.addEventListener('click', goOn);
-    }
   }
 
   paint();
