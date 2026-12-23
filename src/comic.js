@@ -1,5 +1,5 @@
 import { COMICS, ASSETS_CONFIG } from './config/assets.js';
-import { bindImageFallbacks, escapeHtml, faceMarkup } from './ui.js';
+import { bindImageFallbacks, escapeHtml } from './ui.js';
 import { mountPrologue } from './prologue.js';
 import { mountForestStory } from './storybook.js';
 
@@ -23,44 +23,9 @@ export function mountComic(ctx, comicId) {
     stopSalute = () => {};
   }
 
-  function showIntros(ids, done) {
-    if (!ids.length) {
-      done();
-      return;
-    }
-    const person = ASSETS_CONFIG.characters[ids[0]];
-    const titleLine = person.title !== person.name
-      ? `<p class="kicker">${escapeHtml(person.title)}</p>`
-      : '';
-    ctx.screen.innerHTML = `
-      <section class="story">
-        <div class="panel intro-panel">
-          <p class="kicker">Новый герой</p>
-          <div class="hero-medal" style="background:linear-gradient(160deg, ${person.colors[0]}, ${person.colors[1]})">${faceMarkup(person)}</div>
-          ${titleLine}
-          <h2>${escapeHtml(person.name)}</h2>
-          <div class="actions">
-            <button class="btn" type="button">Здравствуй!</button>
-          </div>
-        </div>
-      </section>`;
-    bindImageFallbacks(ctx.screen, person.emoji);
-    ctx.say(`${person.title}. ${person.name}`);
-    ctx.screen.querySelector('button').addEventListener('click', () => {
-      ctx.play('bell');
-      ctx.seen.add(ids[0]);
-      showIntros(ids.slice(1), done);
-    });
-  }
-
   function paint() {
     clearSalute();
     const frame = comic.frames[index];
-    const pending = (frame.introduce || []).filter((id) => !ctx.seen.has(id));
-    if (pending.length) {
-      showIntros(pending, paint);
-      return;
-    }
     (frame.join || []).forEach((id) => ctx.addCompanion(id));
     const card = ASSETS_CONFIG.illustrations[frame.ill];
     const voiceUrl = frame.voiceFile ? ASSETS_CONFIG.voices[frame.voiceFile] : null;

@@ -1424,18 +1424,6 @@ button:focus-visible {
   font-size: clamp(1.35rem, 5vw, 1.8rem);
 }
 
-.intro-panel {
-  text-align: center;
-  justify-content: center;
-  align-items: center;
-}
-
-.intro-panel h2 {
-  margin: 0;
-  font-family: Comfortaa, Nunito, sans-serif;
-  font-size: clamp(1.8rem, 7vw, 2.4rem);
-}
-
 .story-text {
   font-size: 1.05rem;
 }
