@@ -485,7 +485,19 @@ function mountMage(ctx) {
 
 function mountMoon(ctx) {
   const play = session(ctx);
-  const view = shell(ctx, 'Полёт на Кобальте и Юане', 'Нажимай, чтобы собрать игрушки');
+  ctx.screen.innerHTML = `
+    <section class="forest-game flight-game">
+      <img class="forest-bg" src="/assets/illustrations/Pegasus_flight.jpg" alt="Полёт на Кобальте и Юане к Луне">
+      <div class="meter" aria-hidden="true"><i></i></div>
+      <div class="arena"></div>
+      <p class="forest-hint">Нажимай, чтобы собрать игрушки</p>
+    </section>`;
+  const view = {
+    root: ctx.screen.querySelector('.flight-game'),
+    arena: ctx.screen.querySelector('.arena'),
+    hint: ctx.screen.querySelector('.forest-hint'),
+    meter: ctx.screen.querySelector('.meter i'),
+  };
   const canvas = document.createElement('canvas');
   canvas.className = 'game-canvas';
   view.arena.append(canvas);
