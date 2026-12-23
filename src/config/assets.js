@@ -61,15 +61,22 @@ export const ASSETS_CONFIG = {
     oracle: art('🔮', '#d7c4ff', '#3a2a78', 'Тётя-Оракул Феруза'),
     relics: art('💍', '#ffe7a8', '#8a5a12', 'Три артефакта'),
     flightGift: art('✨', '#fff1c2', '#6d4ad4', 'Кольцо Света и полёт'),
+    wrath0: art('🏰', '#ffe08a', '#6a4a16', 'Ворота Богатого королевства', '/assets/illustrations/Rich_kingdom_wrath_0.jpg'),
+    wrath1: art('👸', '#ffe08a', '#6a4a16', 'Герои у ворот', '/assets/illustrations/Rich_kingdom_wrath_1.jpg'),
+    wrath2: art('⚔️', '#ffe08a', '#6a4a16', 'Герои готовы', '/assets/illustrations/Rich_kingdom_wrath_2.jpg'),
     siege: art('🧌', '#c8f7c5', '#245c32', 'Осада замка', '/assets/illustrations/Rich_kingdom_disaster.jpg'),
-    shieldHero: art('🛡️', '#9fd6ff', '#1c3348', 'Защитник в цепях', '/assets/illustrations/Saving_shield_hero.jpg'),
     cave: art('🕳️', '#9fd6ff', '#1c3348', 'Пещера Защитника', '/assets/illustrations/bg_cave.jpg'),
-    rubble: art('💥', '#ffb089', '#6a341c', 'Обвал в пещере', '/assets/illustrations/Cave_collapse.jpg'),
-    jediHold: art('🌌', '#d7c4ff', '#241848', 'Борийходжа держит свод', '/assets/illustrations/Cave_collapse.jpg'),
+    caveApproach: art('🕳️', '#9fd6ff', '#1c3348', 'Путь к пещере', '/assets/illustrations/Coming_close_to_cave_0.jpg'),
+    caveInside: art('🛡️', '#9fd6ff', '#1c3348', 'Защитник в цепях', '/assets/illustrations/Coming_close_to_cave_1.jpg'),
+    collapse0: art('💥', '#ffb089', '#6a341c', 'Обвал в пещере', '/assets/illustrations/Cave_collapse_0.jpg'),
+    collapse1: art('🌌', '#d7c4ff', '#241848', 'Борийходжа держит свод', '/assets/illustrations/Cave_collapse_1.jpg'),
+    collapse2: art('🛡️', '#9fd6ff', '#1c3348', 'Защитник свободен', '/assets/illustrations/Cave_collapse_2.jpg'),
+    collapse3: art('🛡️', '#9fd6ff', '#1c3348', 'Щит Защитника', '/assets/illustrations/Cave_collapse_3.jpg'),
+    collapse4: art('💥', '#ffb089', '#6a341c', 'Пещера обрушилась', '/assets/illustrations/Cave_collapse_4.jpg'),
     dark: art('🌑', '#1a1c2e', '#05060e', 'Темнота'),
     kong: art('🦍', '#d7f5c8', '#2f6a38', 'Кинг-Конг Азизходжа', '/assets/illustrations/Shield_saves.jpg'),
     godzilla: art('🦎', '#9dffa8', '#1d4d28', 'Годзилла против Тролля', '/assets/illustrations/Rich_kingdom_saving.jpg'),
-    mage: art('🪙', '#ffe08a', '#8a5a12', 'Главный Маг', '/assets/illustrations/bg_rich_kingdom.jpg'),
+    mage: art('🪙', '#ffe08a', '#8a5a12', 'Главный Маг', '/assets/illustrations/Rich_kingdom_saving.jpg'),
     empress: art('👑', '#fff1c2', '#c47b2b', 'Дар Императрицы', '/assets/illustrations/Granny_gifts_elder_armor.jpg'),
     moonFlight: art('🌙', '#d7c4ff', '#1a2458', 'Полёт к Луне', '/assets/illustrations/Pegasus_flight.jpg'),
     moonIce: art('🎄', '#b9ecff', '#1c3d58', 'Ледяная Луна', '/assets/illustrations/Saving_moon_kingdom.jpg'),
@@ -188,21 +195,28 @@ export const COMICS = {
   c3: {
     kicker: 'Богатое королевство',
     frames: [
-      frame('siege', 'Богатое королевство атакуют миньоны. Огромный Тролль осаждает замок.'),
-      frame('shieldHero', 'Маленький житель шепчет: Защитник королевства, Азизходжа, в цепях — в пещере.', { introduce: ['azizkhoja'] }),
-      frame('cave', 'Мехринур и Джедай Борийходжа мчатся в пещеру. Внутри миньоны и два архиминьона-камикадзе.'),
+      frame('wrath0', 'Богатое королевство в беде. У золотых ворот плачет маленький житель, а на холме миньоны и огромный Тролль.'),
+      frame('wrath1', 'Мехринур и Джедай Борийходжа прилетают к воротам. Малыш показывает на замок: королевство атакуют!'),
+      frame('wrath2', 'Герои готовы. Мечи в руках, ворота открыты — пора спасать Богатое королевство.'),
+      frame('siege', 'Огромный Тролль с дубиной стоит на мосту. Маленький житель шепчет: Защитник королевства, Азизходжа, в цепях — в пещере.', { introduce: ['azizkhoja'] }),
+      frame('cave', 'Вот ледяная пещера Защитника. Внутри холод, кристаллы и тишина.'),
+      frame('caveApproach', 'Мехринур и Борийходжа подходят ближе. В глубине пещеры видны цепи, миньоны и пленённый рыцарь.'),
+      frame('caveInside', 'В пещере Азизходжа в цепях. Вокруг миньоны и два архиминьона-камикадзе с фейерверками.'),
     ],
   },
   c4: {
     kicker: 'Обвал',
     frames: [
-      frame('rubble', 'Первый камикадзе взрывается! Пещера рушится.'),
-      frame('jediHold', 'Джедай Борийходжа удерживает свод Силой и кричит: «Спасай Защитника!»'),
+      frame('collapse0', 'Первый камикадзе взрывается! Пещера рушится, а герои сражаются с миньонами.'),
+      frame('collapse1', 'Джедай Борийходжа удерживает свод Силой и кричит: «Спасай Защитника!»'),
     ],
   },
   c5: {
     kicker: 'Пробуждение Оборотня',
     frames: [
+      frame('collapse2', 'Азизходжа свободен! Но Борийходжа без сил лежит на льду, а свод всё ещё рушится.'),
+      frame('collapse3', 'Защитник встаёт на колено со щитом и закрывает Мехринур. Камни падают всё ближе.'),
+      frame('collapse4', 'Пещера обрушилась. Под грудой камней тишина, и героев не видно.'),
       frame('dark', 'Неужели путешествие окончено?..', {
         black: true,
         action: { label: '🦍 Разбросать камни!', sound: 'magic', effect: 'rubble', then: 'frame' },
@@ -217,6 +231,8 @@ export const COMICS = {
       frame('mage', 'Маг повержен! Братья Азизходжа и Борийходжа прибегают к Мехринур.'),
       frame('empress', 'Бабушка-Императрица Мархабо благодарит за спасение. Она дарит древние доспехи «АвусиниВлачьКизи» и двух великих Пегасов — Кобальта и Юаня — с повозкой. Она обещает прийти в нужный час с огромными войсками.', {
         introduce: ['marhabo'],
+      }),
+      frame('moonFlight', 'Пегасы Кобальт и Юань несут героев к Луне. Впереди Ледяное королевство Архивариусов!', {
         action: { label: '🛡️ Надеть доспехи АвусиниВлачьКизи и взлететь к Луне!', sound: 'magic', effect: 'armor', then: 'scene' },
       }),
     ],
@@ -266,6 +282,7 @@ export const COMICS = {
   c12: {
     kicker: 'Великая подмога',
     frames: [
+      frame('army', 'Герои подходят к Королевству Тьмы. Вокруг замка собралась огромная армия миньонов.'),
       frame('allies', 'Врагов слишком много! Но прибывает подмога: армия с Тётей-Оракулом Ферузой, элитная гвардия Бабушки-Императрицы Мархабо, лунные воины Архивариусов Зульфии и Муниры и армия магов Дедушки-Архимага Улугбека. Миньоны разбиты!'),
       frame('dragonRoar', 'Появляется огромный Ледяной Дракон. Его рык и магия гасят всех: герои падают без сил. Одна Мехринур встаёт и бьётся!'),
       frame('cheer', 'Вся семья болеет за неё. Первой кричит Бабушка-Императрица Мархабо: «Давай, Мехринур, я в тебя верю!» — а за ней все родные.', {
