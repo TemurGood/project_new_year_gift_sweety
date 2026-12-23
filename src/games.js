@@ -341,11 +341,17 @@ function mountRunner(ctx) {
 
 function mountCrystals(ctx) {
   const play = session(ctx);
-  const view = shell(ctx, 'Прорыв в пещере', 'Разбей ледяные камни!');
-  view.meter.parentElement.hidden = true;
+  ctx.screen.innerHTML = `
+    <section class="forest-game cave-game">
+      <img class="forest-bg" src="/assets/illustrations/bg_cave.jpg" alt="Ледяная пещера Защитника">
+      <div class="forest-arena"></div>
+      <p class="forest-hint">Разбей ледяные камни!</p>
+    </section>`;
+  const arena = ctx.screen.querySelector('.forest-arena');
+  const hint = ctx.screen.querySelector('.forest-hint');
   const spots = [
-    [18, 16], [58, 12], [36, 32], [76, 30],
-    [14, 50], [46, 48], [72, 58], [30, 72], [62, 76],
+    [18, 22], [58, 18], [36, 36], [76, 34],
+    [14, 52], [46, 50], [72, 58], [30, 72], [62, 74],
   ];
   let left = spots.length;
   spots.forEach(([x, y], index) => {
@@ -365,10 +371,10 @@ function mountCrystals(ctx) {
       const stage = ctx.stage.getBoundingClientRect();
       ctx.burst(box.left - stage.left + box.width / 2, box.top - stage.top + box.height / 2, 14);
       left -= 1;
-      view.hint.textContent = left ? 'Ещё искорки!' : 'Путь открыт!';
+      hint.textContent = left ? 'Ещё искорки!' : 'Путь открыт!';
       if (!left) play.finish();
     });
-    view.arena.append(rock);
+    arena.append(rock);
   });
   return play.stop;
 }
@@ -1000,5 +1006,6 @@ const GAMES = {
 };
 
 export function mountGame(ctx, id) {
+  ctx.setSlide(0);
   return GAMES[id](ctx);
 }

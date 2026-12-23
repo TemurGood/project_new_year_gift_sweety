@@ -154,6 +154,7 @@ export function mountForestStory(ctx, sceneId) {
     const frame = frames[index];
     line = 0;
     locked = false;
+    ctx.setSlide(index);
     const dots = frames.map((_, dot) => `<i class="${dot === index ? 'on' : ''}"></i>`).join('');
     const action = frame.action
       ? `<button class="book-rescue" type="button"></button>`

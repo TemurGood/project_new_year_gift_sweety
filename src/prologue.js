@@ -170,6 +170,7 @@ export function mountPrologue(ctx) {
     const frame = frames[index];
     line = 0;
     locked = false;
+    ctx.setSlide(index);
     const last = index === frames.length - 1;
     const dots = frames.map((_, dot) => `<i class="${dot === index ? 'on' : ''}"></i>`).join('');
     const action = last

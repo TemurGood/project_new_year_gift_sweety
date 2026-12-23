@@ -26,6 +26,7 @@ export function mountComic(ctx, comicId) {
   function paint() {
     clearSalute();
     const frame = comic.frames[index];
+    ctx.setSlide(index);
     const card = ASSETS_CONFIG.illustrations[frame.ill];
     const voiceUrl = frame.voiceFile ? ASSETS_CONFIG.voices[frame.voiceFile] : null;
     const dots = comic.frames.map((_, dot) => `<i class="${dot === index ? 'on' : ''}"></i>`).join('');

@@ -1,5 +1,6 @@
 import './style.css';
-import { FLOW, nextId, seenBefore } from './config/assets.js';
+import { COMICS, FLOW, nextId, seenBefore } from './config/assets.js';
+import { FOREST_SCENES } from './config/forest.js';
 import { createAudio } from './audio.js';
 import { createSpeech } from './speech.js';
 import {
@@ -22,6 +23,7 @@ const screen = document.querySelector('#screen');
 const devToggle = document.querySelector('#dev-toggle');
 const devPanel = document.querySelector('#dev-panel');
 const voiceToggle = document.querySelector('#voice-toggle');
+const pageNum = document.querySelector('#page-num');
 
 const audio = createAudio();
 const speech = createSpeech();
@@ -85,7 +87,25 @@ const ctx = {
   gotoNext() {
     goto(nextId(game.scene));
   },
+  setSlide(index) {
+    pageNum.textContent = String(pageOf(game.scene, index));
+  },
 };
+
+function slidesIn(id) {
+  if (id === 'f1' || id === 'c2') return FOREST_SCENES[id].length;
+  if (COMICS[id]) return COMICS[id].frames.length;
+  return 1;
+}
+
+function pageOf(sceneId, frameIndex) {
+  let page = 1;
+  for (const item of FLOW) {
+    if (item.id === sceneId) return page + frameIndex;
+    page += slidesIn(item.id);
+  }
+  return 1;
+}
 
 function renderDev() {
   let act = '';
@@ -115,6 +135,7 @@ function goto(id) {
   stage.classList.remove('shake');
   game.scene = id;
   game.seen = new Set(seenBefore(id));
+  ctx.setSlide(0);
   closeDev();
   const scene = FLOW.find((item) => item.id === id);
   if (!scene) return;
