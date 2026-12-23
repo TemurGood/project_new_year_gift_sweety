@@ -120,6 +120,54 @@ function artReady(image) {
   return image.complete && image.naturalWidth > 0;
 }
 
+function drawFlightMagic(context, cx, feet, radius, clock, phase) {
+  const pulse = 1 + Math.sin(clock * 3.4 + phase) * 0.07;
+  context.save();
+  const glow = context.createRadialGradient(cx, feet, 2, cx, feet, radius * 1.35);
+  glow.addColorStop(0, 'rgba(255, 236, 170, 0.55)');
+  glow.addColorStop(0.55, 'rgba(255, 196, 80, 0.18)');
+  glow.addColorStop(1, 'rgba(255, 196, 80, 0)');
+  context.fillStyle = glow;
+  context.beginPath();
+  context.ellipse(cx, feet + 2, radius * 1.25 * pulse, radius * 0.42 * pulse, 0, 0, Math.PI * 2);
+  context.fill();
+  context.shadowColor = '#ffe7a0';
+  context.shadowBlur = 14;
+  for (let ring = 0; ring < 3; ring += 1) {
+    const spin = clock * (ring % 2 === 0 ? 1.1 : -0.8) + phase;
+    context.beginPath();
+    context.ellipse(
+      cx,
+      feet + 3,
+      radius * pulse * (1 - ring * 0.16),
+      radius * 0.28 * pulse * (1 - ring * 0.12),
+      0,
+      spin,
+      spin + Math.PI * 1.55,
+    );
+    context.strokeStyle = ring === 0 ? 'rgba(255, 244, 196, 0.95)' : 'rgba(255, 206, 92, 0.8)';
+    context.lineWidth = ring === 0 ? 3.2 : 2;
+    context.stroke();
+  }
+  context.restore();
+}
+
+function drawFlightSparks(context, cx, cy, spread, clock, phase) {
+  context.save();
+  for (let i = 0; i < 7; i += 1) {
+    const t = clock * 1.6 + phase + i * 0.9;
+    const x = cx + Math.cos(t) * spread * (0.45 + (i % 3) * 0.18);
+    const y = cy + Math.sin(t * 1.3) * spread * 0.55 - ((clock * 18 + i * 11) % 28);
+    const size = 1.4 + (i % 3);
+    context.globalAlpha = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2));
+    context.fillStyle = i % 2 === 0 ? '#fff6d2' : '#ffd978';
+    context.beginPath();
+    context.arc(x, y, size, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.restore();
+}
+
 function mountRunner(ctx) {
   const play = session(ctx);
   const pictures = {
@@ -275,16 +323,14 @@ function mountRunner(ctx) {
     state.obstacles.forEach((item) => {
       drawSprite(pictures[item.kind], item.x, ground, { w: item.w, h: item.h });
     });
-    const lift = Math.max(0, cruise - state.y);
-    const shadow = Math.max(0.35, 1 - lift / (height * 0.4));
-    context.save();
-    context.fillStyle = 'rgba(40, 50, 70, 0.28)';
-    context.beginPath();
-    context.ellipse(mehrX + mehr.w * 0.15, ground - 6, (mehr.w + jedi.w) * 0.16 * shadow, 8 * shadow, 0, 0, Math.PI * 2);
-    context.fill();
-    context.restore();
+    const jediCx = jediX + jedi.w * 0.58;
+    const mehrCx = mehrX + mehr.w * 0.52;
+    drawFlightMagic(context, jediCx, feet, jedi.w * 0.34, state.clock, 0);
+    drawFlightMagic(context, mehrCx, feet, mehr.w * 0.4, state.clock, 1.4);
     drawSprite(pictures.jedi, jediX, feet, jedi);
     drawSprite(pictures.mehr, mehrX, feet, mehr);
+    drawFlightSparks(context, jediCx, feet - jedi.h * 0.42, jedi.w * 0.42, state.clock, 0.4);
+    drawFlightSparks(context, mehrCx, feet - mehr.h * 0.42, mehr.w * 0.46, state.clock, 2.1);
     if (state.progress >= 1) {
       view.hint.textContent = 'Богатейшее королевство!';
       play.finish();
