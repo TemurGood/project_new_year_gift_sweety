@@ -82,6 +82,13 @@ export function whiteFlash(stage) {
   node.addEventListener('animationend', () => node.remove());
 }
 
+export function beastFlash(stage) {
+  const node = document.createElement('div');
+  node.className = 'beast-flash';
+  layerOf(stage).appendChild(node);
+  node.addEventListener('animationend', () => node.remove());
+}
+
 export function mountSalute(host) {
   const canvas = document.createElement('canvas');
   canvas.className = 'salute';

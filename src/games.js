@@ -505,6 +505,7 @@ function mountMage(ctx) {
   let round = 0;
   const stars = ctx.screen.querySelector('.star-count');
   const row = ctx.screen.querySelector('.choice-row');
+  let locked = false;
 
   function optionsFor(answer) {
     const bag = new Set([answer]);
@@ -526,6 +527,7 @@ function mountMage(ctx) {
       button.textContent = String(value);
       if (value === answer) button.dataset.right = '1';
       button.addEventListener('click', () => {
+        if (locked) return;
         if (value !== answer) {
           ctx.play('funny');
           const right = row.querySelector('[data-right="1"]');
@@ -536,14 +538,30 @@ function mountMage(ctx) {
           ctx.say(`Их ${answer}! Нажми ${answer}.`);
           return;
         }
-        ctx.play('bell');
-        round += 1;
-        if (round >= rounds.length) {
-          hint.textContent = 'Маг побеждён смекалкой!';
-          play.finish();
-          return;
-        }
-        ask();
+        locked = true;
+        row.querySelectorAll('button').forEach((choice) => {
+          choice.disabled = true;
+        });
+        button.classList.add('hit');
+        const box = button.getBoundingClientRect();
+        const stage = ctx.stage.getBoundingClientRect();
+        ctx.burst(box.left - stage.left + box.width / 2, box.top - stage.top + box.height / 2, 18);
+        ctx.flash();
+        ctx.floatText(box.left - stage.left + box.width / 2, box.top - stage.top, '✨');
+        ctx.play('magic');
+        const wait = window.setTimeout(() => {
+          if (!ctx.alive()) return;
+          locked = false;
+          round += 1;
+          if (round >= rounds.length) {
+            hint.textContent = 'Маг побеждён смекалкой!';
+            ctx.whiteFlash();
+            play.finish();
+            return;
+          }
+          ask();
+        }, 560);
+        play.add(() => window.clearTimeout(wait));
       });
       row.append(button);
     });

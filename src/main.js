@@ -13,6 +13,7 @@ import {
   mountSalute,
   startSky,
   whiteFlash,
+  beastFlash,
 } from './fx.js';
 import { escapeHtml } from './ui.js';
 import { mountComic } from './comic.js';
@@ -83,6 +84,9 @@ const ctx = {
   },
   whiteFlash() {
     whiteFlash(stage);
+  },
+  beastFlash() {
+    beastFlash(stage);
   },
   floatText(x, y, text) {
     floatText(stage, x, y, text);

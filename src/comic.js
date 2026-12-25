@@ -51,6 +51,17 @@ export function mountComic(ctx, comicId) {
     bindImageFallbacks(ctx.screen, card?.emoji || '✨');
 
     if (frame.fx === 'flash') ctx.whiteFlash();
+    if (frame.fx === 'beast') {
+      ctx.play('roar');
+      ctx.shake();
+      ctx.beastFlash();
+      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.46, 26);
+    }
+    if (frame.fx === 'human') {
+      ctx.play('magic');
+      ctx.flash();
+      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.42, 18);
+    }
     if (frame.fx === 'fireworks') {
       stopSalute = ctx.salute();
       ctx.fireworks();

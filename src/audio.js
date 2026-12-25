@@ -101,6 +101,12 @@ export function createAudio() {
       slide(880, 220, now, 0.09, 'triangle', 0.1);
       tone(540, now + 0.1, 0.16, 'sine', 0.1);
     },
+    roar() {
+      const now = ctx.currentTime;
+      slide(90, 48, now, 0.55, 'sawtooth', 0.16);
+      slide(140, 62, now + 0.08, 0.42, 'triangle', 0.1);
+      tone(70, now + 0.18, 0.28, 'square', 0.06);
+    },
   };
 
   function play(name) {
