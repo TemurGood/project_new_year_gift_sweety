@@ -2,7 +2,7 @@ import './style.css';
 import { COMICS, FLOW, nextId, seenBefore } from './config/assets.js';
 import { FOREST_SCENES } from './config/forest.js';
 import { createAudio } from './audio.js';
-import { createSpeech } from './speech.js';
+import { createSpeech, NARRATION_ENABLED } from './speech.js';
 import {
   burst,
   clearFxTimers,
@@ -61,10 +61,12 @@ const ctx = {
     audio.play(name);
   },
   say(text, url, force = false) {
+    if (!NARRATION_ENABLED) return;
     if (!soundOn && !force) return;
     speech.say(text, url || null, Boolean(force));
   },
   sayForce(text, url) {
+    if (!NARRATION_ENABLED) return;
     speech.say(text, url || null, true);
   },
   burst(x, y, count) {
@@ -249,7 +251,7 @@ function bootTelegram() {
 
 voiceToggle.addEventListener('click', () => {
   soundOn = !soundOn;
-  speech.enabled = soundOn;
+  speech.enabled = NARRATION_ENABLED && soundOn;
   voiceToggle.textContent = soundOn ? '🔊' : '🔇';
   voiceToggle.setAttribute('aria-pressed', String(soundOn));
   voiceToggle.setAttribute('aria-label', soundOn ? 'Звук сказки включён' : 'Звук сказки выключен');
@@ -307,6 +309,7 @@ window.addEventListener('keydown', (event) => {
 startSky(document.querySelector('#sky'));
 bootTelegram();
 renderDev();
+speech.cancel();
 goto('c1');
 
 if (import.meta.env.DEV) {

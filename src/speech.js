@@ -37,9 +37,11 @@ if (window.speechSynthesis) {
   window.speechSynthesis.addEventListener('voiceschanged', () => {});
 }
 
+export const NARRATION_ENABLED = false;
+
 export function createSpeech() {
   const api = {
-    enabled: true,
+    enabled: NARRATION_ENABLED,
     cancel() {
       token += 1;
       window.clearInterval(keepAlive);
@@ -50,6 +52,7 @@ export function createSpeech() {
       window.speechSynthesis?.cancel();
     },
     say(text, url, force = false) {
+      if (!NARRATION_ENABLED) return;
       if (!api.enabled && !force) return;
       this.cancel();
       const mine = token;
