@@ -779,20 +779,25 @@ function mountMoon(ctx) {
 
 function mountRabbit(ctx) {
   const play = session(ctx);
-  const view = shell(ctx, 'Поймай Генерала Зайца', 'Нажми на зайца 5 раз');
-  view.meter.parentElement.hidden = true;
-  const tree = document.createElement('div');
-  tree.className = 'center-tree';
-  tree.textContent = '🎄';
+  ctx.screen.innerHTML = `
+    <section class="forest-game rabbit-game">
+      <img class="forest-bg" src="/assets/illustrations/Catch_game_rabbit.jpg" alt="Погоня за Генералом Зайцем">
+      <div class="meter" aria-hidden="true"><i></i></div>
+      <div class="forest-arena"></div>
+      <p class="forest-hint">Нажми на зайца 5 раз</p>
+    </section>`;
+  const arena = ctx.screen.querySelector('.forest-arena');
+  const hint = ctx.screen.querySelector('.forest-hint');
+  const meter = ctx.screen.querySelector('.meter i');
   const rabbit = document.createElement('button');
   rabbit.type = 'button';
   rabbit.className = 'rabbit';
-  rabbit.textContent = '🐰';
+  rabbit.innerHTML = '<img src="/assets/sprites/enemy_general_rabbit.png" alt="">';
   rabbit.setAttribute('aria-label', 'Генерал Заяц');
-  view.arena.append(tree, rabbit);
+  arena.append(rabbit);
   let hits = 0;
   const spots = [
-    [12, 20], [68, 16], [8, 58], [70, 62], [40, 70], [58, 36], [22, 40],
+    [18, 28], [62, 24], [14, 52], [66, 56], [40, 64], [54, 38], [28, 42],
   ];
   let spot = 0;
   const hop = () => {
@@ -807,50 +812,67 @@ function mountRabbit(ctx) {
   rabbit.addEventListener('click', () => {
     hits += 1;
     ctx.play('pop');
-    view.meter.parentElement.hidden = false;
-    view.meter.style.width = `${(hits / 5) * 100}%`;
-    view.hint.textContent = hits < 5 ? `Ещё ${5 - hits}!` : 'Звезда наша!';
+    meter.style.width = `${(hits / 5) * 100}%`;
+    hint.textContent = hits < 5 ? `Ещё ${5 - hits}!` : 'Звезда наша!';
     hop();
     if (hits >= 5) {
       rabbit.classList.add('gone');
-      const star = document.createElement('div');
+      const star = document.createElement('img');
       star.className = 'big-star';
-      star.textContent = '⭐';
-      view.arena.append(star);
+      star.src = '/assets/sprites/toys/toy_gold_star.png';
+      star.alt = 'Звезда';
+      arena.append(star);
       play.finish();
     }
   });
   return play.stop;
 }
 
+const TREE_TOYS = [
+  '/assets/sprites/toys/toy_red_bauble.png',
+  '/assets/sprites/toys/toy_gold_star_bauble.png',
+  '/assets/sprites/toys/toy_blue_star_bauble.png',
+  '/assets/sprites/toys/toy_icicle.png',
+  '/assets/sprites/toys/toy_moon.png',
+  '/assets/sprites/toys/toy_bell.png',
+  '/assets/sprites/toys/toy_pinecone.png',
+];
+
 function mountTree(ctx) {
   const play = session(ctx);
-  const view = shell(ctx, 'Наряди Лунную Ёлку', 'Нажми игрушку — она повиснет на ветке');
-  view.meter.parentElement.hidden = true;
-  view.arena.classList.add('tree-arena');
+  ctx.screen.innerHTML = `
+    <section class="forest-game tree-game">
+      <img class="forest-bg" src="/assets/illustrations/Equip_game_tree.jpg" alt="Лунная ёлка ждёт игрушек">
+      <div class="meter" aria-hidden="true"><i></i></div>
+      <div class="forest-arena tree-arena"></div>
+      <p class="forest-hint">Нажми игрушку — она повиснет на ветке</p>
+    </section>`;
+  const arena = ctx.screen.querySelector('.tree-arena');
+  const hint = ctx.screen.querySelector('.forest-hint');
+  const meter = ctx.screen.querySelector('.meter i');
   const tree = document.createElement('div');
   tree.className = 'fir';
-  tree.innerHTML = '<span class="fir-body">🎄</span><div class="slots"></div><div class="lights"></div>';
+  tree.innerHTML = '<div class="slots"></div><div class="lights"></div>';
   const tray = document.createElement('div');
   tray.className = 'tray';
-  view.arena.append(tree, tray);
+  arena.append(tree, tray);
   const slotBox = tree.querySelector('.slots');
   const lights = tree.querySelector('.lights');
   for (let index = 0; index < 10; index += 1) {
     const bulb = document.createElement('i');
-    bulb.style.left = `${18 + (index % 5) * 16}%`;
-    bulb.style.top = `${22 + Math.floor(index / 5) * 28}%`;
+    bulb.style.left = `${28 + (index % 5) * 11}%`;
+    bulb.style.top = `${24 + Math.floor(index / 5) * 22}%`;
     lights.append(bulb);
   }
   const layout = [
-    { x: 50, y: 10, star: true },
-    { x: 30, y: 28 },
-    { x: 70, y: 30 },
-    { x: 22, y: 48 },
+    { x: 50, y: 28, star: true },
+    { x: 38, y: 32 },
+    { x: 62, y: 34 },
+    { x: 32, y: 48 },
     { x: 50, y: 46 },
-    { x: 78, y: 50 },
-    { x: 34, y: 66 },
-    { x: 66, y: 66 },
+    { x: 68, y: 50 },
+    { x: 36, y: 64 },
+    { x: 64, y: 64 },
   ];
   layout.forEach((spot) => {
     const slot = document.createElement('div');
@@ -860,7 +882,6 @@ function mountTree(ctx) {
     if (spot.star) slot.dataset.star = '1';
     slotBox.append(slot);
   });
-  const toys = ['🔴', '🔵', '🟡', '🟢', '🎀', '🔔', '🍬'];
   let hung = 0;
 
   function firstBranch() {
@@ -869,25 +890,30 @@ function mountTree(ctx) {
   function starSlot() {
     return slotBox.querySelector('[data-star="1"]');
   }
-  function hang(slot, emoji) {
+  function hang(slot, src) {
     slot.dataset.filled = '1';
-    slot.textContent = emoji;
+    const image = document.createElement('img');
+    image.src = src;
+    image.alt = '';
+    slot.replaceChildren(image);
     ctx.play('bell');
     hung += 1;
-    view.hint.textContent = hung < 7 ? `Игрушек на ёлке: ${hung}` : 'Теперь звезда на макушку!';
+    meter.style.width = `${(hung / 8) * 100}%`;
+    hint.textContent = hung < 7 ? `Игрушек на ёлке: ${hung}` : 'Теперь звезда на макушку!';
     if (hung === 7) addStar();
     if (hung === 8) {
       tree.classList.add('lit');
-      view.hint.textContent = 'Ёлка зажглась!';
+      ctx.screen.querySelector('.tree-game').classList.add('lit');
+      hint.textContent = 'Ёлка зажглась!';
       ctx.play('magic');
       play.finish();
     }
   }
-  function addToy(emoji, star) {
+  function addToy(src, star) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'toy';
-    button.textContent = emoji;
+    button.innerHTML = `<img src="${src}" alt="">`;
     button.setAttribute('aria-label', star ? 'Звезда' : 'Игрушка');
     tray.append(button);
     let startX = 0;
@@ -926,7 +952,7 @@ function mountTree(ctx) {
       }
       if (!slot || slot.dataset.filled) return;
       button.remove();
-      hang(slot, emoji);
+      hang(slot, src);
     };
     button.addEventListener('pointerdown', (event) => {
       moved = false;
@@ -940,9 +966,9 @@ function mountTree(ctx) {
       window.removeEventListener('pointerup', up);
     });
   }
-  toys.forEach((emoji) => addToy(emoji, false));
+  TREE_TOYS.forEach((src) => addToy(src, false));
   function addStar() {
-    addToy('⭐', true);
+    addToy('/assets/sprites/toys/toy_star_topper.png', true);
   }
   return play.stop;
 }
