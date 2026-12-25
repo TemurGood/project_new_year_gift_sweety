@@ -2364,7 +2364,8 @@ button:focus-visible {
 .rabbit-game .meter,
 .tree-game .meter,
 .balance-game .meter,
-.lockpick-game .meter {
+.lockpick-game .meter,
+.artifact-game .meter {
   position: relative;
   z-index: 2;
   margin: calc(62px + var(--safe-top)) 14px 0;
@@ -2472,6 +2473,30 @@ button:focus-visible {
 
 .lockpick-game .lockpick-ring.is-aligned {
   border-color: rgba(255, 224, 138, 0.85);
+}
+
+.artifact-game .artifact-arena {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.artifact-game .particle {
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 246, 207, 0.95), rgba(90, 170, 255, 0.35));
+  box-shadow: 0 0 16px rgba(180, 220, 255, 0.9);
+}
+
+.artifact-game .particle.sucked {
+  left: 50% !important;
+  top: 48% !important;
+}
+
+.artifact-game .orbit {
+  top: 48%;
 }
 
 .rabbit-game .rabbit {

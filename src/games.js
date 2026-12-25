@@ -1104,16 +1104,19 @@ function mountLockpick(ctx) {
 
 function mountProton(ctx) {
   const play = session(ctx);
-  const view = shell(ctx, 'Почини Протон', 'Нажимай на светящиеся частицы');
-  view.meter.parentElement.hidden = true;
-  view.arena.classList.add('proton-arena');
-  const core = document.createElement('div');
-  core.className = 'core';
-  core.textContent = '⚛️';
-  view.arena.append(core);
+  ctx.screen.innerHTML = `
+    <section class="forest-game artifact-game">
+      <img class="forest-bg" src="/assets/illustrations/Artifact_game.jpg" alt="Разбитый артефакт в башне архимага">
+      <div class="meter" aria-hidden="true"><i></i></div>
+      <div class="artifact-arena"></div>
+      <p class="forest-hint">Нажимай на светящиеся частицы</p>
+    </section>`;
+  const hint = ctx.screen.querySelector('.forest-hint');
+  const meter = ctx.screen.querySelector('.meter i');
+  const arena = ctx.screen.querySelector('.artifact-arena');
   const spots = [
-    [14, 22], [72, 16], [10, 58], [78, 54],
-    [28, 74], [68, 76], [46, 12], [18, 78],
+    [18, 28], [74, 24], [12, 48], [82, 46],
+    [22, 66], [70, 64], [46, 18], [48, 72],
   ];
   let left = spots.length;
   spots.forEach(([x, y], index) => {
@@ -1131,17 +1134,18 @@ function mountProton(ctx) {
       bit.classList.add('sucked');
       ctx.play('magic');
       left -= 1;
-      view.hint.textContent = left ? `Ещё ${left}` : 'Электроны закружились!';
+      meter.style.width = `${((spots.length - left) / spots.length) * 100}%`;
+      hint.textContent = left ? `Ещё ${left}` : 'Артефакт снова цел!';
       if (!left) {
         const ringA = document.createElement('i');
         const ringB = document.createElement('i');
         ringA.className = 'orbit a';
         ringB.className = 'orbit b';
-        view.arena.append(ringA, ringB);
+        arena.append(ringA, ringB);
         play.finish();
       }
     });
-    view.arena.append(bit);
+    arena.append(bit);
   });
   return play.stop;
 }
