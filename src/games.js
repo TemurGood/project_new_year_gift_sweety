@@ -341,66 +341,78 @@ function mountRunner(ctx) {
 
 function mountCrystals(ctx) {
   const play = session(ctx);
+  const spots = [
+    [16, 20], [50, 16], [82, 22],
+    [12, 42], [86, 40],
+    [18, 60], [80, 62],
+    [30, 74], [68, 76],
+  ];
+  const deck = [...MINION_SPRITES, '/assets/sprites/enemy_archminion_kamikaze.png'].sort(() => Math.random() - 0.5);
   ctx.screen.innerHTML = `
     <section class="forest-game cave-game">
-      <img class="forest-bg" src="/assets/illustrations/bg_cave.jpg" alt="Ледяная пещера Защитника">
+      <img class="forest-bg" src="/assets/illustrations/Cave_Game_Fight.jpg" alt="Бой с миньонами в ледяной пещере">
       <div class="forest-arena"></div>
-      <p class="forest-hint">Разбей ледяные камни!</p>
+      <p class="forest-hint">Победи миньонов!</p>
     </section>`;
   const arena = ctx.screen.querySelector('.forest-arena');
   const hint = ctx.screen.querySelector('.forest-hint');
-  const spots = [
-    [18, 22], [58, 18], [36, 36], [76, 34],
-    [14, 52], [46, 50], [72, 58], [30, 72], [62, 74],
-  ];
   let left = spots.length;
   spots.forEach(([x, y], index) => {
-    const rock = document.createElement('button');
-    rock.type = 'button';
-    rock.className = 'crystal';
-    rock.style.left = `${x}%`;
-    rock.style.top = `${y}%`;
-    rock.textContent = index % 2 ? '💎' : '🧊';
-    rock.setAttribute('aria-label', 'Кристалл');
-    rock.addEventListener('click', () => {
-      if (rock.disabled) return;
-      rock.disabled = true;
-      rock.classList.add('gone');
-      ctx.play('bell');
-      const box = rock.getBoundingClientRect();
+    const minion = document.createElement('button');
+    minion.type = 'button';
+    minion.className = 'forest-minion';
+    minion.style.left = `${x}%`;
+    minion.style.top = `${y}%`;
+    minion.style.animationDelay = `${index * 0.08}s`;
+    minion.setAttribute('aria-label', 'Миньон');
+    const sprite = document.createElement('img');
+    sprite.src = deck[index % deck.length];
+    sprite.alt = '';
+    minion.append(sprite);
+    minion.addEventListener('click', () => {
+      if (minion.disabled) return;
+      minion.disabled = true;
+      minion.classList.add('gone');
+      ctx.play('pop');
+      const box = minion.getBoundingClientRect();
       const stage = ctx.stage.getBoundingClientRect();
       ctx.burst(box.left - stage.left + box.width / 2, box.top - stage.top + box.height / 2, 14);
       left -= 1;
-      hint.textContent = left ? 'Ещё искорки!' : 'Путь открыт!';
+      hint.textContent = left ? `Ещё ${left}!` : 'Путь открыт!';
       if (!left) play.finish();
     });
-    arena.append(rock);
+    arena.append(minion);
   });
   return play.stop;
 }
 
 function mountLocks(ctx) {
   const play = session(ctx);
-  const view = shell(ctx, 'Волшебные замки', 'Нажми ключ или перетащи его к замку своего цвета');
-  view.meter.parentElement.hidden = true;
+  ctx.screen.innerHTML = `
+    <section class="forest-game chain-game">
+      <img class="forest-bg" src="/assets/illustrations/Cave_Game_Break_Chains.jpg" alt="Защитник в цепях">
+      <div class="chain-board">
+        <div class="lock-row"></div>
+        <div class="key-row"></div>
+      </div>
+      <p class="forest-hint">Сломай мечом цепи</p>
+    </section>`;
+  const hint = ctx.screen.querySelector('.forest-hint');
   const colors = [
     { id: 'red', name: 'Красный', color: '#e23d4a' },
     { id: 'blue', name: 'Синий', color: '#3d7eff' },
     { id: 'gold', name: 'Золотой', color: '#f0c14a' },
   ];
-  const locks = document.createElement('div');
-  locks.className = 'lock-row';
-  const keys = document.createElement('div');
-  keys.className = 'key-row';
-  view.arena.append(locks, keys);
+  const locks = ctx.screen.querySelector('.lock-row');
+  const keys = ctx.screen.querySelector('.key-row');
   const lockEls = {};
   colors.forEach((item) => {
     const lock = document.createElement('div');
     lock.className = 'lock';
     lock.dataset.color = item.id;
     lock.style.setProperty('--c', item.color);
-    lock.textContent = '🔒';
-    lock.setAttribute('aria-label', `${item.name} замок`);
+    lock.textContent = '🔗';
+    lock.setAttribute('aria-label', `${item.name} цепь`);
     locks.append(lock);
     lockEls[item.id] = lock;
   });
@@ -412,8 +424,8 @@ function mountLocks(ctx) {
     key.className = 'key';
     key.dataset.color = item.id;
     key.style.setProperty('--c', item.color);
-    key.textContent = '🔑';
-    key.setAttribute('aria-label', `${item.name} ключ`);
+    key.textContent = '⚔️';
+    key.setAttribute('aria-label', `${item.name} меч`);
     keys.append(key);
     let startX = 0;
     let startY = 0;
@@ -465,13 +477,13 @@ function mountLocks(ctx) {
     const lock = lockEls[id];
     if (!lock || lock.dataset.open === '1') return;
     lock.dataset.open = '1';
-    lock.textContent = '🔓';
+    lock.textContent = '✨';
     lock.classList.add('open');
     key.disabled = true;
     key.classList.add('gone');
     ctx.play('bell');
     open += 1;
-    view.hint.textContent = open === 3 ? 'Защитник свободен!' : 'Ещё замочек!';
+    hint.textContent = open === 3 ? 'Защитник свободен!' : 'Ещё цепь!';
     if (open === 3) play.finish();
   }
   return play.stop;
