@@ -570,11 +570,49 @@ function mountMage(ctx) {
   return play.stop;
 }
 
+const MOON_TOYS = [
+  '/assets/sprites/toys/toy_red_bauble.png',
+  '/assets/sprites/toys/toy_gold_star_bauble.png',
+  '/assets/sprites/toys/toy_blue_star_bauble.png',
+  '/assets/sprites/toys/toy_icicle.png',
+  '/assets/sprites/toys/toy_gold_star.png',
+  '/assets/sprites/toys/toy_white_bauble.png',
+  '/assets/sprites/toys/toy_gold_ornament.png',
+  '/assets/sprites/toys/toy_moon.png',
+  '/assets/sprites/toys/toy_pegasus.png',
+  '/assets/sprites/toys/toy_sleigh.png',
+  '/assets/sprites/toys/toy_lantern.png',
+  '/assets/sprites/toys/toy_comet.png',
+  '/assets/sprites/toys/toy_bell.png',
+  '/assets/sprites/toys/toy_constellation.png',
+  '/assets/sprites/toys/toy_star_topper.png',
+  '/assets/sprites/toys/toy_pinecone.png',
+];
+
+function spriteSize(image, maxSize) {
+  if (!artReady(image)) return { w: maxSize, h: maxSize };
+  const scale = maxSize / Math.max(image.naturalWidth, image.naturalHeight);
+  return { w: image.naturalWidth * scale, h: image.naturalHeight * scale };
+}
+
+function drawCenteredSprite(context, image, x, y, maxSize, angle = 0) {
+  if (!artReady(image)) return spriteSize(image, maxSize);
+  const box = spriteSize(image, maxSize);
+  context.save();
+  context.translate(x, y);
+  context.rotate(angle);
+  context.shadowColor = 'rgba(8, 10, 28, 0.45)';
+  context.shadowBlur = 10;
+  context.drawImage(image, -box.w / 2, -box.h / 2, box.w, box.h);
+  context.restore();
+  return box;
+}
+
 function mountMoon(ctx) {
   const play = session(ctx);
   ctx.screen.innerHTML = `
     <section class="forest-game flight-game">
-      <img class="forest-bg" src="/assets/illustrations/Pegasus_flight.jpg" alt="Полёт на Кобальте и Юане к Луне">
+      <img class="forest-bg" src="/assets/illustrations/Flight_game_moon.jpg" alt="Полёт на пегасах к Луне">
       <div class="meter" aria-hidden="true"><i></i></div>
       <div class="arena"></div>
       <p class="forest-hint">Нажимай, чтобы собрать игрушки</p>
@@ -591,7 +629,8 @@ function mountMoon(ctx) {
   const context = canvas.getContext('2d');
   const goal = 13;
   const state = { x: 0, y: 0, vx: 0, vy: -40, got: 0, items: [], spawn: 0.2, ready: false };
-  const toys = ['🔴', '🔵', '🟡', '🎀', '🔔', '🍬', '⭐'];
+  const pegasus = loadArt('/assets/sprites/pegasus.png');
+  const toys = MOON_TOYS.map((src) => loadArt(src));
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -601,7 +640,7 @@ function mountMoon(ctx) {
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!state.ready && rect.width > 0) {
       state.x = rect.width * 0.5;
-      state.y = rect.height * 0.72;
+      state.y = rect.height * 0.8;
       state.ready = true;
     }
   }
@@ -625,43 +664,59 @@ function mountMoon(ctx) {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (width < 2 || state.got >= goal) return;
+    const riderSize = Math.min(width * 0.78, height * 0.42, 292);
+    const toySize = Math.min(width * 0.16, 64);
+    const rider = spriteSize(pegasus, riderSize);
     state.vx *= 0.92;
     state.vy = Math.min(-30, state.vy + 80 * dt);
-    state.x = Math.max(36, Math.min(width - 36, state.x + state.vx * dt));
-    state.y = Math.max(height * 0.28, Math.min(height * 0.78, state.y + state.vy * dt));
+    state.x = Math.max(rider.w * 0.42, Math.min(width - rider.w * 0.42, state.x + state.vx * dt));
+    state.y = Math.max(height * 0.58, Math.min(height * 0.84, state.y + state.vy * dt));
     state.spawn -= dt;
     if (state.spawn <= 0 && state.items.length < 5) {
-      const near = Math.random() < 0.45;
       state.items.push({
-        x: near ? state.x + (Math.random() * 80 - 40) : 30 + Math.random() * (width - 60),
-        y: -20,
-        emoji: toys[Math.floor(Math.random() * toys.length)],
+        x: 36 + Math.random() * (width - 72),
+        y: -28,
+        sprite: Math.floor(Math.random() * toys.length),
+        angle: (Math.random() - 0.5) * 0.4,
+        spin: (Math.random() - 0.5) * 1.4,
       });
-      state.spawn = 0.85;
+      state.spawn = 1.05;
     }
     const kept = [];
     state.items.forEach((item) => {
-      item.y += 150 * dt;
-      const hit = Math.abs(item.x - state.x) < 54 && Math.abs(item.y - state.y) < 54;
+      item.y += 168 * dt;
+      item.x += Math.sin(item.y * 0.028 + item.sprite) * 22 * dt;
+      item.angle += item.spin * dt;
+      const toy = spriteSize(toys[item.sprite], toySize);
+      const hit = Math.abs(item.x - state.x) < rider.w * 0.16 + toy.w * 0.24
+        && Math.abs(item.y - (state.y + rider.h * 0.18)) < rider.h * 0.16 + toy.h * 0.26;
       if (hit) {
         state.got += 1;
         ctx.play('bell');
+        ctx.burst(
+          canvas.getBoundingClientRect().left - ctx.stage.getBoundingClientRect().left + item.x,
+          canvas.getBoundingClientRect().top - ctx.stage.getBoundingClientRect().top + item.y,
+          10,
+        );
         return;
       }
-      if (item.y < height + 30) kept.push(item);
+      if (item.y < height + 40) kept.push(item);
     });
     state.items = kept;
     view.meter.style.width = `${(state.got / goal) * 100}%`;
     view.hint.textContent = `Игрушки ${state.got} / ${goal}`;
     context.clearRect(0, 0, width, height);
-    context.font = '28px "Segoe UI Emoji", serif';
-    context.textAlign = 'center';
-    state.items.forEach((item) => context.fillText(item.emoji, item.x, item.y));
-    context.font = '40px "Segoe UI Emoji", serif';
-    context.fillText('🦄', state.x - 28, state.y + 8);
-    context.fillText('🦄', state.x + 28, state.y + 8);
-    context.font = '34px "Segoe UI Emoji", serif';
-    context.fillText('👸', state.x, state.y + 34);
+    const glow = context.createRadialGradient(state.x, state.y + rider.h * 0.18, 8, state.x, state.y, rider.w * 0.55);
+    glow.addColorStop(0, 'rgba(255, 236, 170, 0.34)');
+    glow.addColorStop(1, 'rgba(255, 236, 170, 0)');
+    context.fillStyle = glow;
+    context.beginPath();
+    context.arc(state.x, state.y, rider.w * 0.55, 0, Math.PI * 2);
+    context.fill();
+    state.items.forEach((item) => {
+      drawCenteredSprite(context, toys[item.sprite], item.x, item.y, toySize, item.angle);
+    });
+    drawCenteredSprite(context, pegasus, state.x, state.y, riderSize);
     if (state.got >= goal) {
       view.hint.textContent = 'Луна всё ближе!';
       play.finish();

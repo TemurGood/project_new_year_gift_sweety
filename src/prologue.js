@@ -7,11 +7,13 @@ const SNOW = {
   ice: 26,
   alone: 16,
   window: 14,
+  chest: 10,
   ready: 12,
 };
 
 const MOTES = {
   warm: 14,
+  chest: 12,
   ready: 8,
 };
 
@@ -147,7 +149,7 @@ export function mountPrologue(ctx) {
       ctx.shake();
       ctx.play('whoosh');
     }
-    if (frame.mood === 'ready') {
+    if (frame.mood === 'chest' || frame.mood === 'ready') {
       bloom('book-readyflash');
       ctx.play('magic');
     }

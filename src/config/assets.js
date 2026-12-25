@@ -2,7 +2,7 @@
  * Все фото, картинки и звуки сказки живут здесь.
  * Пока поле равно null, игра рисует красивую заглушку.
  *
- * Пролог (7 кадров): public/assets/illustrations/1.jpg … 7.jpg
+ * Пролог: public/assets/illustrations/1.jpg … 7.jpg и Finding_equipment.jpg
  * На сайте это /assets/illustrations/1.jpg … 7.jpg
  *
  * TODO: Заменить на реальное фото / иллюстрацию / mp3
@@ -175,7 +175,14 @@ export const COMICS = {
         alt: 'В окне миньоны уводят Оракула',
         mood: 'window',
         slot: 'high',
-        lines: ['Смотри в окно!', 'Миньоны уводят Тётю-Оракула Ферузу!'],
+        lines: ['Смотри в окно! Миньоны уводят Тётю-Оракула Ферузу!'],
+      },
+      {
+        image: '/assets/illustrations/Finding_equipment.jpg',
+        alt: 'Мехринур у семейного сундука со снаряжением',
+        mood: 'chest',
+        slot: 'high',
+        lines: ['Мехринур пошла к семейному сундуку за снаряжением и мечом Папы'],
       },
       {
         image: '/assets/illustrations/7.jpg',
