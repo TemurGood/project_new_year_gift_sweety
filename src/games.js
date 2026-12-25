@@ -575,17 +575,14 @@ const MOON_TOYS = [
   '/assets/sprites/toys/toy_gold_star_bauble.png',
   '/assets/sprites/toys/toy_blue_star_bauble.png',
   '/assets/sprites/toys/toy_icicle.png',
-  '/assets/sprites/toys/toy_gold_star.png',
   '/assets/sprites/toys/toy_white_bauble.png',
   '/assets/sprites/toys/toy_gold_ornament.png',
   '/assets/sprites/toys/toy_moon.png',
   '/assets/sprites/toys/toy_pegasus.png',
   '/assets/sprites/toys/toy_sleigh.png',
   '/assets/sprites/toys/toy_lantern.png',
-  '/assets/sprites/toys/toy_comet.png',
   '/assets/sprites/toys/toy_bell.png',
   '/assets/sprites/toys/toy_constellation.png',
-  '/assets/sprites/toys/toy_star_topper.png',
   '/assets/sprites/toys/toy_pinecone.png',
 ];
 
@@ -608,6 +605,36 @@ function drawCenteredSprite(context, image, x, y, maxSize, angle = 0) {
   return box;
 }
 
+function drawMagicAura(context, x, y, radius, clock) {
+  const pulse = 1 + Math.sin(clock * 4.4) * 0.08;
+  const glowRadius = radius * pulse;
+  context.save();
+  const glow = context.createRadialGradient(x, y, glowRadius * 0.12, x, y, glowRadius);
+  glow.addColorStop(0, 'rgba(255, 248, 214, 0.62)');
+  glow.addColorStop(0.42, 'rgba(196, 148, 255, 0.34)');
+  glow.addColorStop(0.74, 'rgba(126, 214, 255, 0.18)');
+  glow.addColorStop(1, 'rgba(126, 214, 255, 0)');
+  context.fillStyle = glow;
+  context.beginPath();
+  context.arc(x, y, glowRadius, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = `rgba(255, 236, 170, ${0.5 + Math.sin(clock * 5.2) * 0.18})`;
+  context.lineWidth = 3.2;
+  context.beginPath();
+  context.ellipse(x, y, glowRadius * 0.7, glowRadius * 0.58, 0, 0, Math.PI * 2);
+  context.stroke();
+  for (let i = 0; i < 8; i += 1) {
+    const angle = clock * 1.8 + (Math.PI * 2 * i) / 8;
+    const sparkX = x + Math.cos(angle) * glowRadius * 0.74;
+    const sparkY = y + Math.sin(angle) * glowRadius * 0.58;
+    context.fillStyle = i % 2 ? '#fff6cf' : '#e4d4ff';
+    context.beginPath();
+    context.arc(sparkX, sparkY, 2.6, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.restore();
+}
+
 function mountMoon(ctx) {
   const play = session(ctx);
   ctx.screen.innerHTML = `
@@ -615,7 +642,7 @@ function mountMoon(ctx) {
       <img class="forest-bg" src="/assets/illustrations/Flight_game_moon.jpg" alt="Полёт на пегасах к Луне">
       <div class="meter" aria-hidden="true"><i></i></div>
       <div class="arena"></div>
-      <p class="forest-hint">Нажимай, чтобы собрать игрушки</p>
+      <p class="forest-hint">Нажми слева или справа</p>
     </section>`;
   const view = {
     root: ctx.screen.querySelector('.flight-game'),
@@ -628,9 +655,22 @@ function mountMoon(ctx) {
   view.arena.append(canvas);
   const context = canvas.getContext('2d');
   const goal = 13;
-  const state = { x: 0, y: 0, vx: 0, vy: -40, got: 0, items: [], spawn: 0.2, ready: false };
+  const state = { x: 0, y: 0, vx: 0, clock: 0, got: 0, items: [], spawn: 0.2, ready: false };
   const pegasus = loadArt('/assets/sprites/pegasus.png');
   const toys = MOON_TOYS.map((src) => loadArt(src));
+  let steerDir = 0;
+  let steering = false;
+
+  function pinCarriage(width, height) {
+    const riderSize = Math.min(width * 0.62, height * 0.32, 228);
+    const rider = spriteSize(pegasus, riderSize);
+    state.y = height - rider.h * 0.52 - 62;
+    if (!state.ready && width > 0) {
+      state.x = width * 0.5;
+      state.ready = true;
+    }
+    return { riderSize, rider };
+  }
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -638,39 +678,57 @@ function mountMoon(ctx) {
     canvas.width = Math.max(1, Math.floor(rect.width * dpr));
     canvas.height = Math.max(1, Math.floor(rect.height * dpr));
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (!state.ready && rect.width > 0) {
-      state.x = rect.width * 0.5;
-      state.y = rect.height * 0.8;
-      state.ready = true;
-    }
+    if (rect.width > 0) pinCarriage(rect.width, rect.height);
   }
   resize();
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   play.add(() => observer.disconnect());
 
-  const steer = (event) => {
+  const setSteer = (event) => {
     if (state.got >= goal) return;
-    const rect = canvas.getBoundingClientRect();
-    const tx = event.clientX - rect.left;
-    state.vx += tx < state.x ? -90 : 90;
-    state.vy = -280;
-    ctx.play('whoosh');
+    const rect = view.root.getBoundingClientRect();
+    const next = event.clientX < rect.left + rect.width / 2 ? -1 : 1;
+    if (steerDir !== next) ctx.play('whoosh');
+    steerDir = next;
   };
-  view.root.addEventListener('pointerdown', steer);
-  play.add(() => view.root.removeEventListener('pointerdown', steer));
+  const startSteer = (event) => {
+    steering = true;
+    setSteer(event);
+  };
+  const moveSteer = (event) => {
+    if (!steering) return;
+    setSteer(event);
+  };
+  const clearSteer = () => {
+    steering = false;
+    steerDir = 0;
+  };
+  view.root.addEventListener('pointerdown', startSteer);
+  view.root.addEventListener('pointermove', moveSteer);
+  window.addEventListener('pointerup', clearSteer);
+  window.addEventListener('pointercancel', clearSteer);
+  play.add(() => {
+    view.root.removeEventListener('pointerdown', startSteer);
+    view.root.removeEventListener('pointermove', moveSteer);
+    window.removeEventListener('pointerup', clearSteer);
+    window.removeEventListener('pointercancel', clearSteer);
+  });
 
   play.add(rafLoop((dt) => {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (width < 2 || state.got >= goal) return;
-    const riderSize = Math.min(width * 0.78, height * 0.42, 292);
+    const { riderSize, rider } = pinCarriage(width, height);
     const toySize = Math.min(width * 0.16, 64);
-    const rider = spriteSize(pegasus, riderSize);
-    state.vx *= 0.92;
-    state.vy = Math.min(-30, state.vy + 80 * dt);
+    const maxSpeed = Math.max(460, width * 1.55);
+    state.clock += dt;
+    if (steerDir) state.vx = steerDir * maxSpeed;
+    else {
+      state.vx *= 0.7;
+      if (Math.abs(state.vx) < 10) state.vx = 0;
+    }
     state.x = Math.max(rider.w * 0.42, Math.min(width - rider.w * 0.42, state.x + state.vx * dt));
-    state.y = Math.max(height * 0.58, Math.min(height * 0.84, state.y + state.vy * dt));
     state.spawn -= dt;
     if (state.spawn <= 0 && state.items.length < 5) {
       state.items.push({
@@ -688,8 +746,8 @@ function mountMoon(ctx) {
       item.x += Math.sin(item.y * 0.028 + item.sprite) * 22 * dt;
       item.angle += item.spin * dt;
       const toy = spriteSize(toys[item.sprite], toySize);
-      const hit = Math.abs(item.x - state.x) < rider.w * 0.16 + toy.w * 0.24
-        && Math.abs(item.y - (state.y + rider.h * 0.18)) < rider.h * 0.16 + toy.h * 0.26;
+      const hit = Math.abs(item.x - state.x) < rider.w * 0.18 + toy.w * 0.24
+        && Math.abs(item.y - (state.y + rider.h * 0.18)) < rider.h * 0.18 + toy.h * 0.26;
       if (hit) {
         state.got += 1;
         ctx.play('bell');
@@ -706,16 +764,10 @@ function mountMoon(ctx) {
     view.meter.style.width = `${(state.got / goal) * 100}%`;
     view.hint.textContent = `Игрушки ${state.got} / ${goal}`;
     context.clearRect(0, 0, width, height);
-    const glow = context.createRadialGradient(state.x, state.y + rider.h * 0.18, 8, state.x, state.y, rider.w * 0.55);
-    glow.addColorStop(0, 'rgba(255, 236, 170, 0.34)');
-    glow.addColorStop(1, 'rgba(255, 236, 170, 0)');
-    context.fillStyle = glow;
-    context.beginPath();
-    context.arc(state.x, state.y, rider.w * 0.55, 0, Math.PI * 2);
-    context.fill();
     state.items.forEach((item) => {
       drawCenteredSprite(context, toys[item.sprite], item.x, item.y, toySize, item.angle);
     });
+    drawMagicAura(context, state.x, state.y + rider.h * 0.08, rider.w * 0.58, state.clock);
     drawCenteredSprite(context, pegasus, state.x, state.y, riderSize);
     if (state.got >= goal) {
       view.hint.textContent = 'Луна всё ближе!';
