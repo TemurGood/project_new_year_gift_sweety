@@ -491,15 +491,20 @@ function mountLocks(ctx) {
 
 function mountMage(ctx) {
   const play = session(ctx);
-  const view = shell(ctx, 'Загадка Главного Мага', 'Сколько звёзд?');
-  view.meter.parentElement.hidden = true;
+  ctx.screen.innerHTML = `
+    <section class="forest-game mage-game">
+      <img class="forest-bg" src="/assets/illustrations/Mage_game_fight.jpg" alt="Мехринур против Главного Мага">
+      <div class="mage-board">
+        <p class="star-count"></p>
+        <div class="choice-row"></div>
+      </div>
+      <p class="forest-hint">Сколько звёзд?</p>
+    </section>`;
+  const hint = ctx.screen.querySelector('.forest-hint');
   const rounds = [3, 5, 2];
   let round = 0;
-  const stars = document.createElement('p');
-  stars.className = 'star-count';
-  const row = document.createElement('div');
-  row.className = 'choice-row';
-  view.arena.append(stars, row);
+  const stars = ctx.screen.querySelector('.star-count');
+  const row = ctx.screen.querySelector('.choice-row');
 
   function optionsFor(answer) {
     const bag = new Set([answer]);
@@ -512,7 +517,7 @@ function mountMage(ctx) {
     const answer = rounds[round];
     stars.textContent = '⭐'.repeat(answer);
     row.replaceChildren();
-    view.hint.textContent = `Раунд ${round + 1} из 3. Сколько звёзд?`;
+    hint.textContent = `Раунд ${round + 1} из 3. Сколько звёзд?`;
     ctx.say(`Сколько звёзд?`);
     optionsFor(answer).forEach((value) => {
       const button = document.createElement('button');
@@ -527,14 +532,14 @@ function mountMage(ctx) {
           right.classList.remove('need');
           void right.offsetWidth;
           right.classList.add('need');
-          view.hint.textContent = `Их ${answer}! Нажми ${answer}.`;
+          hint.textContent = `Их ${answer}! Нажми ${answer}.`;
           ctx.say(`Их ${answer}! Нажми ${answer}.`);
           return;
         }
         ctx.play('bell');
         round += 1;
         if (round >= rounds.length) {
-          view.hint.textContent = 'Маг побеждён смекалкой!';
+          hint.textContent = 'Маг побеждён смекалкой!';
           play.finish();
           return;
         }

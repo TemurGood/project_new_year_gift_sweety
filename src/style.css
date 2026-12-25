@@ -2304,6 +2304,27 @@ button:focus-visible {
   box-shadow: none;
 }
 
+.mage-game .mage-board {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: calc(56px + var(--safe-top)) 16px calc(118px + var(--safe-bottom));
+}
+
+.mage-game .star-count {
+  margin: 0;
+  color: #fff8d8;
+  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+}
+
+.mage-game .choice {
+  min-height: 72px;
+}
+
 .flight-game {
   display: flex;
   flex-direction: column;
