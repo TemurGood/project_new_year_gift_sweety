@@ -980,12 +980,14 @@ function mountRope(ctx) {
       <img class="forest-bg" src="/assets/illustrations/Balance_game.jpg" alt="Мехринур идёт по верёвке к замку">
       <div class="meter" aria-hidden="true"><i></i></div>
       <div class="balance-needle" aria-hidden="true"><i></i></div>
+      <img class="balance-hero" src="/assets/sprites/sprite_balance_game.png" alt="Мехринур и Зубаир на верёвке">
       <p class="forest-hint">Нажимай, чтобы держать равновесие</p>
     </section>`;
   const root = ctx.screen.querySelector('.balance-game');
   const hint = ctx.screen.querySelector('.forest-hint');
   const meter = ctx.screen.querySelector('.meter i');
   const needle = ctx.screen.querySelector('.balance-needle i');
+  const hero = ctx.screen.querySelector('.balance-hero');
   let tilt = 0;
   let time = 0;
   let progress = 0;
@@ -1009,6 +1011,9 @@ function mountRope(ctx) {
     }
     progress = Math.min(1, progress + dt / 18);
     needle.style.transform = `rotate(${tilt.toFixed(2)}deg)`;
+    hero.style.left = `${56 + progress * 16}%`;
+    hero.style.top = `${63 - progress * 4}%`;
+    hero.style.transform = `translate(-50%, -64%) rotate(${tilt.toFixed(2)}deg)`;
     meter.style.width = `${progress * 100}%`;
     if (progress >= 1) {
       hint.textContent = 'Замок совсем рядом!';
@@ -1034,7 +1039,7 @@ function mountLockpick(ctx) {
       <div class="lockpick-board">
         <div class="lockpick-ring">
           <div class="lockpick-zone"></div>
-          <div class="lockpick-pin"></div>
+          <div class="lockpick-pin"><img src="/assets/sprites/pin_key_game.png" alt=""></div>
         </div>
       </div>
       <p class="forest-hint">Держи отмычку в светящейся зоне</p>
