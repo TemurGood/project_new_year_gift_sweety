@@ -75,6 +75,7 @@ export const ASSETS_CONFIG = {
     collapse4: art('💥', '#ffb089', '#6a341c', 'Пещера обрушилась', '/assets/illustrations/Cave_collapse_4.jpg'),
     dark: art('🌑', '#1a1c2e', '#05060e', 'Темнота'),
     kong: art('🦍', '#d7f5c8', '#2f6a38', 'Кинг-Конг Азизходжа', '/assets/illustrations/Shield_saves.jpg'),
+    defenderThanks: art('🛡️', '#d7f5c8', '#2f6a38', 'Защитник благодарит героев', '/assets/illustrations/Defender_thanks_heroes.jpg'),
     godzilla: art('🦎', '#9dffa8', '#1d4d28', 'Годзилла против Тролля', '/assets/illustrations/Rich_kingdom_saving.jpg'),
     mage: art('🪙', '#ffe08a', '#8a5a12', 'Главный Маг', '/assets/illustrations/Rich_kingdom_saving.jpg'),
     empress: art('👑', '#fff1c2', '#c47b2b', 'Дар Императрицы', '/assets/illustrations/Granny_gifts_elder_armor.jpg'),
@@ -217,7 +218,8 @@ export const COMICS = {
       frame('collapse4', 'Неужели путешествие окончено?..', {
         action: { label: '🦍 Разбросать камни!', sound: 'magic', effect: 'rubble', then: 'frame' },
       }),
-      frame('kong', 'Из-под камней встаёт огромный Кинг-Конг и держит на руках Мехринур и Борийходжу. Это Защитник Азизходжа! Он благодарит за спасение и зовёт спасать королевство и Бабушку.'),
+      frame('kong', 'Из-под камней встаёт огромный Кинг-Конг и держит на руках Мехринур и Борийходжу. Похоже это Оборотень Защитник Азизходжа!'),
+      frame('defenderThanks', 'Он благодарит за спасение и зовёт спасать королевство и Бабушку.'),
       frame('godzilla', 'У замка Азизходжа становится Годзиллой и бьётся с Троллем. Джедай опускает мост и сдерживает миньонов: «Иди дальше, спаси Бабушку-Императрицу!» Внутри Мехринур встречает Главного Мага.'),
     ],
   },
