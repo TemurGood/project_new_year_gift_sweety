@@ -975,13 +975,17 @@ function mountTree(ctx) {
 
 function mountRope(ctx) {
   const play = session(ctx);
-  const view = shell(ctx, 'Переход по канату', 'Нажимай, чтобы держать равновесие');
-  const rope = document.createElement('div');
-  rope.className = 'rope';
-  const hero = document.createElement('div');
-  hero.className = 'rope-hero';
-  hero.textContent = '👸';
-  view.arena.append(rope, hero);
+  ctx.screen.innerHTML = `
+    <section class="forest-game balance-game">
+      <img class="forest-bg" src="/assets/illustrations/Balance_game.jpg" alt="Мехринур идёт по верёвке к замку">
+      <div class="meter" aria-hidden="true"><i></i></div>
+      <div class="balance-needle" aria-hidden="true"><i></i></div>
+      <p class="forest-hint">Нажимай, чтобы держать равновесие</p>
+    </section>`;
+  const root = ctx.screen.querySelector('.balance-game');
+  const hint = ctx.screen.querySelector('.forest-hint');
+  const meter = ctx.screen.querySelector('.meter i');
+  const needle = ctx.screen.querySelector('.balance-needle i');
   let tilt = 0;
   let time = 0;
   let progress = 0;
@@ -990,8 +994,8 @@ function mountRope(ctx) {
     tilt *= 0.35;
     ctx.play('whoosh');
   };
-  view.root.addEventListener('pointerdown', tap);
-  play.add(() => view.root.removeEventListener('pointerdown', tap));
+  root.addEventListener('pointerdown', tap);
+  play.add(() => root.removeEventListener('pointerdown', tap));
   play.add(rafLoop((dt) => {
     if (progress >= 1) return;
     time += dt;
@@ -1001,16 +1005,93 @@ function mountRope(ctx) {
     if (Math.abs(tilt) > 26 && grabCool <= 0) {
       tilt *= 0.25;
       grabCool = 0.85;
-      hero.classList.add('grab');
-      window.setTimeout(() => hero.classList.remove('grab'), 280);
       ctx.play('pop');
     }
     progress = Math.min(1, progress + dt / 18);
-    hero.style.transform = `translateX(-50%) rotate(${tilt.toFixed(2)}deg)`;
-    view.meter.style.width = `${progress * 100}%`;
+    needle.style.transform = `rotate(${tilt.toFixed(2)}deg)`;
+    meter.style.width = `${progress * 100}%`;
     if (progress >= 1) {
-      view.hint.textContent = 'Логово совсем рядом!';
+      hint.textContent = 'Замок совсем рядом!';
       play.finish();
+    }
+  }));
+  return play.stop;
+}
+
+function angleDelta(a, b) {
+  let delta = a - b;
+  while (delta > Math.PI) delta -= Math.PI * 2;
+  while (delta < -Math.PI) delta += Math.PI * 2;
+  return delta;
+}
+
+function mountLockpick(ctx) {
+  const play = session(ctx);
+  ctx.screen.innerHTML = `
+    <section class="forest-game lockpick-game">
+      <img class="forest-bg" src="/assets/illustrations/Key_game_cage_boy.jpg" alt="Замок клетки Человека-Паука">
+      <div class="meter" aria-hidden="true"><i></i></div>
+      <div class="lockpick-board">
+        <div class="lockpick-ring">
+          <div class="lockpick-zone"></div>
+          <div class="lockpick-pin"></div>
+        </div>
+      </div>
+      <p class="forest-hint">Держи отмычку в светящейся зоне</p>
+    </section>`;
+  const root = ctx.screen.querySelector('.lockpick-game');
+  const hint = ctx.screen.querySelector('.forest-hint');
+  const meter = ctx.screen.querySelector('.meter i');
+  const ring = ctx.screen.querySelector('.lockpick-ring');
+  const zone = ctx.screen.querySelector('.lockpick-zone');
+  const pin = ctx.screen.querySelector('.lockpick-pin');
+  let pinAngle = -Math.PI / 2;
+  let zoneAngle = 0.4;
+  let hold = 0;
+  let pins = 0;
+  let dragging = false;
+  const need = 2.2;
+  const zoneWidth = 0.72;
+
+  const setPinFromEvent = (event) => {
+    const box = ring.getBoundingClientRect();
+    pinAngle = Math.atan2(event.clientY - (box.top + box.height / 2), event.clientX - (box.left + box.width / 2));
+  };
+  const down = (event) => {
+    dragging = true;
+    setPinFromEvent(event);
+  };
+  const move = (event) => {
+    if (!dragging) return;
+    setPinFromEvent(event);
+  };
+  const up = () => {
+    dragging = false;
+  };
+  root.addEventListener('pointerdown', down);
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+  play.add(() => {
+    root.removeEventListener('pointerdown', down);
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+  });
+
+  play.add(rafLoop((dt) => {
+    if (pins >= 3) return;
+    zoneAngle += dt * (0.85 + pins * 0.18);
+    const aligned = Math.abs(angleDelta(pinAngle, zoneAngle)) < zoneWidth / 2;
+    hold = aligned ? Math.min(need, hold + dt) : Math.max(0, hold - dt * 0.7);
+    pin.style.transform = `rotate(${pinAngle}rad)`;
+    zone.style.transform = `rotate(${zoneAngle}rad)`;
+    ring.classList.toggle('is-aligned', aligned);
+    meter.style.width = `${((pins + hold / need) / 3) * 100}%`;
+    if (hold >= need) {
+      pins += 1;
+      hold = 0;
+      ctx.play('bell');
+      hint.textContent = pins < 3 ? `Замок поддаётся: ${pins} из 3` : 'Клетка открыта!';
+      if (pins >= 3) play.finish();
     }
   }));
   return play.stop;
@@ -1168,6 +1249,7 @@ const GAMES = {
   g7: mountRabbit,
   g8: mountTree,
   g9: mountRope,
+  g9b: mountLockpick,
   g10: mountProton,
   g11: mountBattle,
   g12: mountWords,

@@ -2362,10 +2362,105 @@ button:focus-visible {
 }
 
 .rabbit-game .meter,
-.tree-game .meter {
+.tree-game .meter,
+.balance-game .meter,
+.lockpick-game .meter {
   position: relative;
   z-index: 2;
   margin: calc(62px + var(--safe-top)) 14px 0;
+}
+
+.balance-game .balance-needle {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: calc(92px + var(--safe-top));
+  width: 168px;
+  height: 22px;
+  margin-left: -84px;
+  border-radius: 999px;
+  background: rgba(8, 14, 32, 0.55);
+  box-shadow: inset 0 0 0 2px rgba(255, 236, 190, 0.28);
+}
+
+.balance-game .balance-needle::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 3px;
+  width: 2px;
+  height: 16px;
+  margin-left: -1px;
+  background: rgba(255, 246, 207, 0.7);
+}
+
+.balance-game .balance-needle i {
+  position: absolute;
+  left: 50%;
+  top: 3px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: #ffe08a;
+  box-shadow: 0 0 12px rgba(255, 214, 120, 0.95);
+  transform-origin: 50% 46px;
+}
+
+.lockpick-game .lockpick-board {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.lockpick-game .lockpick-ring {
+  position: relative;
+  width: min(62vw, 240px);
+  height: min(62vw, 240px);
+  border-radius: 50%;
+  border: 8px solid rgba(255, 236, 190, 0.28);
+  box-shadow: 0 0 0 10px rgba(8, 12, 24, 0.28), inset 0 0 24px rgba(0, 0, 0, 0.35);
+  background: rgba(12, 16, 28, 0.18);
+}
+
+.lockpick-game .lockpick-zone,
+.lockpick-game .lockpick-pin {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.lockpick-game .lockpick-zone::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  width: 54px;
+  height: 22px;
+  margin-left: -27px;
+  border-radius: 999px;
+  background: #ffe08a;
+  box-shadow: 0 0 16px rgba(255, 214, 120, 0.95);
+}
+
+.lockpick-game .lockpick-pin::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  width: 8px;
+  height: 78px;
+  margin-left: -4px;
+  border-radius: 999px;
+  background: linear-gradient(#fff6cf, #d7a441);
+  box-shadow: 0 0 10px rgba(255, 230, 160, 0.7);
+}
+
+.lockpick-game .lockpick-ring.is-aligned {
+  border-color: rgba(255, 224, 138, 0.85);
 }
 
 .rabbit-game .rabbit {
