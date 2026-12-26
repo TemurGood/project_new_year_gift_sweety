@@ -995,8 +995,8 @@ function mountLockpick(ctx) {
   const zone = ctx.screen.querySelector('.lockpick-zone');
   const pin = ctx.screen.querySelector('.lockpick-pin');
   const buttons = [...ctx.screen.querySelectorAll('.lockpick-turn')];
-  const step = 0.16;
-  const zoneWidth = 0.42;
+  const step = 0.3;
+  const zoneWidth = 2.08;
   let pinAngle = -Math.PI / 2;
   let zoneAngle = 0.55;
   let pins = 0;
@@ -1013,7 +1013,7 @@ function mountLockpick(ctx) {
 
   function nextZone() {
     let next = Math.random() * Math.PI * 2;
-    while (Math.abs(angleDelta(next, pinAngle)) < 0.9) next = Math.random() * Math.PI * 2;
+    while (Math.abs(angleDelta(next, pinAngle)) < 1.4) next = Math.random() * Math.PI * 2;
     zoneAngle = next;
   }
 
