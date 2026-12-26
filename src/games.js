@@ -964,56 +964,6 @@ function mountTree(ctx) {
   return play.stop;
 }
 
-function mountRope(ctx) {
-  const play = session(ctx);
-  ctx.screen.innerHTML = `
-    <section class="forest-game balance-game">
-      <img class="forest-bg" src="/assets/illustrations/Balance_game.jpg" alt="Мехринур идёт по верёвке к замку">
-      <div class="meter" aria-hidden="true"><i></i></div>
-      <div class="balance-needle" aria-hidden="true"><i></i></div>
-      <img class="balance-hero" src="/assets/sprites/sprite_balance_game.png" alt="Мехринур и Зубаир на верёвке">
-      <p class="forest-hint">Нажимай, чтобы держать равновесие</p>
-    </section>`;
-  const root = ctx.screen.querySelector('.balance-game');
-  const hint = ctx.screen.querySelector('.forest-hint');
-  const meter = ctx.screen.querySelector('.meter i');
-  const needle = ctx.screen.querySelector('.balance-needle i');
-  const hero = ctx.screen.querySelector('.balance-hero');
-  let tilt = 0;
-  let time = 0;
-  let progress = 0;
-  let grabCool = 0;
-  const tap = () => {
-    tilt *= 0.35;
-    ctx.play('whoosh');
-  };
-  root.addEventListener('pointerdown', tap);
-  play.add(() => root.removeEventListener('pointerdown', tap));
-  play.add(rafLoop((dt) => {
-    if (progress >= 1) return;
-    time += dt;
-    grabCool = Math.max(0, grabCool - dt);
-    const wind = Math.sin(time * 1.4) * 22 + Math.sin(time * 0.6) * 10;
-    tilt += (wind - tilt) * Math.min(1, dt * 1.4);
-    if (Math.abs(tilt) > 26 && grabCool <= 0) {
-      tilt *= 0.25;
-      grabCool = 0.85;
-      ctx.play('pop');
-    }
-    progress = Math.min(1, progress + dt / 18);
-    needle.style.transform = `rotate(${tilt.toFixed(2)}deg)`;
-    hero.style.left = `${56 + progress * 16}%`;
-    hero.style.top = `${63 - progress * 4}%`;
-    hero.style.transform = `translate(-50%, -64%) rotate(${tilt.toFixed(2)}deg)`;
-    meter.style.width = `${progress * 100}%`;
-    if (progress >= 1) {
-      hint.textContent = 'Замок совсем рядом!';
-      play.finish();
-    }
-  }));
-  return play.stop;
-}
-
 function angleDelta(a, b) {
   let delta = a - b;
   while (delta > Math.PI) delta -= Math.PI * 2;
@@ -1032,64 +982,71 @@ function mountLockpick(ctx) {
           <div class="lockpick-zone"></div>
           <div class="lockpick-pin"><img src="/assets/sprites/pin_key_game.png" alt=""></div>
         </div>
+        <div class="lockpick-controls">
+          <button class="lockpick-turn" type="button" data-dir="-1" aria-label="Повернуть против часовой">↺</button>
+          <button class="lockpick-turn" type="button" data-dir="1" aria-label="Повернуть по часовой">↻</button>
+        </div>
       </div>
-      <p class="forest-hint">Держи отмычку в светящейся зоне</p>
+      <p class="forest-hint">Двигай Отмычку чтобы открыть замок</p>
     </section>`;
-  const root = ctx.screen.querySelector('.lockpick-game');
   const hint = ctx.screen.querySelector('.forest-hint');
   const meter = ctx.screen.querySelector('.meter i');
   const ring = ctx.screen.querySelector('.lockpick-ring');
   const zone = ctx.screen.querySelector('.lockpick-zone');
   const pin = ctx.screen.querySelector('.lockpick-pin');
+  const buttons = [...ctx.screen.querySelectorAll('.lockpick-turn')];
+  const step = 0.16;
+  const zoneWidth = 0.42;
   let pinAngle = -Math.PI / 2;
-  let zoneAngle = 0.4;
-  let hold = 0;
+  let zoneAngle = 0.55;
   let pins = 0;
-  let dragging = false;
-  const need = 2.2;
-  const zoneWidth = 0.72;
+  let locked = false;
 
-  const setPinFromEvent = (event) => {
-    const box = ring.getBoundingClientRect();
-    pinAngle = Math.atan2(event.clientY - (box.top + box.height / 2), event.clientX - (box.left + box.width / 2));
-  };
-  const down = (event) => {
-    dragging = true;
-    setPinFromEvent(event);
-  };
-  const move = (event) => {
-    if (!dragging) return;
-    setPinFromEvent(event);
-  };
-  const up = () => {
-    dragging = false;
-  };
-  root.addEventListener('pointerdown', down);
-  window.addEventListener('pointermove', move);
-  window.addEventListener('pointerup', up);
-  play.add(() => {
-    root.removeEventListener('pointerdown', down);
-    window.removeEventListener('pointermove', move);
-    window.removeEventListener('pointerup', up);
-  });
-
-  play.add(rafLoop((dt) => {
-    if (pins >= 3) return;
-    zoneAngle += dt * (0.85 + pins * 0.18);
-    const aligned = Math.abs(angleDelta(pinAngle, zoneAngle)) < zoneWidth / 2;
-    hold = aligned ? Math.min(need, hold + dt) : Math.max(0, hold - dt * 0.7);
+  function paint() {
     pin.style.transform = `rotate(${pinAngle}rad)`;
     zone.style.transform = `rotate(${zoneAngle}rad)`;
+    const aligned = Math.abs(angleDelta(pinAngle, zoneAngle)) < zoneWidth / 2;
     ring.classList.toggle('is-aligned', aligned);
-    meter.style.width = `${((pins + hold / need) / 3) * 100}%`;
-    if (hold >= need) {
-      pins += 1;
-      hold = 0;
-      ctx.play('bell');
-      hint.textContent = pins < 3 ? `Замок поддаётся: ${pins} из 3` : 'Клетка открыта!';
-      if (pins >= 3) play.finish();
+    meter.style.width = `${(pins / 3) * 100}%`;
+    return aligned;
+  }
+
+  function nextZone() {
+    let next = Math.random() * Math.PI * 2;
+    while (Math.abs(angleDelta(next, pinAngle)) < 0.9) next = Math.random() * Math.PI * 2;
+    zoneAngle = next;
+  }
+
+  function succeed() {
+    if (locked) return;
+    locked = true;
+    pins += 1;
+    ctx.play('bell');
+    meter.style.width = `${(pins / 3) * 100}%`;
+    if (pins >= 3) {
+      hint.textContent = 'Клетка открыта!';
+      play.finish();
+      return;
     }
-  }));
+    const wait = window.setTimeout(() => {
+      if (!ctx.alive()) return;
+      nextZone();
+      locked = false;
+      paint();
+    }, 420);
+    play.add(() => window.clearTimeout(wait));
+  }
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      if (locked || pins >= 3) return;
+      pinAngle += Number(button.dataset.dir) * step;
+      ctx.play('click');
+      if (paint()) succeed();
+    });
+  });
+
+  paint();
   return play.stop;
 }
 
@@ -1257,7 +1214,6 @@ const GAMES = {
   g6: mountMoon,
   g7: mountRabbit,
   g8: mountTree,
-  g9: mountRope,
   g9b: mountLockpick,
   g10: mountProton,
   g11: mountBattle,

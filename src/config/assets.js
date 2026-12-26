@@ -110,6 +110,7 @@ export const ASSETS_CONFIG = {
     magicCity4: art('🧙', '#d7c4ff', '#3a2a78', 'Девочка-маг встречает героев', '/assets/illustrations/Magic_city4.jpg'),
     magicCity5: art('🗼', '#d5d8ea', '#3a4158', 'Башня в тумане', '/assets/illustrations/Magic_city5.jpg'),
     magicCity6: art('🪢', '#ffe7c2', '#5a4630', 'Верёвка к замку Паука', '/assets/illustrations/Magic_city6.jpg'),
+    balanceWalk: art('🪢', '#ffe7c2', '#5a4630', 'Мехринур идёт по тросу', '/assets/illustrations/Balance_game.jpg'),
     cageBoy0: art('🕷️', '#ffb0b0', '#4a2030', 'Паук в клетке', '/assets/illustrations/Cage_boy0.jpg'),
     cageBoy1: art('⚔️', '#ffb0b0', '#4a2030', 'Меч не открывает клетку', '/assets/illustrations/Cage_boy1.jpg'),
     cageBoy2: art('🗝️', '#ffe08a', '#6a4a16', 'Зубаир советует отмычки', '/assets/illustrations/Cage_boy2.jpg'),
@@ -372,6 +373,12 @@ export const COMICS = {
       }),
     ],
   },
+  c9c: {
+    kicker: 'Трос',
+    frames: [
+      frame('balanceWalk', 'Только храбрая Мехринур способна держать баланс и пройти по тросу.'),
+    ],
+  },
   c10: {
     kicker: 'Человек-Паук',
     frames: [
@@ -498,7 +505,7 @@ export const FLOW = [
   { id: 'g8', kind: 'game', act: 'Акт 3', title: 'Игра 8. Лунная Ёлка' },
   { id: 'c9', kind: 'comic', act: 'Акт 3', title: 'Комикс 9. Архивариусы' },
   { id: 'c9b', kind: 'comic', act: 'Акт 4', title: 'Комикс. Королевство знаний' },
-  { id: 'g9', kind: 'game', act: 'Акт 4', title: 'Игра 9. Канат' },
+  { id: 'c9c', kind: 'comic', act: 'Акт 4', title: 'Трос. Мехринур' },
   { id: 'c10', kind: 'comic', act: 'Акт 4', title: 'Комикс 10. Человек-Паук' },
   { id: 'g9b', kind: 'game', act: 'Акт 4', title: 'Игра. Отмычки' },
   { id: 'c10b', kind: 'comic', act: 'Акт 4', title: 'Комикс. Паук свободен' },
