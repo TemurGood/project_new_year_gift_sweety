@@ -131,8 +131,7 @@ export function mountForestStory(ctx, sceneId) {
       rescue.addEventListener('click', goOn);
       return;
     }
-    bar.innerHTML = '<button class="book-next" type="button">Дальше</button>';
-    bar.querySelector('.book-next').addEventListener('click', advance);
+    bar.innerHTML = '';
   }
 
   function advance() {

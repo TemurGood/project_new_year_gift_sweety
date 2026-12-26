@@ -379,7 +379,7 @@ function mountLocks(ctx) {
         <div class="lock-row"></div>
         <div class="key-row"></div>
       </div>
-      <p class="forest-hint">Сломай мечом цепи</p>
+      <p class="forest-hint">Нажми пару одного цвета</p>
     </section>`;
   const hint = ctx.screen.querySelector('.forest-hint');
   const colors = [
@@ -390,8 +390,10 @@ function mountLocks(ctx) {
   const locks = ctx.screen.querySelector('.lock-row');
   const keys = ctx.screen.querySelector('.key-row');
   const lockEls = {};
+  const keyEls = {};
   colors.forEach((item) => {
-    const lock = document.createElement('div');
+    const lock = document.createElement('button');
+    lock.type = 'button';
     lock.className = 'lock';
     lock.dataset.color = item.id;
     lock.style.setProperty('--c', item.color);
@@ -401,6 +403,7 @@ function mountLocks(ctx) {
     lockEls[item.id] = lock;
   });
   let open = 0;
+  let picked = null;
   const shuffled = [...colors].sort(() => Math.random() - 0.5);
   shuffled.forEach((item) => {
     const key = document.createElement('button');
@@ -411,58 +414,30 @@ function mountLocks(ctx) {
     key.textContent = '⚔️';
     key.setAttribute('aria-label', `${item.name} меч`);
     keys.append(key);
-    let startX = 0;
-    let startY = 0;
-    let dragged = false;
-    const move = (event) => {
-      const dx = event.clientX - startX;
-      const dy = event.clientY - startY;
-      if (Math.hypot(dx, dy) > 8) dragged = true;
-      key.style.position = 'fixed';
-      key.style.left = `${event.clientX - 32}px`;
-      key.style.top = `${event.clientY - 32}px`;
-      key.style.zIndex = '30';
-    };
-    const up = (event) => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      key.style.pointerEvents = 'none';
-      const hit = document.elementFromPoint(event.clientX, event.clientY);
-      key.style.pointerEvents = '';
-      key.style.position = '';
-      key.style.left = '';
-      key.style.top = '';
-      const lock = hit?.closest?.('.lock');
-      if (!dragged || lock?.dataset.color === item.id) {
-        unlock(item.id, key);
-        return;
-      }
-      key.classList.remove('wobble');
-      void key.offsetWidth;
-      key.classList.add('wobble');
-      ctx.play('nudge');
-    };
-    key.addEventListener('pointerdown', (event) => {
-      if (key.disabled) return;
-      dragged = false;
-      startX = event.clientX;
-      startY = event.clientY;
-      try { key.setPointerCapture(event.pointerId); } catch { /* synthetic */ }
-      window.addEventListener('pointermove', move);
-      window.addEventListener('pointerup', up);
-    });
-    play.add(() => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-    });
+    keyEls[item.id] = key;
   });
 
-  function unlock(id, key) {
+  function clearPick() {
+    if (!picked) return;
+    picked.classList.remove('is-picked');
+    picked = null;
+  }
+
+  function nudge(node) {
+    node.classList.remove('wobble');
+    void node.offsetWidth;
+    node.classList.add('wobble');
+    ctx.play('nudge');
+  }
+
+  function unlock(id) {
     const lock = lockEls[id];
+    const key = keyEls[id];
     if (!lock || lock.dataset.open === '1') return;
     lock.dataset.open = '1';
     lock.textContent = '✨';
     lock.classList.add('open');
+    lock.disabled = true;
     key.disabled = true;
     key.classList.add('gone');
     ctx.play('bell');
@@ -470,6 +445,34 @@ function mountLocks(ctx) {
     hint.textContent = open === 3 ? 'Защитник свободен!' : 'Ещё цепь!';
     if (open === 3) play.finish();
   }
+
+  function choose(node) {
+    if (node.disabled || node.dataset.open === '1') return;
+    if (!picked) {
+      picked = node;
+      node.classList.add('is-picked');
+      ctx.play('click');
+      return;
+    }
+    if (picked === node) {
+      clearPick();
+      return;
+    }
+    const sameColor = picked.dataset.color === node.dataset.color;
+    const pair = picked.classList.contains('lock') !== node.classList.contains('lock');
+    if (sameColor && pair) {
+      const id = node.dataset.color;
+      clearPick();
+      unlock(id);
+      return;
+    }
+    nudge(node);
+    clearPick();
+  }
+
+  [...Object.values(lockEls), ...Object.values(keyEls)].forEach((node) => {
+    node.addEventListener('click', () => choose(node));
+  });
   return play.stop;
 }
 
@@ -796,6 +799,17 @@ function mountRabbit(ctx) {
   rabbit.addEventListener('click', () => {
     hits += 1;
     ctx.play('pop');
+    const box = rabbit.getBoundingClientRect();
+    const stage = ctx.stage.getBoundingClientRect();
+    const x = box.left - stage.left + box.width / 2;
+    const y = box.top - stage.top + box.height / 2;
+    ctx.burst(x, y, 18);
+    ctx.floatText(x, y - 10, hits >= 5 ? '⭐' : '✨');
+    ctx.flash();
+    ctx.shake();
+    rabbit.classList.remove('is-hit');
+    void rabbit.offsetWidth;
+    rabbit.classList.add('is-hit');
     meter.style.width = `${(hits / 5) * 100}%`;
     hint.textContent = hits < 5 ? `Ещё ${5 - hits}!` : 'Звезда наша!';
     hop();
@@ -827,13 +841,12 @@ function mountTree(ctx) {
   ctx.screen.innerHTML = `
     <section class="forest-game tree-game">
       <img class="forest-bg" src="/assets/illustrations/Equip_game_tree.jpg" alt="Лунная ёлка ждёт игрушек">
-      <div class="meter" aria-hidden="true"><i></i></div>
       <div class="forest-arena tree-arena"></div>
-      <p class="forest-hint">Нажми игрушку — она повиснет на ветке</p>
+      <p class="forest-hint">Нажми игрушку, потом место на ёлке</p>
     </section>`;
   const arena = ctx.screen.querySelector('.tree-arena');
   const hint = ctx.screen.querySelector('.forest-hint');
-  const meter = ctx.screen.querySelector('.meter i');
+  const game = ctx.screen.querySelector('.tree-game');
   const tree = document.createElement('div');
   tree.className = 'fir';
   tree.innerHTML = '<div class="slots"></div><div class="lights"></div>';
@@ -844,55 +857,75 @@ function mountTree(ctx) {
   const lights = tree.querySelector('.lights');
   for (let index = 0; index < 10; index += 1) {
     const bulb = document.createElement('i');
-    bulb.style.left = `${28 + (index % 5) * 11}%`;
-    bulb.style.top = `${24 + Math.floor(index / 5) * 22}%`;
+    bulb.style.left = `${34 + (index % 5) * 8}%`;
+    bulb.style.top = `${22 + Math.floor(index / 5) * 18}%`;
     lights.append(bulb);
   }
   const layout = [
-    { x: 50, y: 28, star: true },
-    { x: 38, y: 32 },
-    { x: 62, y: 34 },
-    { x: 32, y: 48 },
-    { x: 50, y: 46 },
-    { x: 68, y: 50 },
-    { x: 36, y: 64 },
-    { x: 64, y: 64 },
+    { x: 50, y: 8.6, star: true },
+    { x: 42, y: 20 },
+    { x: 58, y: 22 },
+    { x: 34, y: 34 },
+    { x: 50, y: 36 },
+    { x: 66, y: 35 },
+    { x: 30, y: 50 },
+    { x: 70, y: 51 },
   ];
   layout.forEach((spot) => {
-    const slot = document.createElement('div');
+    const slot = document.createElement('button');
+    slot.type = 'button';
     slot.className = 'slot';
     slot.style.left = `${spot.x}%`;
     slot.style.top = `${spot.y}%`;
     if (spot.star) slot.dataset.star = '1';
+    slot.setAttribute('aria-label', spot.star ? 'Макушка ёлки' : 'Место на ветке');
     slotBox.append(slot);
   });
   let hung = 0;
+  let picked = null;
 
-  function firstBranch() {
-    return [...slotBox.children].find((slot) => !slot.dataset.star && !slot.dataset.filled);
+  function openSlots() {
+    const starPicked = Boolean(picked?.star);
+    [...slotBox.children].forEach((slot) => {
+      const open = !slot.dataset.filled && (starPicked ? slot.dataset.star : !slot.dataset.star);
+      slot.classList.toggle('is-open', Boolean(picked) && open);
+    });
+    game.classList.toggle('is-placing', Boolean(picked));
   }
-  function starSlot() {
-    return slotBox.querySelector('[data-star="1"]');
+
+  function clearPick() {
+    if (picked) picked.button.classList.remove('is-picked');
+    picked = null;
+    openSlots();
   }
-  function hang(slot, src) {
+
+  function hang(slot) {
+    if (!picked || slot.dataset.filled) return;
+    const starSlot = Boolean(slot.dataset.star);
+    if (picked.star !== starSlot) {
+      ctx.play('nudge');
+      return;
+    }
     slot.dataset.filled = '1';
     const image = document.createElement('img');
-    image.src = src;
+    image.src = picked.src;
     image.alt = '';
     slot.replaceChildren(image);
+    picked.button.remove();
     ctx.play('bell');
     hung += 1;
-    meter.style.width = `${(hung / 8) * 100}%`;
+    clearPick();
     hint.textContent = hung < 7 ? `Игрушек на ёлке: ${hung}` : 'Теперь звезда на макушку!';
     if (hung === 7) addStar();
     if (hung === 8) {
       tree.classList.add('lit');
-      ctx.screen.querySelector('.tree-game').classList.add('lit');
+      game.classList.add('lit');
       hint.textContent = 'Ёлка зажглась!';
       ctx.play('magic');
       play.finish();
     }
   }
+
   function addToy(src, star) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -900,56 +933,30 @@ function mountTree(ctx) {
     button.innerHTML = `<img src="${src}" alt="">`;
     button.setAttribute('aria-label', star ? 'Звезда' : 'Игрушка');
     tray.append(button);
-    let startX = 0;
-    let startY = 0;
-    let moved = false;
-    const move = (event) => {
-      if (Math.hypot(event.clientX - startX, event.clientY - startY) > 8) moved = true;
-      button.style.position = 'fixed';
-      button.style.left = `${event.clientX - 28}px`;
-      button.style.top = `${event.clientY - 28}px`;
-      button.style.zIndex = '30';
-    };
-    const up = (event) => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      button.style.pointerEvents = 'none';
-      const hit = document.elementFromPoint(event.clientX, event.clientY);
-      button.style.pointerEvents = '';
-      button.style.position = '';
-      button.style.left = '';
-      button.style.top = '';
-      let slot = null;
-      if (moved) {
-        const target = hit?.closest?.('.slot');
-        const ok = target && !target.dataset.filled && (star ? target.dataset.star : !target.dataset.star);
-        slot = ok ? target : null;
-        if (!slot) {
-          button.classList.remove('wobble');
-          void button.offsetWidth;
-          button.classList.add('wobble');
-          ctx.play('nudge');
-          return;
-        }
-      } else {
-        slot = star ? starSlot() : firstBranch();
+    button.addEventListener('click', () => {
+      if (picked?.button === button) {
+        clearPick();
+        return;
       }
-      if (!slot || slot.dataset.filled) return;
-      button.remove();
-      hang(slot, src);
-    };
-    button.addEventListener('pointerdown', (event) => {
-      moved = false;
-      startX = event.clientX;
-      startY = event.clientY;
-      window.addEventListener('pointermove', move);
-      window.addEventListener('pointerup', up);
-    });
-    play.add(() => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
+      if (picked) picked.button.classList.remove('is-picked');
+      picked = { button, src, star };
+      button.classList.add('is-picked');
+      ctx.play('click');
+      openSlots();
+      hint.textContent = star ? 'Повесь звезду на макушку' : 'Выбери место на ветке';
     });
   }
+
+  slotBox.addEventListener('click', (event) => {
+    const slot = event.target.closest('.slot');
+    if (!slot) return;
+    if (!picked) {
+      ctx.play('nudge');
+      return;
+    }
+    hang(slot);
+  });
+
   TREE_TOYS.forEach((src) => addToy(src, false));
   function addStar() {
     addToy('/assets/sprites/toys/toy_star_topper.png', true);

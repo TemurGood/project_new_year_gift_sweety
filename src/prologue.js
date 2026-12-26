@@ -135,9 +135,7 @@ export function mountPrologue(ctx) {
     const lastPage = index === frames.length - 1 && lastLine;
     bar.innerHTML = lastPage
       ? '<button class="book-rescue" type="button">⚔️ Спасти Тётю Ферузу!</button>'
-      : '<button class="book-next" type="button">Дальше</button>';
-    const next = bar.querySelector('.book-next');
-    if (next) next.addEventListener('click', advance);
+      : '';
     const rescueButton = bar.querySelector('.book-rescue');
     if (rescueButton) rescueButton.addEventListener('click', rescue);
   }

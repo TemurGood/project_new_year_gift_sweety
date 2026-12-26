@@ -106,16 +106,16 @@ body {
 #dev-toggle {
   position: absolute;
   z-index: 20;
-  top: calc(8px + var(--safe-top));
-  right: 8px;
-  height: 28px;
-  padding: 0 8px;
+  right: 4px;
+  bottom: calc(4px + var(--safe-bottom));
+  width: 32px;
+  height: 32px;
+  padding: 0;
   border-radius: 999px;
   border: 1px solid rgba(246, 212, 138, 0.45);
   background: rgba(8, 10, 24, 0.4);
-  color: rgba(255, 244, 214, 0.8);
-  font: 700 10px/1 Nunito, sans-serif;
-  letter-spacing: 0.08em;
+  color: rgba(255, 244, 214, 0.9);
+  font: 700 16px/1 Nunito, sans-serif;
   cursor: pointer;
 }
 
@@ -127,8 +127,8 @@ body {
 #dev-panel {
   position: absolute;
   z-index: 21;
-  top: calc(42px + var(--safe-top));
-  right: 8px;
+  right: 4px;
+  bottom: calc(42px + var(--safe-bottom));
   width: min(250px, calc(100% - 16px));
   max-height: min(72%, 560px);
   overflow: auto;
@@ -518,20 +518,20 @@ h1 {
 }
 
 .collect-pill {
-  top: calc(62px + var(--safe-top));
+  top: calc(18px + var(--safe-top));
   font-size: 1rem;
 }
 
 .moon-meter {
   position: absolute;
-  top: calc(46px + var(--safe-top));
-  right: 10px;
-  bottom: calc(16px + var(--safe-bottom));
-  width: 62px;
+  top: calc(8px + var(--safe-top));
+  right: 8px;
+  bottom: calc(48px + var(--safe-bottom));
+  width: 34px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .moon-meter-title,
@@ -555,7 +555,7 @@ h1 {
 
 .moon-meter-track {
   flex: 1;
-  width: 16px;
+  width: 8px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(246, 212, 138, 0.45);
@@ -1322,10 +1322,10 @@ button:focus-visible {
 #voice-toggle {
   position: absolute;
   z-index: 20;
-  top: calc(8px + var(--safe-top));
-  left: 8px;
+  left: 4px;
+  bottom: calc(4px + var(--safe-bottom));
   width: 36px;
-  height: 28px;
+  height: 32px;
   border-radius: 999px;
   border: 1px solid rgba(246, 212, 138, 0.45);
   background: rgba(8, 10, 24, 0.4);
@@ -1336,10 +1336,10 @@ button:focus-visible {
 #page-num {
   position: absolute;
   z-index: 20;
-  top: calc(8px + var(--safe-top));
-  left: 50px;
-  min-width: 28px;
-  height: 28px;
+  left: 44px;
+  bottom: calc(4px + var(--safe-bottom));
+  min-width: 32px;
+  height: 32px;
   padding: 0 8px;
   border-radius: 999px;
   border: 1px solid rgba(246, 212, 138, 0.45);
@@ -1382,14 +1382,6 @@ button:focus-visible {
   text-align: center;
 }
 
-#page-jump-form {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 8px;
-}
-
-#page-jump-input,
-#page-jump-form button,
 #page-jump-close,
 #page-jump-grid button {
   min-height: 36px;
@@ -1398,14 +1390,6 @@ button:focus-visible {
   font: 700 14px/1 Nunito, sans-serif;
 }
 
-#page-jump-input {
-  width: 100%;
-  padding: 0 10px;
-  background: rgba(255, 255, 255, 0.06);
-  color: #fff6e4;
-}
-
-#page-jump-form button,
 #page-jump-close {
   padding: 0 12px;
   background: linear-gradient(180deg, #ffe7a8, #f0b429);
@@ -1428,16 +1412,21 @@ button:focus-visible {
   cursor: pointer;
 }
 
+#page-jump-grid button.is-game {
+  background: rgba(118, 86, 214, 0.42);
+  color: #f4ecff;
+  border-color: rgba(206, 176, 255, 0.72);
+  box-shadow: 0 0 10px rgba(176, 142, 255, 0.55);
+}
+
 #page-jump-grid button.is-current {
   background: linear-gradient(180deg, #ffe7a8, #f0b429);
   color: #4a2b08;
   border-color: transparent;
 }
 
-#dev-toggle {
-  letter-spacing: 0;
-  font-size: 11px;
-  width: auto;
+#page-jump-grid button.is-current.is-game {
+  box-shadow: 0 0 12px rgba(176, 142, 255, 0.7);
 }
 
 #dev-panel {
@@ -1520,7 +1509,13 @@ button:focus-visible {
 }
 
 .meter {
-  height: 14px;
+  position: absolute;
+  z-index: 4;
+  top: calc(6px + var(--safe-top));
+  left: 10px;
+  right: 10px;
+  height: 6px;
+  margin: 0;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.12);
   overflow: hidden;
@@ -2060,10 +2055,14 @@ button:focus-visible {
   border-radius: 3px;
 }
 
-.book-bubble.is-high {
-  top: calc(46px + var(--safe-top));
-  left: 16px;
-  right: 16px;
+.book-bubble.is-high,
+.book-bubble.is-low,
+.book-bubble.is-mid {
+  top: calc(8px + var(--safe-top));
+  left: 12px;
+  right: 12px;
+  bottom: auto;
+  width: auto;
 }
 
 .book-bubble.is-long {
@@ -2077,47 +2076,30 @@ button:focus-visible {
   background: #05060e;
 }
 
-.book-bubble.is-high::after {
+.book-bubble.is-high::after,
+.book-bubble.is-low::after,
+.book-bubble.is-mid::after {
   right: 36px;
   bottom: -11px;
-  transform: rotate(45deg);
-}
-
-.book-bubble.is-low {
-  left: 16px;
-  right: 16px;
-  bottom: calc(92px + var(--safe-bottom));
-}
-
-.book-bubble.is-low::after {
-  left: 34px;
-  top: -11px;
-  transform: rotate(45deg);
-}
-
-.book-bubble.is-mid {
-  top: 42%;
-  left: 14px;
-  right: auto;
-  width: min(78%, 280px);
-}
-
-.book-bubble.is-mid::after {
-  right: -11px;
-  bottom: 18px;
+  top: auto;
+  left: auto;
   transform: rotate(45deg);
 }
 
 .book-bar {
   position: absolute;
   z-index: 6;
-  left: 14px;
-  right: 14px;
-  bottom: calc(12px + var(--safe-bottom));
+  left: 78px;
+  right: 42px;
+  bottom: calc(4px + var(--safe-bottom));
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
+}
+
+.book-bar:empty {
+  display: none;
 }
 
 .book-next,
@@ -2275,7 +2257,22 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: calc(56px + var(--safe-top)) 16px calc(118px + var(--safe-bottom));
+  padding: calc(18px + var(--safe-top)) 16px calc(118px + var(--safe-bottom));
+}
+
+.chain-game .lock,
+.chain-game .key {
+  cursor: pointer;
+  border: 0;
+}
+
+.chain-game .lock.is-picked,
+.chain-game .key.is-picked {
+  transform: scale(1.12);
+  box-shadow:
+    inset 0 0 0 4px #fff6cf,
+    0 0 22px var(--c),
+    0 10px 18px rgba(0, 0, 0, 0.35);
 }
 
 .chain-game .lock,
@@ -2300,7 +2297,7 @@ button:focus-visible {
   flex-direction: column;
   justify-content: flex-end;
   gap: 12px;
-  padding: calc(56px + var(--safe-top)) 16px calc(118px + var(--safe-bottom));
+  padding: calc(18px + var(--safe-top)) 16px calc(118px + var(--safe-bottom));
 }
 
 .mage-game .star-count {
@@ -2333,7 +2330,7 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: calc(56px + var(--safe-top)) 16px calc(88px + var(--safe-bottom));
+  padding: calc(18px + var(--safe-top)) 16px calc(88px + var(--safe-bottom));
 }
 
 .battle-game .choice.art,
@@ -2345,7 +2342,7 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: calc(62px + var(--safe-top)) 14px calc(18px + var(--safe-bottom));
+  padding: calc(18px + var(--safe-top)) 14px calc(48px + var(--safe-bottom));
   touch-action: none;
 }
 
@@ -2355,21 +2352,23 @@ button:focus-visible {
 }
 
 .rabbit-game .meter,
-.tree-game .meter,
 .balance-game .meter,
 .lockpick-game .meter,
 .artifact-game .meter,
 .battle-game .meter {
-  position: relative;
-  z-index: 2;
-  margin: calc(62px + var(--safe-top)) 14px 0;
+  position: absolute;
+  z-index: 4;
+  top: calc(6px + var(--safe-top));
+  left: 10px;
+  right: 10px;
+  margin: 0;
 }
 
 .balance-game .balance-needle {
   position: absolute;
   z-index: 2;
   left: 50%;
-  top: calc(92px + var(--safe-top));
+  top: calc(20px + var(--safe-top));
   width: 168px;
   height: 22px;
   margin-left: -84px;
@@ -2505,6 +2504,16 @@ button:focus-visible {
   filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.35));
 }
 
+.rabbit-game .rabbit.is-hit {
+  animation: rabbit-hit 0.28s ease;
+}
+
+@keyframes rabbit-hit {
+  0% { transform: translate(-50%, -50%) scale(1); filter: drop-shadow(0 0 0 rgba(255, 236, 170, 0)); }
+  40% { transform: translate(-50%, -50%) scale(1.18); filter: drop-shadow(0 0 18px rgba(255, 236, 170, 0.95)); }
+  100% { transform: translate(-50%, -50%) scale(1); filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.35)); }
+}
+
 .rabbit-game .rabbit img,
 .tree-game .toy img,
 .tree-game .slot img,
@@ -2529,12 +2538,12 @@ button:focus-visible {
 
 .tree-game .fir {
   position: absolute;
-  inset: 0 0 72px;
+  inset: 0 0 108px;
 }
 
 .tree-game .forest-hint {
-  top: calc(84px + var(--safe-top));
-  bottom: auto;
+  top: auto;
+  bottom: calc(118px + var(--safe-bottom));
 }
 
 .tree-game .slot {
@@ -2542,8 +2551,24 @@ button:focus-visible {
   height: 52px;
   margin-left: -26px;
   margin-top: -26px;
+  padding: 0;
+  border: 0;
   background: rgba(255, 255, 255, 0.1);
   box-shadow: inset 0 0 0 2px rgba(255, 236, 170, 0.45);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.tree-game.is-placing .slot:not([data-filled='1']).is-open {
+  background: rgba(255, 236, 170, 0.28);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 244, 196, 0.95),
+    0 0 16px rgba(255, 220, 120, 0.75);
+}
+
+.tree-game .toy.is-picked {
+  transform: scale(1.18);
+  box-shadow: 0 0 16px rgba(255, 220, 120, 0.8);
 }
 
 .tree-game .slot[data-filled='1'] {
@@ -2556,7 +2581,7 @@ button:focus-visible {
   z-index: 3;
   left: 10px;
   right: 10px;
-  bottom: calc(14px + var(--safe-bottom));
+  bottom: calc(44px + var(--safe-bottom));
   min-height: 58px;
   padding: 6px 4px;
   border-radius: 18px;
@@ -2585,9 +2610,12 @@ button:focus-visible {
 }
 
 .flight-game .meter {
-  position: relative;
-  z-index: 2;
-  margin-top: 4px;
+  position: absolute;
+  z-index: 4;
+  top: calc(6px + var(--safe-top));
+  left: 10px;
+  right: 10px;
+  margin: 0;
 }
 
 .forest-bg {
@@ -2613,7 +2641,10 @@ button:focus-visible {
   background: transparent;
   transform: translate(-50%, -50%);
   cursor: pointer;
-  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
+  filter:
+    drop-shadow(0 0 8px rgba(255, 244, 196, 0.95))
+    drop-shadow(0 0 16px rgba(150, 210, 255, 0.7))
+    drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
   animation: medal-pop 0.45s ease both;
 }
 
@@ -2633,7 +2664,7 @@ button:focus-visible {
   position: absolute;
   z-index: 5;
   left: 50%;
-  bottom: calc(16px + var(--safe-bottom));
+  bottom: calc(46px + var(--safe-bottom));
   transform: translateX(-50%);
   margin: 0;
   max-width: calc(100% - 32px);
@@ -2670,7 +2701,8 @@ button:focus-visible {
   .book-iceflash,
   .book-readyflash,
   .book-cast,
-  .forest-minion {
+  .forest-minion,
+  .rabbit-game .rabbit.is-hit {
     animation: none;
   }
 

@@ -38,7 +38,7 @@ export function mountComic(ctx, comicId) {
         <div class="book-art">${picture}</div>
         <button class="book-hit" type="button" tabindex="-1" aria-hidden="true"></button>
         <p class="book-bubble is-high is-long" aria-live="polite"></p>
-        <div class="book-bar"><button class="${buttonClass}" type="button"></button></div>
+        <div class="book-bar">${frame.action || frame.replay ? `<button class="${buttonClass}" type="button"></button>` : ''}</div>
       </section>`;
     const bubble = ctx.screen.querySelector('.book-bubble');
     bubble.textContent = frame.text;
@@ -87,10 +87,7 @@ export function mountComic(ctx, comicId) {
         ctx.play('magic');
         ctx.goto('c1');
       });
-      return;
     }
-    button.textContent = 'Дальше';
-    button.addEventListener('click', advance);
   }
 
   function runAction(frame) {

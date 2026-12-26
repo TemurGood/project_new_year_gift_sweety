@@ -26,8 +26,6 @@ const devPanel = document.querySelector('#dev-panel');
 const voiceToggle = document.querySelector('#voice-toggle');
 const pageNum = document.querySelector('#page-num');
 const pageJump = document.querySelector('#page-jump');
-const pageJumpForm = document.querySelector('#page-jump-form');
-const pageJumpInput = document.querySelector('#page-jump-input');
 const pageJumpGrid = document.querySelector('#page-jump-grid');
 const pageJumpClose = document.querySelector('#page-jump-close');
 
@@ -184,15 +182,27 @@ function closePageJump() {
   pageJump.hidden = true;
 }
 
+function gamePageSet() {
+  const pages = new Set();
+  let page = 1;
+  for (const item of FLOW) {
+    if (item.kind === 'game') pages.add(page);
+    page += slidesIn(item.id);
+  }
+  return pages;
+}
+
 function renderPageJump() {
   const current = Number(pageNum.textContent) || 1;
   const last = totalPages();
-  pageJumpInput.max = String(last);
-  pageJumpInput.value = String(current);
+  const games = gamePageSet();
   pageJumpGrid.innerHTML = Array.from({ length: last }, (_, index) => {
     const page = index + 1;
-    const currentClass = page === current ? ' class="is-current"' : '';
-    return `<button type="button" data-page="${page}"${currentClass}>${page}</button>`;
+    const classes = [];
+    if (page === current) classes.push('is-current');
+    if (games.has(page)) classes.push('is-game');
+    const classAttr = classes.length ? ` class="${classes.join(' ')}"` : '';
+    return `<button type="button" data-page="${page}"${classAttr}>${page}</button>`;
   }).join('');
 }
 
@@ -201,8 +211,6 @@ function openPageJump() {
   pageJumpOpen = true;
   pageJump.hidden = false;
   renderPageJump();
-  pageJumpInput.focus();
-  pageJumpInput.select();
 }
 
 function gotoPage(page) {
@@ -289,12 +297,6 @@ pageJump.addEventListener('click', (event) => {
 });
 
 pageJumpClose.addEventListener('click', () => closePageJump());
-
-pageJumpForm.addEventListener('submit', (event) => {
-  event.preventDefault();
-  audio.unlock();
-  gotoPage(pageJumpInput.value);
-});
 
 pageJumpGrid.addEventListener('click', (event) => {
   const button = event.target.closest('button[data-page]');
