@@ -2306,8 +2306,19 @@ button:focus-visible {
   text-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
 }
 
+.mage-game .choice-row {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
 .mage-game .choice {
-  min-height: 72px;
+  min-width: 86px;
+  min-height: 68px;
+  padding: 0 24px;
+  font-family: Nunito, Comfortaa, sans-serif;
+  font-size: 2.2rem;
+  font-weight: 800;
 }
 
 .mage-game .choice.hit {
@@ -2336,6 +2347,20 @@ button:focus-visible {
 .battle-game .choice.art,
 .words-game .choice.spell {
   background: linear-gradient(180deg, rgba(255, 241, 194, 0.96), rgba(240, 180, 41, 0.96));
+}
+
+.words-game .choice-col {
+  align-items: center;
+  gap: 8px;
+}
+
+.words-game .choice.spell {
+  width: min(72%, 248px);
+  min-height: 46px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  font-size: 0.92rem;
+  box-shadow: 0 4px 0 #b7791f;
 }
 
 .flight-game {
@@ -2447,28 +2472,121 @@ button:focus-visible {
   border-color: rgba(255, 224, 138, 0.85);
 }
 
-.artifact-game .artifact-arena {
+.artifact-game.is-puzzle {
+  touch-action: none;
+}
+
+.artifact-game .artifact-next {
   position: absolute;
-  inset: 0;
-  z-index: 2;
+  z-index: 4;
+  left: 50%;
+  bottom: calc(52px + var(--safe-bottom));
+  transform: translateX(-50%);
+  min-height: 48px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  color: #3d2506;
+  font-family: Rubik, Comfortaa, Nunito, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  background: linear-gradient(180deg, #ffe7a8, #f0b429);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
 }
 
-.artifact-game .particle {
-  width: 56px;
-  height: 56px;
-  margin: -28px 0 0 -28px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 246, 207, 0.95), rgba(90, 170, 255, 0.35));
-  box-shadow: 0 0 16px rgba(180, 220, 255, 0.9);
+.artifact-game .artifact-cover {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 54%;
+  width: min(68%, 292px);
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 10px;
+  background: #05070d;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  transform: translate(-50%, -50%);
 }
 
-.artifact-game .particle.sucked {
-  left: 50% !important;
-  top: 48% !important;
+.artifact-game .artifact-slot,
+.artifact-game .artifact-piece {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
 }
 
-.artifact-game .orbit {
-  top: 48%;
+.artifact-game .artifact-slot {
+  position: relative;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.artifact-game .artifact-slot img,
+.artifact-game .artifact-piece img,
+.artifact-game .artifact-whole {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.artifact-game .artifact-slot img {
+  filter: brightness(0) invert(1) opacity(0.72);
+}
+
+.artifact-game .artifact-slot.is-filled img {
+  filter: none;
+}
+
+.artifact-game .artifact-tray {
+  position: absolute;
+  z-index: 4;
+  left: 10px;
+  right: 10px;
+  bottom: calc(78px + var(--safe-bottom));
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  min-height: 72px;
+  padding: 6px;
+  border-radius: 16px;
+  background: rgba(8, 12, 24, 0.42);
+}
+
+.artifact-game .artifact-piece {
+  width: 64px;
+  height: 64px;
+}
+
+.artifact-game .artifact-piece.is-picked {
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 10px rgba(255, 220, 120, 0.9));
+}
+
+.artifact-game .artifact-piece.is-dragging {
+  position: absolute;
+  z-index: 6;
+  margin: 0;
+  pointer-events: none;
+}
+
+.artifact-game .artifact-cover.is-complete {
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+
+.artifact-game .artifact-whole {
+  width: 92%;
+  height: 92%;
+  filter: drop-shadow(0 0 16px rgba(255, 220, 120, 0.85));
 }
 
 .rabbit-game .rabbit {

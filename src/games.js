@@ -176,8 +176,7 @@ function mountRunner(ctx) {
     vy: 0,
     ready: false,
     progress: 0,
-    speed: 1,
-    slow: 0,
+    stalled: false,
     obstacles: [],
     spawn: 0.25,
     clock: 0,
@@ -201,7 +200,15 @@ function mountRunner(ctx) {
   play.add(() => observer.disconnect());
 
   const press = () => {
-    if (!state.ready || state.progress >= 1 || state.holding) return;
+    if (!state.ready || state.progress >= 1) return;
+    if (state.stalled) {
+      state.stalled = false;
+      state.holding = true;
+      state.vy = -640;
+      ctx.play('whoosh');
+      return;
+    }
+    if (state.holding) return;
     state.holding = true;
     ctx.play('whoosh');
   };
@@ -231,30 +238,30 @@ function mountRunner(ctx) {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (width < 2 || height < 2 || state.progress >= 1) return;
-    state.clock += dt;
     const cruise = height * 0.86;
     const hover = cruise - height * 0.1;
     const ground = height * 0.92;
-    state.slow = Math.max(0, state.slow - dt);
-    state.speed = state.slow > 0 ? 0.34 : 1;
-    state.progress = Math.min(1, state.progress + (dt / 20) * (0.7 + 0.3 * state.speed));
-    view.meter.style.width = `${state.progress * 100}%`;
-    if (state.holding) {
-      state.vy += (state.y > hover ? -720 : 180) * dt;
-      state.vy *= 0.9;
-    } else {
-      state.vy += 1750 * dt;
+    if (!state.stalled) {
+      state.clock += dt;
+      state.progress = Math.min(1, state.progress + dt / 20);
+      view.meter.style.width = `${state.progress * 100}%`;
+      if (state.holding) {
+        state.vy += (state.y > hover ? -720 : 180) * dt;
+        state.vy *= 0.9;
+      } else {
+        state.vy += 1750 * dt;
+      }
+      state.y += state.vy * dt;
+      if (state.holding && state.y < hover) {
+        state.y += (hover - state.y) * Math.min(1, dt * 8);
+        state.vy *= 0.5;
+      }
+      if (!state.holding && state.y > cruise) {
+        state.y = cruise;
+        state.vy = 0;
+      }
     }
-    state.y += state.vy * dt;
-    if (state.holding && state.y < hover) {
-      state.y += (hover - state.y) * Math.min(1, dt * 8);
-      state.vy *= 0.5;
-    }
-    if (!state.holding && state.y > cruise) {
-      state.y = cruise;
-      state.vy = 0;
-    }
-    const bob = Math.sin(state.clock * 3.2) * 3;
+    const bob = state.stalled ? 0 : Math.sin(state.clock * 3.2) * 3;
     const feet = state.y + bob;
     const mehrH = height * 0.17;
     const jediH = mehrH * 1.44;
@@ -267,28 +274,30 @@ function mountRunner(ctx) {
     const pairRight = mehrX + mehr.w * 0.78;
     const pair = { x: pairLeft, w: pairRight - pairLeft };
 
-    state.spawn -= dt * state.speed;
-    if (state.spawn <= 0) {
-      const kind = state.obstacles.length % 2 === 0 ? 'log' : 'snow';
-      const image = pictures[kind];
-      const box = spriteBox(image, height * (kind === 'log' ? 0.09 : 0.1));
-      box.w *= 0.62;
-      state.obstacles.push({ kind, x: width + 24, w: box.w, h: box.h, hit: false });
-      state.spawn = 3.2 + Math.random() * 1.1;
-    }
-    state.obstacles.forEach((item) => {
-      item.x -= 210 * state.speed * dt;
-      const top = ground - item.h;
-      const overlapX = item.x < pair.x + pair.w && item.x + item.w > pair.x;
-      const low = feet > top + item.h * 0.12;
-      if (overlapX && low && !item.hit) {
-        item.hit = true;
-        state.slow = 1.25;
-        ctx.play('nudge');
-        ctx.floatText(item.x + item.w * 0.5, top, '✨');
+    if (!state.stalled) {
+      state.spawn -= dt;
+      if (state.spawn <= 0) {
+        const kind = state.obstacles.length % 2 === 0 ? 'log' : 'snow';
+        const image = pictures[kind];
+        const box = spriteBox(image, height * (kind === 'log' ? 0.09 : 0.1));
+        box.w *= 0.62;
+        state.obstacles.push({ kind, x: width + 24, w: box.w, h: box.h });
+        state.spawn = 3.2 + Math.random() * 1.1;
       }
-    });
-    state.obstacles = state.obstacles.filter((item) => item.x + item.w > -20);
+      state.obstacles.forEach((item) => {
+        item.x -= 210 * dt;
+        const top = ground - item.h;
+        const overlapX = item.x < pair.x + pair.w && item.x + item.w > pair.x;
+        const low = feet > top + item.h * 0.12;
+        if (overlapX && low && !state.holding) {
+          state.stalled = true;
+          state.holding = false;
+          ctx.play('nudge');
+          ctx.shake();
+        }
+      });
+      state.obstacles = state.obstacles.filter((item) => item.x + item.w > -20);
+    }
 
     context.clearRect(0, 0, width, height);
     const road = pictures.road;
@@ -1029,50 +1038,203 @@ function mountLockpick(ctx) {
   return play.stop;
 }
 
+function sliceArtifact(image) {
+  const width = image.naturalWidth;
+  const height = image.naturalHeight;
+  const halfW = Math.floor(width / 2);
+  const halfH = Math.floor(height / 2);
+  return [0, 1, 2, 3].map((id) => {
+    const col = id % 2;
+    const row = Math.floor(id / 2);
+    const canvas = document.createElement('canvas');
+    canvas.width = halfW;
+    canvas.height = halfH;
+    const context = canvas.getContext('2d');
+    context.drawImage(image, col * halfW, row * halfH, halfW, halfH, 0, 0, halfW, halfH);
+    return { id, src: canvas.toDataURL('image/png') };
+  });
+}
+
 function mountProton(ctx) {
   const play = session(ctx);
+  const artifact = loadArt('/assets/sprites/item_proton_artifact.png');
   ctx.screen.innerHTML = `
     <section class="forest-game artifact-game">
       <img class="forest-bg" src="/assets/illustrations/Artifact_game.jpg" alt="Разбитый артефакт в башне архимага">
-      <div class="meter" aria-hidden="true"><i></i></div>
-      <div class="artifact-arena"></div>
-      <p class="forest-hint is-top">Нажимай на светящиеся частицы</p>
+      <button class="artifact-next" type="button">Далее</button>
     </section>`;
-  const hint = ctx.screen.querySelector('.forest-hint');
-  const meter = ctx.screen.querySelector('.meter i');
-  const arena = ctx.screen.querySelector('.artifact-arena');
-  const spots = [
-    [18, 28], [74, 24], [12, 48], [82, 46],
-    [22, 66], [70, 64], [46, 18], [48, 72],
-  ];
-  let left = spots.length;
-  spots.forEach(([x, y], index) => {
-    const bit = document.createElement('button');
-    bit.type = 'button';
-    bit.className = 'particle';
-    bit.style.left = `${x}%`;
-    bit.style.top = `${y}%`;
-    bit.style.animationDelay = `${index * 0.15}s`;
-    bit.textContent = '✨';
-    bit.setAttribute('aria-label', 'Частица');
-    bit.addEventListener('click', () => {
-      if (bit.disabled) return;
-      bit.disabled = true;
-      bit.classList.add('sucked');
+  const game = ctx.screen.querySelector('.artifact-game');
+  const next = ctx.screen.querySelector('.artifact-next');
+
+  function startPuzzle() {
+    if (!ctx.alive() || game.querySelector('.artifact-cover')) return;
+    next.remove();
+    game.classList.add('is-puzzle');
+    game.insertAdjacentHTML('beforeend', `
+      <div class="meter" aria-hidden="true"><i></i></div>
+      <div class="artifact-cover"></div>
+      <div class="artifact-tray"></div>
+      <p class="forest-hint is-top">Собери артефакт по силуэтам</p>`);
+    const hint = game.querySelector('.forest-hint');
+    const meter = game.querySelector('.meter i');
+    const cover = game.querySelector('.artifact-cover');
+    const tray = game.querySelector('.artifact-tray');
+    const pieces = sliceArtifact(artifact);
+    const slots = [];
+    let placed = 0;
+    let picked = null;
+    let drag = null;
+
+    pieces.forEach((piece) => {
+      const slot = document.createElement('button');
+      slot.type = 'button';
+      slot.className = 'artifact-slot';
+      slot.dataset.id = String(piece.id);
+      slot.setAttribute('aria-label', 'Силуэт куска');
+      slot.innerHTML = `<img src="${piece.src}" alt="">`;
+      cover.append(slot);
+      slots.push(slot);
+    });
+
+    function clearPick() {
+      if (picked) picked.classList.remove('is-picked');
+      picked = null;
+    }
+
+    function place(piece, slot) {
+      if (!piece || !slot || slot.dataset.filled === '1') return false;
+      if (piece.dataset.id !== slot.dataset.id) {
+        ctx.play('nudge');
+        slot.classList.remove('wobble');
+        void slot.offsetWidth;
+        slot.classList.add('wobble');
+        return false;
+      }
+      slot.dataset.filled = '1';
+      slot.classList.add('is-filled');
+      slot.innerHTML = `<img src="${piece.dataset.src}" alt="">`;
+      piece.remove();
+      clearPick();
+      placed += 1;
+      meter.style.width = `${(placed / 4) * 100}%`;
       ctx.play('magic');
-      left -= 1;
-      meter.style.width = `${((spots.length - left) / spots.length) * 100}%`;
-      hint.textContent = left ? `Ещё ${left}` : 'Артефакт снова цел!';
-      if (!left) {
-        const ringA = document.createElement('i');
-        const ringB = document.createElement('i');
-        ringA.className = 'orbit a';
-        ringB.className = 'orbit b';
-        arena.append(ringA, ringB);
+      if (placed === 4) {
+        cover.classList.add('is-complete');
+        cover.innerHTML = `<img class="artifact-whole" src="/assets/sprites/item_proton_artifact.png" alt="Целый артефакт">`;
+        hint.textContent = 'Артефакт снова цел!';
+        ctx.whiteFlash();
         play.finish();
       }
+      return true;
+    }
+
+    function slotAt(x, y) {
+      return slots.find((slot) => {
+        const box = slot.getBoundingClientRect();
+        return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+      }) || null;
+    }
+
+    [...pieces].sort(() => Math.random() - 0.5).forEach((piece) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'artifact-piece';
+      button.dataset.id = String(piece.id);
+      button.dataset.src = piece.src;
+      button.setAttribute('aria-label', 'Кусок артефакта');
+      button.innerHTML = `<img src="${piece.src}" alt="">`;
+      tray.append(button);
+
+      const stopDrag = () => {
+        if (!drag || drag.button !== button) return null;
+        const current = drag;
+        drag = null;
+        button.classList.remove('is-dragging');
+        button.style.left = '';
+        button.style.top = '';
+        button.style.width = '';
+        button.style.height = '';
+        tray.append(button);
+        return current;
+      };
+
+      const onMove = (event) => {
+        if (!drag || drag.button !== button || drag.pointerId !== event.pointerId) return;
+        const dx = event.clientX - drag.startX;
+        const dy = event.clientY - drag.startY;
+        if (!drag.moved && Math.hypot(dx, dy) < 8) return;
+        drag.moved = true;
+        const stage = game.getBoundingClientRect();
+        button.classList.add('is-dragging');
+        button.style.left = `${event.clientX - stage.left - drag.offsetX}px`;
+        button.style.top = `${event.clientY - stage.top - drag.offsetY}px`;
+        button.style.width = `${drag.home.width}px`;
+        button.style.height = `${drag.home.height}px`;
+        game.append(button);
+      };
+
+      const onUp = (event) => {
+        if (!drag || drag.button !== button || drag.pointerId !== event.pointerId) return;
+        const current = stopDrag();
+        if (!current) return;
+        if (current.moved) {
+          const slot = slotAt(event.clientX, event.clientY);
+          if (slot) place(button, slot);
+          return;
+        }
+        if (picked === button) {
+          clearPick();
+          return;
+        }
+        clearPick();
+        picked = button;
+        button.classList.add('is-picked');
+        ctx.play('click');
+      };
+
+      button.addEventListener('pointerdown', (event) => {
+        event.preventDefault();
+        try {
+          button.setPointerCapture(event.pointerId);
+        } catch {
+          /* Some environments cannot capture the pointer. */
+        }
+        const box = button.getBoundingClientRect();
+        drag = {
+          button,
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          offsetX: event.clientX - box.left,
+          offsetY: event.clientY - box.top,
+          moved: false,
+          home: box,
+        };
+      });
+      button.addEventListener('pointermove', onMove);
+      button.addEventListener('pointerup', onUp);
+      button.addEventListener('pointercancel', () => {
+        stopDrag();
+      });
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      play.add(() => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      });
     });
-    arena.append(bit);
+
+    cover.addEventListener('click', (event) => {
+      const slot = event.target.closest('.artifact-slot');
+      if (!slot || !picked) return;
+      place(picked, slot);
+    });
+  }
+
+  next.addEventListener('click', () => {
+    ctx.play('click');
+    if (artReady(artifact)) startPuzzle();
+    else artifact.addEventListener('load', startPuzzle, { once: true });
   });
   return play.stop;
 }
