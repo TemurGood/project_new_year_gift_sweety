@@ -177,7 +177,6 @@ export function mountForestStory(ctx, sceneId) {
     }
     locked = false;
     ctx.setSlide(index, line);
-    const dots = frames.map((_, dot) => `<i class="${dot === index ? 'on' : ''}"></i>`).join('');
     ctx.screen.innerHTML = `
       <section class="book" data-mood="warm">
         <div class="book-art">
@@ -186,7 +185,6 @@ export function mountForestStory(ctx, sceneId) {
         </div>
         <button class="book-hit" type="button" tabindex="-1" aria-hidden="true"></button>
         <p class="book-bubble is-${frame.slot}" aria-live="polite"></p>
-        <div class="book-dots" aria-hidden="true">${dots}</div>
         <div class="book-bar"></div>
       </section>`;
     const image = ctx.screen.querySelector('.book-img');

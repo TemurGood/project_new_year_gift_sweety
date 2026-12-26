@@ -2120,29 +2120,6 @@ button:focus-visible {
   gap: 8px;
 }
 
-.book-dots {
-  position: absolute;
-  z-index: 6;
-  top: calc(14px + var(--safe-top));
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 6px;
-}
-
-.book-dots i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.45);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-}
-
-.book-dots i.on {
-  background: #fff8e8;
-  transform: scale(1.3);
-}
-
 .book-next,
 .book-rescue {
   border: 0;
@@ -2348,6 +2325,22 @@ button:focus-visible {
   cursor: default;
 }
 
+.battle-game .battle-board,
+.words-game .words-board {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: calc(56px + var(--safe-top)) 16px calc(88px + var(--safe-bottom));
+}
+
+.battle-game .choice.art,
+.words-game .choice.spell {
+  background: linear-gradient(180deg, rgba(255, 241, 194, 0.96), rgba(240, 180, 41, 0.96));
+}
+
 .flight-game {
   display: flex;
   flex-direction: column;
@@ -2365,7 +2358,8 @@ button:focus-visible {
 .tree-game .meter,
 .balance-game .meter,
 .lockpick-game .meter,
-.artifact-game .meter {
+.artifact-game .meter,
+.battle-game .meter {
   position: relative;
   z-index: 2;
   margin: calc(62px + var(--safe-top)) 14px 0;

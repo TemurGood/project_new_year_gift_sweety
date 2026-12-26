@@ -45,22 +45,6 @@ function session(ctx) {
   return api;
 }
 
-function shell(ctx, title, hint) {
-  ctx.screen.innerHTML = `
-    <section class="play game-screen">
-      <p class="kicker game-title">${title}</p>
-      <div class="meter" aria-hidden="true"><i></i></div>
-      <div class="arena"></div>
-      <p class="hint">${hint}</p>
-    </section>`;
-  return {
-    root: ctx.screen.querySelector('.game-screen'),
-    arena: ctx.screen.querySelector('.arena'),
-    hint: ctx.screen.querySelector('.hint'),
-    meter: ctx.screen.querySelector('.meter i'),
-  };
-}
-
 function mountPigs(ctx) {
   const play = session(ctx);
   const spots = [
@@ -1152,8 +1136,18 @@ function mountProton(ctx) {
 
 function mountBattle(ctx) {
   const play = session(ctx);
-  const view = shell(ctx, 'Сила артефактов', 'Нажми на подсвеченный артефакт');
-  view.meter.parentElement.hidden = true;
+  ctx.screen.innerHTML = `
+    <section class="forest-game battle-game">
+      <img class="forest-bg" src="/assets/illustrations/Final_battle_game.jpg" alt="Мехринур сражается с миньонами">
+      <div class="meter" aria-hidden="true"><i></i></div>
+      <div class="battle-board">
+        <div class="choice-row arts"></div>
+      </div>
+      <p class="forest-hint">Нажми на подсвеченный артефакт</p>
+    </section>`;
+  const hint = ctx.screen.querySelector('.forest-hint');
+  const meter = ctx.screen.querySelector('.meter i');
+  const row = ctx.screen.querySelector('.choice-row');
   const tools = [
     { id: 'ring', emoji: '💍', name: 'Кольцо Света' },
     { id: 'armor', emoji: '🛡️', name: 'Доспехи АвусиниВлачьКизи' },
@@ -1161,9 +1155,6 @@ function mountBattle(ctx) {
   ];
   const steps = ['ring', 'armor', 'crystals', 'ring'];
   let step = 0;
-  const row = document.createElement('div');
-  row.className = 'choice-row arts';
-  view.arena.append(row);
   const buttons = {};
   tools.forEach((tool) => {
     const button = document.createElement('button');
@@ -1178,7 +1169,7 @@ function mountBattle(ctx) {
     Object.entries(buttons).forEach(([id, button]) => {
       button.classList.toggle('need', id === steps[step]);
     });
-    view.hint.textContent = `Волна ${step + 1} из ${steps.length}`;
+    hint.textContent = `Волна ${step + 1} из ${steps.length}`;
   }
   function choose(id) {
     if (step >= steps.length) return;
@@ -1187,17 +1178,16 @@ function mountBattle(ctx) {
       buttons[steps[step]].classList.remove('need');
       void buttons[steps[step]].offsetWidth;
       buttons[steps[step]].classList.add('need');
-      view.hint.textContent = 'Нажми на подсвеченный артефакт!';
+      hint.textContent = 'Нажми на подсвеченный артефакт!';
       ctx.say('Нажми на подсвеченный артефакт!');
       return;
     }
     ctx.play('magic');
     ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.4, 16);
     step += 1;
-    view.meter.parentElement.hidden = false;
-    view.meter.style.width = `${(step / steps.length) * 100}%`;
+    meter.style.width = `${(step / steps.length) * 100}%`;
     if (step >= steps.length) {
-      view.hint.textContent = 'Атака отражена!';
+      hint.textContent = 'Атака отражена!';
       Object.values(buttons).forEach((button) => button.classList.remove('need'));
       play.finish();
       return;
@@ -1210,14 +1200,17 @@ function mountBattle(ctx) {
 
 function mountWords(ctx) {
   const play = session(ctx);
-  const view = shell(ctx, 'Заветные слова Папы', 'Какие слова разбудят Посох?');
-  view.meter.parentElement.hidden = true;
-  const dragon = document.createElement('div');
-  dragon.className = 'dragon-face';
-  dragon.textContent = '🐲';
-  const row = document.createElement('div');
-  row.className = 'choice-col';
-  view.arena.append(dragon, row);
+  ctx.screen.innerHTML = `
+    <section class="forest-game words-game">
+      <img class="forest-bg" src="/assets/illustrations/Angel_game.jpg" alt="Мехринур поднимает посох против Ледяного Дракона">
+      <div class="words-board">
+        <div class="choice-col"></div>
+      </div>
+      <p class="forest-hint">Какие слова разбудят Посох?</p>
+    </section>`;
+  const hint = ctx.screen.querySelector('.forest-hint');
+  const bg = ctx.screen.querySelector('.forest-bg');
+  const row = ctx.screen.querySelector('.choice-col');
   const options = [
     { label: 'Абра-кадабра', sound: 'funny', line: 'Пшик! Это не те слова. Попробуй ещё!' },
     { label: 'Чихус-максимус', sound: 'sneeze', line: 'Дракон смешно чихнул! Попробуй ещё!' },
@@ -1232,16 +1225,16 @@ function mountWords(ctx) {
       if (option.win) {
         ctx.play('magic');
         ctx.whiteFlash();
-        view.hint.textContent = 'Посох проснулся!';
+        hint.textContent = 'Посох проснулся!';
         play.finish();
         return;
       }
       ctx.play(option.sound);
-      view.hint.textContent = option.line;
+      hint.textContent = option.line;
       ctx.say(option.line);
-      dragon.classList.remove('wobble');
-      void dragon.offsetWidth;
-      dragon.classList.add('wobble');
+      bg.classList.remove('wobble');
+      void bg.offsetWidth;
+      bg.classList.add('wobble');
     });
     row.append(button);
   });

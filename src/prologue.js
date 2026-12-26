@@ -193,7 +193,6 @@ export function mountPrologue(ctx) {
     }
     locked = false;
     ctx.setSlide(index, line);
-    const dots = frames.map((_, dot) => `<i class="${dot === index ? 'on' : ''}"></i>`).join('');
     ctx.screen.innerHTML = `
       <section class="book" data-mood="${frame.mood}">
         <div class="book-art">
@@ -205,7 +204,6 @@ export function mountPrologue(ctx) {
         </div>
         <button class="book-hit" type="button" tabindex="-1" aria-hidden="true"></button>
         <p class="book-bubble is-${frame.slot}" aria-live="polite"></p>
-        <div class="book-dots" aria-hidden="true">${dots}</div>
         <div class="book-bar"></div>
       </section>`;
     const image = ctx.screen.querySelector('.book-img');

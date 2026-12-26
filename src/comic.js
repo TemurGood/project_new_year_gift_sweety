@@ -29,7 +29,6 @@ export function mountComic(ctx, comicId) {
     ctx.setSlide(index);
     const card = ASSETS_CONFIG.illustrations[frame.ill];
     const voiceUrl = frame.voiceFile ? ASSETS_CONFIG.voices[frame.voiceFile] : null;
-    const dots = comic.frames.map((_, dot) => `<i class="${dot === index ? 'on' : ''}"></i>`).join('');
     const picture = card?.image
       ? `<img class="book-img" src="${escapeHtml(card.image)}" alt="${escapeHtml(card.caption || '')}">`
       : '';
@@ -39,7 +38,6 @@ export function mountComic(ctx, comicId) {
         <div class="book-art">${picture}</div>
         <button class="book-hit" type="button" tabindex="-1" aria-hidden="true"></button>
         <p class="book-bubble is-high is-long" aria-live="polite"></p>
-        <div class="book-dots" aria-hidden="true">${dots}</div>
         <div class="book-bar"><button class="${buttonClass}" type="button"></button></div>
       </section>`;
     const bubble = ctx.screen.querySelector('.book-bubble');
