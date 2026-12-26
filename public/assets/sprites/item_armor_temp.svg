@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Доспехи">
+  <defs>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd0e4"/>
+      <stop offset="0.45" stop-color="#f08ab4"/>
+      <stop offset="1" stop-color="#c44d82"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff1b8"/>
+      <stop offset="1" stop-color="#d4a017"/>
+    </linearGradient>
+  </defs>
+  <path d="M28 30c8-12 22-18 36-18s28 6 36 18l8 10-10 8v46c0 14-14 26-34 26S30 108 30 94V48l-10-8 8-10z" fill="url(#plate)" stroke="#8a2d58" stroke-width="4"/>
+  <path d="M40 28c6-8 14-12 24-12s18 4 24 12" fill="none" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M46 52h36v10H46z" fill="url(#gold)"/>
+  <circle cx="64" cy="78" r="12" fill="url(#gold)" stroke="#8a5a12" stroke-width="3"/>
+  <path d="M64 70l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#fff6cf"/>
+  <path d="M34 48c-8 2-14 8-14 16 8-2 14-2 18 2" fill="url(#plate)" stroke="#8a2d58" stroke-width="3"/>
+  <path d="M94 48c8 2 14 8 14 16-8-2-14-2-18 2" fill="url(#plate)" stroke="#8a2d58" stroke-width="3"/>
+</svg>

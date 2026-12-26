@@ -2349,6 +2349,10 @@ button:focus-visible {
   background: linear-gradient(180deg, rgba(255, 241, 194, 0.96), rgba(240, 180, 41, 0.96));
 }
 
+.words-game .words-board {
+  padding-bottom: calc(42px + var(--safe-bottom));
+}
+
 .words-game .choice-col {
   align-items: center;
   gap: 8px;
@@ -2359,8 +2363,23 @@ button:focus-visible {
   min-height: 46px;
   padding: 8px 14px;
   border-radius: 16px;
+  font-family: Nunito, Comfortaa, sans-serif;
   font-size: 0.92rem;
+  font-weight: 800;
   box-shadow: 0 4px 0 #b7791f;
+}
+
+.battle-game .choice.art {
+  width: 92px;
+  min-height: 92px;
+  padding: 8px;
+}
+
+.battle-game .choice.art img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  pointer-events: none;
 }
 
 .flight-game {
@@ -2476,25 +2495,6 @@ button:focus-visible {
   touch-action: none;
 }
 
-.artifact-game .artifact-next {
-  position: absolute;
-  z-index: 4;
-  left: 50%;
-  bottom: calc(52px + var(--safe-bottom));
-  transform: translateX(-50%);
-  min-height: 48px;
-  padding: 0 28px;
-  border: 0;
-  border-radius: 999px;
-  cursor: pointer;
-  color: #3d2506;
-  font-family: Rubik, Comfortaa, Nunito, sans-serif;
-  font-size: 1.05rem;
-  font-weight: 700;
-  background: linear-gradient(180deg, #ffe7a8, #f0b429);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
-}
-
 .artifact-game .artifact-cover {
   position: absolute;
   z-index: 3;
@@ -2529,8 +2529,7 @@ button:focus-visible {
 }
 
 .artifact-game .artifact-slot img,
-.artifact-game .artifact-piece img,
-.artifact-game .artifact-whole {
+.artifact-game .artifact-piece img {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -2551,7 +2550,8 @@ button:focus-visible {
   left: 10px;
   right: 10px;
   bottom: calc(78px + var(--safe-bottom));
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, 64px);
   justify-content: center;
   gap: 8px;
   min-height: 72px;
@@ -2560,9 +2560,19 @@ button:focus-visible {
   background: rgba(8, 12, 24, 0.42);
 }
 
+.artifact-game .artifact-piece-slot {
+  width: 64px;
+  height: 64px;
+}
+
 .artifact-game .artifact-piece {
   width: 64px;
   height: 64px;
+}
+
+.artifact-game .artifact-piece.is-placed {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .artifact-game .artifact-piece.is-picked {
@@ -2575,18 +2585,6 @@ button:focus-visible {
   z-index: 6;
   margin: 0;
   pointer-events: none;
-}
-
-.artifact-game .artifact-cover.is-complete {
-  display: grid;
-  place-items: center;
-  padding: 12px;
-}
-
-.artifact-game .artifact-whole {
-  width: 92%;
-  height: 92%;
-  filter: drop-shadow(0 0 16px rgba(255, 220, 120, 0.85));
 }
 
 .rabbit-game .rabbit {

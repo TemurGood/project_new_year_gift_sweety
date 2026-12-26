@@ -1061,14 +1061,11 @@ function mountProton(ctx) {
   ctx.screen.innerHTML = `
     <section class="forest-game artifact-game">
       <img class="forest-bg" src="/assets/illustrations/Artifact_game.jpg" alt="Разбитый артефакт в башне архимага">
-      <button class="artifact-next" type="button">Далее</button>
     </section>`;
   const game = ctx.screen.querySelector('.artifact-game');
-  const next = ctx.screen.querySelector('.artifact-next');
 
   function startPuzzle() {
     if (!ctx.alive() || game.querySelector('.artifact-cover')) return;
-    next.remove();
     game.classList.add('is-puzzle');
     game.insertAdjacentHTML('beforeend', `
       <div class="meter" aria-hidden="true"><i></i></div>
@@ -1113,16 +1110,16 @@ function mountProton(ctx) {
       slot.dataset.filled = '1';
       slot.classList.add('is-filled');
       slot.innerHTML = `<img src="${piece.dataset.src}" alt="">`;
-      piece.remove();
+      piece.classList.add('is-placed');
+      piece.disabled = true;
       clearPick();
       placed += 1;
       meter.style.width = `${(placed / 4) * 100}%`;
       ctx.play('magic');
       if (placed === 4) {
-        cover.classList.add('is-complete');
-        cover.innerHTML = `<img class="artifact-whole" src="/assets/sprites/item_proton_artifact.png" alt="Целый артефакт">`;
-        hint.textContent = 'Артефакт снова цел!';
-        ctx.whiteFlash();
+        cover.hidden = true;
+        tray.hidden = true;
+        hint.hidden = true;
         play.finish();
       }
       return true;
@@ -1143,7 +1140,10 @@ function mountProton(ctx) {
       button.dataset.src = piece.src;
       button.setAttribute('aria-label', 'Кусок артефакта');
       button.innerHTML = `<img src="${piece.src}" alt="">`;
-      tray.append(button);
+      const holder = document.createElement('div');
+      holder.className = 'artifact-piece-slot';
+      holder.append(button);
+      tray.append(holder);
 
       const stopDrag = () => {
         if (!drag || drag.button !== button) return null;
@@ -1154,7 +1154,7 @@ function mountProton(ctx) {
         button.style.top = '';
         button.style.width = '';
         button.style.height = '';
-        tray.append(button);
+        holder.append(button);
         return current;
       };
 
@@ -1193,6 +1193,7 @@ function mountProton(ctx) {
       };
 
       button.addEventListener('pointerdown', (event) => {
+        if (button.disabled || button.classList.contains('is-placed')) return;
         event.preventDefault();
         try {
           button.setPointerCapture(event.pointerId);
@@ -1231,11 +1232,11 @@ function mountProton(ctx) {
     });
   }
 
-  next.addEventListener('click', () => {
-    ctx.play('click');
-    if (artReady(artifact)) startPuzzle();
-    else artifact.addEventListener('load', startPuzzle, { once: true });
-  });
+  if (artReady(artifact)) startPuzzle();
+  else {
+    artifact.addEventListener('load', startPuzzle, { once: true });
+    play.add(() => artifact.removeEventListener('load', startPuzzle));
+  }
   return play.stop;
 }
 
@@ -1254,9 +1255,9 @@ function mountBattle(ctx) {
   const meter = ctx.screen.querySelector('.meter i');
   const row = ctx.screen.querySelector('.choice-row');
   const tools = [
-    { id: 'ring', emoji: '💍', name: 'Кольцо Света' },
-    { id: 'armor', emoji: '🛡️', name: 'Доспехи АвусиниВлачьКизи' },
-    { id: 'crystals', emoji: '💎', name: 'Термезий и Тандырий' },
+    { id: 'ring', name: 'Кольцо Света', src: '/assets/sprites/item_ring_light.png' },
+    { id: 'armor', name: 'Доспехи', src: '/assets/sprites/item_armor_temp.svg' },
+    { id: 'crystals', name: 'Термезий и Тандырий', src: '/assets/sprites/item_crystals_termez_tandyr.png' },
   ];
   const steps = ['ring', 'armor', 'crystals', 'ring'];
   let step = 0;
@@ -1265,7 +1266,8 @@ function mountBattle(ctx) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'choice art';
-    button.innerHTML = `<span class="art-emoji">${tool.emoji}</span><span>${tool.name}</span>`;
+    button.setAttribute('aria-label', tool.name);
+    button.innerHTML = `<img src="${tool.src}" alt="">`;
     button.addEventListener('click', () => choose(tool.id));
     row.append(button);
     buttons[tool.id] = button;
@@ -1321,6 +1323,7 @@ function mountWords(ctx) {
     { label: 'Чихус-максимус', sound: 'sneeze', line: 'Дракон смешно чихнул! Попробуй ещё!' },
     { label: '✨ Ангел во плоти ✨', win: true },
   ];
+  options.sort(() => Math.random() - 0.5);
   options.forEach((option) => {
     const button = document.createElement('button');
     button.type = 'button';
