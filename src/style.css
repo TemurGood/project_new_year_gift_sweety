@@ -2524,11 +2524,6 @@ button:focus-visible {
   inset: 0 0 108px;
 }
 
-.tree-game .forest-hint {
-  top: auto;
-  bottom: calc(118px + var(--safe-bottom));
-}
-
 .tree-game .slot {
   width: 52px;
   height: 52px;
@@ -2662,6 +2657,11 @@ button:focus-visible {
   text-wrap: balance;
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
   pointer-events: none;
+}
+
+.forest-hint.is-top {
+  top: calc(22px + var(--safe-top));
+  bottom: auto;
 }
 
 @keyframes forest-pop {

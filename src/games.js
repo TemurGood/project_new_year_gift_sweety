@@ -56,10 +56,8 @@ function mountPigs(ctx) {
     <section class="forest-game">
       <img class="forest-bg" src="${FOREST_ART.mini}" alt="Тётя Феруза в лесу ждёт помощи">
       <div class="forest-arena"></div>
-      <p class="forest-hint">Тапни по миньонам!</p>
     </section>`;
   const arena = ctx.screen.querySelector('.forest-arena');
-  const hint = ctx.screen.querySelector('.forest-hint');
   let left = spots.length;
   spots.forEach(([x, y], index) => {
     const minion = document.createElement('button');
@@ -82,7 +80,6 @@ function mountPigs(ctx) {
       const stage = ctx.stage.getBoundingClientRect();
       ctx.burst(box.left - stage.left + box.width / 2, box.top - stage.top + box.height / 2, 14);
       left -= 1;
-      hint.textContent = left ? `Ещё ${left}!` : 'Феруза свободна!';
       if (!left) {
         ctx.play('magic');
         play.finish();
@@ -165,7 +162,7 @@ function mountRunner(ctx) {
     <section class="forest-game flight-game">
       <canvas class="flight-world"></canvas>
       <div class="meter" aria-hidden="true"><i></i></div>
-      <p class="forest-hint">Нажми 👆 — чтобы лететь</p>
+      <p class="forest-hint is-top">Нажми 👆 — чтобы лететь</p>
     </section>`;
   const view = {
     root: ctx.screen.querySelector('.flight-game'),
@@ -336,10 +333,8 @@ function mountCrystals(ctx) {
     <section class="forest-game cave-game">
       <img class="forest-bg" src="/assets/illustrations/Cave_Game_Fight.jpg" alt="Бой с миньонами в ледяной пещере">
       <div class="forest-arena"></div>
-      <p class="forest-hint">Победи миньонов!</p>
     </section>`;
   const arena = ctx.screen.querySelector('.forest-arena');
-  const hint = ctx.screen.querySelector('.forest-hint');
   let left = spots.length;
   spots.forEach(([x, y], index) => {
     const minion = document.createElement('button');
@@ -362,7 +357,6 @@ function mountCrystals(ctx) {
       const stage = ctx.stage.getBoundingClientRect();
       ctx.burst(box.left - stage.left + box.width / 2, box.top - stage.top + box.height / 2, 14);
       left -= 1;
-      hint.textContent = left ? `Ещё ${left}!` : 'Путь открыт!';
       if (!left) play.finish();
     });
     arena.append(minion);
@@ -379,9 +373,7 @@ function mountLocks(ctx) {
         <div class="lock-row"></div>
         <div class="key-row"></div>
       </div>
-      <p class="forest-hint">Нажми пару одного цвета</p>
     </section>`;
-  const hint = ctx.screen.querySelector('.forest-hint');
   const colors = [
     { id: 'red', name: 'Красный', color: '#e23d4a' },
     { id: 'blue', name: 'Синий', color: '#3d7eff' },
@@ -442,7 +434,6 @@ function mountLocks(ctx) {
     key.classList.add('gone');
     ctx.play('bell');
     open += 1;
-    hint.textContent = open === 3 ? 'Защитник свободен!' : 'Ещё цепь!';
     if (open === 3) play.finish();
   }
 
@@ -485,7 +476,7 @@ function mountMage(ctx) {
         <p class="star-count"></p>
         <div class="choice-row"></div>
       </div>
-      <p class="forest-hint">Сколько звёзд?</p>
+      <p class="forest-hint is-top">Сколько звёзд?</p>
     </section>`;
   const hint = ctx.screen.querySelector('.forest-hint');
   const rounds = [3, 5, 2];
@@ -629,12 +620,10 @@ function mountMoon(ctx) {
       <img class="forest-bg" src="/assets/illustrations/Flight_game_moon.jpg" alt="Полёт на пегасах к Луне">
       <div class="meter" aria-hidden="true"><i></i></div>
       <div class="arena"></div>
-      <p class="forest-hint">Нажми слева или справа</p>
     </section>`;
   const view = {
     root: ctx.screen.querySelector('.flight-game'),
     arena: ctx.screen.querySelector('.arena'),
-    hint: ctx.screen.querySelector('.forest-hint'),
     meter: ctx.screen.querySelector('.meter i'),
   };
   const canvas = document.createElement('canvas');
@@ -749,7 +738,6 @@ function mountMoon(ctx) {
     });
     state.items = kept;
     view.meter.style.width = `${(state.got / goal) * 100}%`;
-    view.hint.textContent = `Игрушки ${state.got} / ${goal}`;
     context.clearRect(0, 0, width, height);
     state.items.forEach((item) => {
       drawCenteredSprite(context, toys[item.sprite], item.x, item.y, toySize, item.angle);
@@ -757,7 +745,6 @@ function mountMoon(ctx) {
     drawMagicAura(context, state.x, state.y + rider.h * 0.08, rider.w * 0.58, state.clock);
     drawCenteredSprite(context, pegasus, state.x, state.y, riderSize);
     if (state.got >= goal) {
-      view.hint.textContent = 'Луна всё ближе!';
       play.finish();
     }
   }));
@@ -771,10 +758,8 @@ function mountRabbit(ctx) {
       <img class="forest-bg" src="/assets/illustrations/Catch_game_rabbit.jpg" alt="Погоня за Генералом Зайцем">
       <div class="meter" aria-hidden="true"><i></i></div>
       <div class="forest-arena"></div>
-      <p class="forest-hint">Нажми на зайца 5 раз</p>
     </section>`;
   const arena = ctx.screen.querySelector('.forest-arena');
-  const hint = ctx.screen.querySelector('.forest-hint');
   const meter = ctx.screen.querySelector('.meter i');
   const rabbit = document.createElement('button');
   rabbit.type = 'button';
@@ -811,7 +796,6 @@ function mountRabbit(ctx) {
     void rabbit.offsetWidth;
     rabbit.classList.add('is-hit');
     meter.style.width = `${(hits / 5) * 100}%`;
-    hint.textContent = hits < 5 ? `Ещё ${5 - hits}!` : 'Звезда наша!';
     hop();
     if (hits >= 5) {
       rabbit.classList.add('gone');
@@ -842,10 +826,8 @@ function mountTree(ctx) {
     <section class="forest-game tree-game">
       <img class="forest-bg" src="/assets/illustrations/Equip_game_tree.jpg" alt="Лунная ёлка ждёт игрушек">
       <div class="forest-arena tree-arena"></div>
-      <p class="forest-hint">Нажми игрушку, потом место на ёлке</p>
     </section>`;
   const arena = ctx.screen.querySelector('.tree-arena');
-  const hint = ctx.screen.querySelector('.forest-hint');
   const game = ctx.screen.querySelector('.tree-game');
   const tree = document.createElement('div');
   tree.className = 'fir';
@@ -915,12 +897,10 @@ function mountTree(ctx) {
     ctx.play('bell');
     hung += 1;
     clearPick();
-    hint.textContent = hung < 7 ? `Игрушек на ёлке: ${hung}` : 'Теперь звезда на макушку!';
     if (hung === 7) addStar();
     if (hung === 8) {
       tree.classList.add('lit');
       game.classList.add('lit');
-      hint.textContent = 'Ёлка зажглась!';
       ctx.play('magic');
       play.finish();
     }
@@ -943,7 +923,6 @@ function mountTree(ctx) {
       button.classList.add('is-picked');
       ctx.play('click');
       openSlots();
-      hint.textContent = star ? 'Повесь звезду на макушку' : 'Выбери место на ветке';
     });
   }
 
@@ -987,7 +966,7 @@ function mountLockpick(ctx) {
           <button class="lockpick-turn" type="button" data-dir="1" aria-label="Повернуть по часовой">↻</button>
         </div>
       </div>
-      <p class="forest-hint">Двигай Отмычку чтобы открыть замок</p>
+      <p class="forest-hint is-top">Двигай Отмычку чтобы открыть замок</p>
     </section>`;
   const hint = ctx.screen.querySelector('.forest-hint');
   const meter = ctx.screen.querySelector('.meter i');
@@ -1057,7 +1036,7 @@ function mountProton(ctx) {
       <img class="forest-bg" src="/assets/illustrations/Artifact_game.jpg" alt="Разбитый артефакт в башне архимага">
       <div class="meter" aria-hidden="true"><i></i></div>
       <div class="artifact-arena"></div>
-      <p class="forest-hint">Нажимай на светящиеся частицы</p>
+      <p class="forest-hint is-top">Нажимай на светящиеся частицы</p>
     </section>`;
   const hint = ctx.screen.querySelector('.forest-hint');
   const meter = ctx.screen.querySelector('.meter i');
@@ -1107,7 +1086,7 @@ function mountBattle(ctx) {
       <div class="battle-board">
         <div class="choice-row arts"></div>
       </div>
-      <p class="forest-hint">Нажми на подсвеченный артефакт</p>
+      <p class="forest-hint is-top">Нажми на подсвеченный артефакт</p>
     </section>`;
   const hint = ctx.screen.querySelector('.forest-hint');
   const meter = ctx.screen.querySelector('.meter i');
@@ -1170,7 +1149,7 @@ function mountWords(ctx) {
       <div class="words-board">
         <div class="choice-col"></div>
       </div>
-      <p class="forest-hint">Какие слова разбудят Посох?</p>
+      <p class="forest-hint is-top">Какие слова разбудят Посох?</p>
     </section>`;
   const hint = ctx.screen.querySelector('.forest-hint');
   const bg = ctx.screen.querySelector('.forest-bg');
