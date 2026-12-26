@@ -2,8 +2,8 @@
  * Все фото, картинки и звуки сказки живут здесь.
  * Пока поле равно null, игра рисует красивую заглушку.
  *
- * Пролог: public/assets/illustrations/1.jpg … 7.jpg и Finding_equipment.jpg
- * На сайте это /assets/illustrations/1.jpg … 7.jpg
+ * Пролог: public/assets/illustrations/prologue1.jpg, Prologue2.jpg … Prologue7.jpg и Finding_equipment.jpg
+ * На сайте это /assets/illustrations/prologue1.jpg, /assets/illustrations/Prologue2.jpg … Prologue7.jpg
  *
  * TODO: Заменить на реальное фото / иллюстрацию / mp3
  * Файлы положи в public/assets/photos, public/assets/illustrations или public/assets/audio.
@@ -133,13 +133,25 @@ export const ASSETS_CONFIG = {
     proton: art('⚛️', '#fff6cf', '#3d7eff', 'Чинитель логики', '/assets/illustrations/Mage_saved0.jpg'),
     memory: art('💫', '#ffe7a8', '#4a3a86', 'Память вернулась', '/assets/illustrations/Mage_saved1.jpg'),
     staff: art('🪄', '#fff1c2', '#c47b2b', 'Посох «Яхши»', '/assets/illustrations/Mage_saved2.jpg'),
-    army: art('🛡️', '#ffe08a', '#8a3030', 'Армия миньонов', '/assets/illustrations/bg_dark_kingdom.jpg'),
-    allies: art('🎺', '#ffd78a', '#6d2f86', 'Семья спешит на помощь', '/assets/illustrations/bg_dark_kingdom.jpg'),
-    dragonRoar: art('🐲', '#c9ecff', '#1c3348', 'Рык Ледяного Дракона', '/assets/illustrations/bg_dark_kingdom.jpg'),
-    cheer: art('💛', '#fff1c2', '#e07aa8', 'Семья верит', '/assets/illustrations/bg_dark_kingdom.jpg'),
-    mamaBack: art('👩', '#fff6e8', '#f2a1c4', 'Мама снова с нами', '/assets/illustrations/bg_dark_kingdom.jpg'),
-    papaSleep: art('🗼', '#c7e4ff', '#243058', 'Папа спит в башне', '/assets/illustrations/bg_dark_kingdom.jpg'),
-    kiss: art('💋', '#ffd0ea', '#8a3060', 'Поцелуй истинной любви', '/assets/illustrations/bg_dark_kingdom.jpg'),
+    finalBattle2: art('🏰', '#c9b6ff', '#2a1848', 'Королевство Тьмы', '/assets/illustrations/Final_battle2.jpg'),
+    finalBattle3: art('⚔️', '#c9b6ff', '#2a1848', 'Герои у замка', '/assets/illustrations/Final_battle3.jpg'),
+    finalBattle4: art('🦖', '#9fe8c8', '#1c3348', 'Азизходжа встаёт на защиту', '/assets/illustrations/Final_battle4.jpg'),
+    finalBattle5: art('🛡️', '#ffe08a', '#8a3030', 'Битва начинается', '/assets/illustrations/Final_battle5.jpg'),
+    finalBattle6: art('⚔️', '#ffe08a', '#8a3030', 'Герои против миньонов', '/assets/illustrations/Final_battle6.jpg'),
+    finalBattle7: art('👑', '#ffe7a8', '#6d4ad4', 'Семья на холме', '/assets/illustrations/Final_battle7.jpg'),
+    finalBattle8: art('🎺', '#ffd78a', '#6d2f86', 'Семья спешит на помощь', '/assets/illustrations/Final_battle8.jpg'),
+    finalBattle10: art('🛡️', '#ffe08a', '#6d2f86', 'Армии семьи вступают в бой', '/assets/illustrations/Final_battle10.jpg'),
+    finalBattle11: art('💛', '#fff1c2', '#e07aa8', 'Миньоны разбиты', '/assets/illustrations/Final_battle11.jpg'),
+    finalBattle12: art('🐲', '#c9ecff', '#1c3348', 'Ледяной Дракон', '/assets/illustrations/Final_battle12.jpg'),
+    finalBattle13: art('❄️', '#c9ecff', '#1c3348', 'Ледяное дыхание Дракона', '/assets/illustrations/Final_battle13.jpg'),
+    finalBattle14: art('🪄', '#fff1c2', '#c47b2b', 'Мехринур против Дракона', '/assets/illustrations/Final_battle14.jpg'),
+    finalBattle15: art('✨', '#fff1c2', '#c47b2b', 'Посох бьёт в Дракона', '/assets/illustrations/Final_battle15.jpg'),
+    finalBattle16: art('💫', '#ffe7a8', '#4a3a86', 'Проклятие спадает', '/assets/illustrations/Final_battle16.jpg'),
+    finalBattle17: art('🏰', '#ffd78a', '#6d2f86', 'Путь к замку', '/assets/illustrations/Final_battle17.jpg'),
+    finalBattle18: art('👩', '#fff6e8', '#f2a1c4', 'Мама у ворот замка', '/assets/illustrations/Final_battle18.jpg'),
+    finalBattle19: art('👩', '#fff6e8', '#f2a1c4', 'Мама снова с нами', '/assets/illustrations/Final_battle19.jpg'),
+    papaSleep: art('🗼', '#c7e4ff', '#243058', 'Папа спит в башне'),
+    kiss: art('💋', '#ffd0ea', '#8a3060', 'Поцелуй истинной любви'),
     balcony: art('🎆', '#ffd78a', '#243058', 'Рассвет и салют', '/assets/illustrations/bg_final_sunrise.jpg'),
   },
 
@@ -172,42 +184,42 @@ export const COMICS = {
     living: true,
     frames: [
       {
-        image: '/assets/illustrations/1.jpg',
+        image: '/assets/illustrations/prologue1.jpg',
         alt: 'Замок, над которым сгущается буря',
         mood: 'storm',
         slot: 'low',
         lines: ['В далёком светлом царстве вдруг сгустилась буря...'],
       },
       {
-        image: '/assets/illustrations/2.jpg',
+        image: '/assets/illustrations/Prologue2.jpg',
         alt: 'Новогодний бал, вся семья вместе',
         mood: 'warm',
         slot: 'high',
         lines: ['Но на новогоднем балу вся семья рядом и веселится!'],
       },
       {
-        image: '/assets/illustrations/3.jpg',
+        image: '/assets/illustrations/Prologue3.jpg',
         alt: 'Мама исчезает в морозном свете',
         mood: 'frost',
         slot: 'high',
         lines: ['Ой! Вдруг подул холод...', 'Куда исчезла Мама?!'],
       },
       {
-        image: '/assets/illustrations/4.jpg',
+        image: '/assets/illustrations/Prologue4.jpg',
         alt: 'Ледяной Дракон в зале',
         mood: 'ice',
         slot: 'mid',
         lines: ['Ледяной Дракон!', 'Всё вокруг покрылось инеем и льдом!'],
       },
       {
-        image: '/assets/illustrations/5.jpg',
+        image: '/assets/illustrations/Prologue5.jpg',
         alt: 'Мехринур одна в зале',
         mood: 'alone',
         slot: 'high',
         lines: ['Все пропали...', 'Осталась только смелая Мехринур.'],
       },
       {
-        image: '/assets/illustrations/6.jpg',
+        image: '/assets/illustrations/Prologue6.jpg',
         alt: 'В окне миньоны уводят Оракула',
         mood: 'window',
         slot: 'high',
@@ -221,7 +233,7 @@ export const COMICS = {
         lines: ['Мехринур пошла к семейному сундуку за снаряжением и мечом Папы'],
       },
       {
-        image: '/assets/illustrations/7.jpg',
+        image: '/assets/illustrations/Prologue7.jpg',
         alt: 'Мехринур в доспехах с мечом',
         mood: 'ready',
         slot: 'high',
@@ -383,21 +395,40 @@ export const COMICS = {
       frame('mageSaved4', 'Туман уходит из Королевства знаний. Город снова сияет. Чтобы посох проснулся в бою, нужны заветные слова, которые Папа говорил с детства. Герои отправляются в Королевство Тьмы.'),
     ],
   },
+  c11b: {
+    kicker: 'Королевство Тьмы',
+    frames: [
+      frame('finalBattle2', 'Герои подходят к Королевству Тьмы. Вокруг замка собралась огромная армия миньонов.'),
+      frame('finalBattle3', 'Мехринур и братья смотрят на замок. Врагов слишком много, но отступать нельзя.'),
+      frame('finalBattle4', 'Азизходжа превращается в огромного ледяного зверя и встаёт на защиту семьи!'),
+      frame('finalBattle5', 'Битва начинается! Миньоны окружают героев. Мехринур поднимает артефакты.', {
+        action: { label: '⚡ Поднять артефакты и отразить атаку!', sound: 'magic', effect: 'flash', then: 'scene' },
+      }),
+    ],
+  },
   c12: {
     kicker: 'Великая подмога',
     frames: [
-      frame('army', 'Герои подходят к Королевству Тьмы. Вокруг замка собралась огромная армия миньонов.'),
-      frame('allies', 'Врагов слишком много! Но прибывает подмога: армия с Тётей-Оракулом Ферузой, элитная гвардия Бабушки-Императрицы Мархабо, лунные воины Архивариусов Зульфии и Муниры и армия магов Дедушки-Архимага Улугбека. Миньоны разбиты!'),
-      frame('dragonRoar', 'Появляется огромный Ледяной Дракон. Его рык и магия гасят всех: герои падают без сил. Одна Мехринур встаёт и бьётся!'),
-      frame('cheer', 'Вся семья болеет за неё. Первой кричит Бабушка-Императрица Мархабо: «Давай, Мехринур, я в тебя верю!» — а за ней все родные.', {
-        action: { label: '⚡ Принять поддержку семьи и поднять Посох «Яхши»!', sound: 'magic', effect: 'flash', then: 'scene' },
+      frame('finalBattle6', 'Артефакты помогают! Мехринур и братья сражаются с миньонами и держат удар.'),
+      frame('finalBattle7', 'На холме появляется вся семья: Защитник, Императрица, Архимаг, Архивариусы и Оракул.'),
+      frame('finalBattle8', 'Семья приводит свои армии! Подмога прибыла.'),
+      frame('finalBattle10', 'Армии семьи вступают в бой. Миньоны дрогнули!'),
+      frame('finalBattle11', 'Миньоны разбиты! Вся семья снова вместе.'),
+      frame('finalBattle12', 'Но из замка вылетает огромный Ледяной Дракон!'),
+      frame('finalBattle13', 'Рык и ледяное дыхание Дракона гасят всех. Герои падают без сил.'),
+      frame('finalBattle14', 'Одна Мехринур встаёт и поднимает Посох «Яхши»!', {
+        action: { label: '⚡ Поднять Посох «Яхши» и сказать заветные слова!', sound: 'magic', effect: 'flash', then: 'scene' },
       }),
     ],
   },
   c13: {
     kicker: 'Гранд-финал',
     frames: [
-      frame('mamaBack', 'БУМ! Вспышка белого света. Силуэт Дракона распадается — и перед всеми появляется Мама! Древнее проклятие сработало на балу. Мама обнимает Мехринур и благодарит её.', { fx: 'flash' }),
+      frame('finalBattle15', 'Посох просыпается! Золотой луч бьёт в Дракона.', { fx: 'flash' }),
+      frame('finalBattle16', 'Дракон вспыхивает золотым светом. Проклятие начинает спадать.'),
+      frame('finalBattle17', 'Дракон исчезает. Мехринур поднимается к замку.'),
+      frame('finalBattle18', 'У ворот в золотом сиянии появляется Мама!'),
+      frame('finalBattle19', 'Мама снова с нами! Она обнимает Мехринур и благодарит её.', { fx: 'flash' }),
       frame('papaSleep', 'Мехринур вбегает в замок, забирается на самую высокую башню и видит спящего Папу. Она трясёт его, но он не просыпается. Тогда она вспоминает сказку о поцелуе истинной любви.', {
         action: { label: '💋 Поцеловать Папу в лоб и обнять', sound: 'harp', effect: 'kiss', then: 'frame' },
       }),
@@ -440,6 +471,7 @@ export const FLOW = [
   { id: 'c10c', kind: 'comic', act: 'Акт 4', title: 'Комикс. Башня архимага' },
   { id: 'g10', kind: 'game', act: 'Акт 4', title: 'Игра 10. Почини артефакт' },
   { id: 'c11', kind: 'comic', act: 'Акт 4', title: 'Комикс 11. Посох «Яхши»' },
+  { id: 'c11b', kind: 'comic', act: 'Акт 5', title: 'Комикс. Королевство Тьмы' },
   { id: 'g11', kind: 'game', act: 'Акт 5', title: 'Игра 11. Сила артефактов' },
   { id: 'c12', kind: 'comic', act: 'Акт 5', title: 'Комикс 12. Дракон' },
   { id: 'g12', kind: 'game', act: 'Акт 5', title: 'Игра 12. Заветные слова' },
