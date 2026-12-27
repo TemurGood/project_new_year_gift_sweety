@@ -138,6 +138,9 @@ export const ASSETS_CONFIG = {
     proton: art('⚛️', '#fff6cf', '#3d7eff', 'Чинитель логики', '/assets/illustrations/Mage_saved0.jpg'),
     memory: art('💫', '#ffe7a8', '#4a3a86', 'Память вернулась', '/assets/illustrations/Mage_saved1.jpg'),
     staff: art('🪄', '#fff1c2', '#c47b2b', 'Посох «Яхши»', '/assets/illustrations/Mage_saved2.jpg'),
+    finalBattle0: art('⚡', '#c9b6ff', '#2a1848', 'Армия миньонов идёт к замку Тьмы', '/assets/illustrations/Final_battle0.jpg'),
+    finalBattle1: art('🏰', '#c9b6ff', '#2a1848', 'Дорога к Королевству Тьмы', '/assets/illustrations/Final_battle1.jpg'),
+    finalBattleRide: art('🪽', '#c9b6ff', '#2a1848', 'Герои летят к Королевству Тьмы', '/assets/illustrations/Final_battle1.5.jpg'),
     finalBattle2: art('🏰', '#c9b6ff', '#2a1848', 'Королевство Тьмы', '/assets/illustrations/Final_battle2.jpg'),
     finalBattle3: art('⚔️', '#c9b6ff', '#2a1848', 'Герои у замка', '/assets/illustrations/Final_battle3.jpg'),
     finalBattle4: art('🦖', '#9fe8c8', '#1c3348', 'Азизходжа встаёт на защиту', '/assets/illustrations/Final_battle4.jpg'),
@@ -431,6 +434,9 @@ export const COMICS = {
   c11b: {
     kicker: 'Королевство Тьмы',
     frames: [
+      frame('finalBattle0', 'К Королевству Тьмы тянется огромная армия миньонов. Впереди тёмный замок и фиолетовые молнии.'),
+      frame('finalBattle1', 'Через снежные горы враги идут длинной дорогой прямо к замку Ледяного Дракона.'),
+      frame('finalBattleRide', 'Пегасы несут Мехринур и братьев к Королевству Тьмы. Внизу враги уже спешат к замку.'),
       frame('finalBattle2', 'Герои подходят к Королевству Тьмы. Вокруг замка собралась огромная армия миньонов.'),
       frame('finalBattle3', 'Мехринур и братья смотрят на замок. Врагов слишком много, но отступать нельзя.'),
       frame('finalBattle4', 'Азизходжа превращается в огромного ледяного зверя и встаёт на защиту семьи!'),

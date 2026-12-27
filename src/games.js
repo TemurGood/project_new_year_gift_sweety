@@ -1256,7 +1256,7 @@ function mountBattle(ctx) {
   const row = ctx.screen.querySelector('.choice-row');
   const tools = [
     { id: 'ring', name: 'Кольцо Света', src: '/assets/sprites/item_ring_light.png' },
-    { id: 'armor', name: 'Доспехи', src: '/assets/sprites/item_armor_temp.svg' },
+    { id: 'armor', name: 'Доспехи', src: '/assets/sprites/sprite_eldernArmor.png' },
     { id: 'crystals', name: 'Термезий и Тандырий', src: '/assets/sprites/item_crystals_termez_tandyr.png' },
   ];
   const steps = ['ring', 'armor', 'crystals', 'ring'];
