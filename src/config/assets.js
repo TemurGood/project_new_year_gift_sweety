@@ -77,6 +77,8 @@ export const ASSETS_CONFIG = {
     kong: art('🦍', '#d7f5c8', '#2f6a38', 'Кинг-Конг Азизходжа', '/assets/illustrations/Shield_saves.jpg'),
     defenderThanksKong: art('🦍', '#d7f5c8', '#2f6a38', 'Кинг-Конг благодарит героев', '/assets/illustrations/Defender_thanks_heroes0.jpg'),
     defenderThanks: art('🛡️', '#d7f5c8', '#2f6a38', 'Защитник благодарит героев', '/assets/illustrations/Defender_thanks_heroes.jpg'),
+    richGeneral1: art('🛡️', '#d7f5c8', '#2f6a38', 'Генерал подходит к героям', '/assets/illustrations/Rich_general1.jpg'),
+    richGeneral2: art('🛡️', '#d7f5c8', '#2f6a38', 'Генерал отправляет героев спасать Императрицу', '/assets/illustrations/Rich_general2.jpg'),
     castleStand: art('🧌', '#9dffa8', '#1d4d28', 'Защитник у замка перед Троллем', '/assets/illustrations/Saving_rich_kingdom1.jpg'),
     godzillaRise: art('🦎', '#9dffa8', '#1d4d28', 'Азизходжа становится Годзиллой', '/assets/illustrations/Saving_rich_kingdom2.jpg'),
     godzilla: art('🦎', '#9dffa8', '#1d4d28', 'Годзилла против Тролля', '/assets/illustrations/Saving_rich_kingdom3.jpg'),
@@ -302,6 +304,8 @@ export const COMICS = {
       frame('defenderThanks', 'Азизходжа снова становится рыцарем. Герои спешат к замку!', {
         fx: 'human',
       }),
+      frame('richGeneral1', 'К героям подходит генерал Богатого королевства.'),
+      frame('richGeneral2', 'Он говорит: «Я соберу войско и спасу жителей. А вы идите и спасите Императрицу!»'),
       frame('castleStand', 'У замка огромный Тролль. Джедай сдерживает миньонов: «Иди дальше, спаси Бабушку-Императрицу!»'),
       frame('godzillaRise', 'Азизходжа превращается в Годзиллу!', {
         fx: 'beast',
