@@ -7,7 +7,8 @@ export const FOREST_ART = {
   saved2: '/assets/illustrations/Oracle_saved2.jpg',
   saved3: '/assets/illustrations/Oracle_saved3.jpg',
   path: '/assets/illustrations/bg_forest_3.jpg',
-  map: '/assets/illustrations/bg_oracle_prophecy.jpg',
+  prophecy1: '/assets/illustrations/Bg_oracle_prophecy1.jpg',
+  prophecy2: '/assets/illustrations/Bg_oracle_prophecy2.jpg',
   spell: '/assets/illustrations/bg_forest_4.jpg',
   low: '/assets/illustrations/bg_forest_5.jpg',
   road: '/assets/illustrations/bg_road.jpg',
@@ -61,12 +62,20 @@ export const FOREST_SCENES = {
       ],
     },
     {
-      image: FOREST_ART.map,
-      alt: 'Карта пророчества',
+      image: FOREST_ART.prophecy1,
+      alt: 'Карта пророчества: доспехи, кристаллы и посох',
       slot: 'high',
       motes: 12,
       lines: [
         'Надо собрать древние доспехи, кристаллы силы и посох могущества...',
+      ],
+    },
+    {
+      image: FOREST_ART.prophecy2,
+      alt: 'Карта пророчества: три королевства',
+      slot: 'high',
+      motes: 12,
+      lines: [
         'Богатейшее Королевство, Лунный Город, Страна Магии.',
       ],
     },
