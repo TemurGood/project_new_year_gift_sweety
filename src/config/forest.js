@@ -4,6 +4,8 @@ export const FOREST_ART = {
   tied: '/assets/illustrations/bg_forest_1.jpg',
   mini: '/assets/illustrations/bg_forest_mini.jpg',
   free: '/assets/illustrations/bg_forest_2.jpg',
+  saved2: '/assets/illustrations/Oracle_saved2.jpg',
+  saved3: '/assets/illustrations/Oracle_saved3.jpg',
   path: '/assets/illustrations/bg_forest_3.jpg',
   map: '/assets/illustrations/bg_oracle_prophecy.jpg',
   spell: '/assets/illustrations/bg_forest_4.jpg',
@@ -70,25 +72,22 @@ export const FOREST_SCENES = {
       ],
     },
     {
-      image: FOREST_ART.free,
-      alt: 'Оракул дарит Кольцо Света на дороге к королевству',
+      image: FOREST_ART.saved2,
+      alt: 'Оракул дарит Кольцо Света Мехринур',
       slot: 'high',
       motes: 10,
       lines: [
         'Дарую тебе Кольцо Света. Оно поможет тебе в трудный момент.',
       ],
-      ringGift: true,
     },
     {
-      image: FOREST_ART.free,
-      alt: 'Джедай Борийходжа приходит на ту же дорогу',
+      image: FOREST_ART.saved3,
+      alt: 'Оракул знакомит Мехринур с Джедаем Борийходжой',
       slot: 'high',
       motes: 10,
       lines: [
         'Также тебе в саратники я дам своего лучшего ученика Джедай-Борийходжа',
       ],
-      sprite: { src: FOREST_ART.jedi, alt: 'Джедай Борийходжа', place: 'jedi', at: 0 },
-      keepKnight: true,
     },
     {
       image: FOREST_ART.spell,
