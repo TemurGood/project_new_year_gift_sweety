@@ -131,13 +131,7 @@ export function mountPrologue(ctx) {
 
   function syncBar() {
     const bar = ctx.screen.querySelector('.book-bar');
-    const lastLine = line >= frames[index].lines.length - 1;
-    const lastPage = index === frames.length - 1 && lastLine;
-    bar.innerHTML = lastPage
-      ? '<button class="book-rescue" type="button">⚔️ Спасти Тётю Ферузу!</button>'
-      : '';
-    const rescueButton = bar.querySelector('.book-rescue');
-    if (rescueButton) rescueButton.addEventListener('click', rescue);
+    bar.innerHTML = '';
   }
 
   function enterFx(frame) {
@@ -163,22 +157,16 @@ export function mountPrologue(ctx) {
       if (frame.mood === 'frost') frostBurst(20);
       return;
     }
-    if (index >= frames.length - 1) return;
     locked = true;
     if (frame.mood !== 'storm') ctx.play('click');
     const wait = frame.mood === 'storm' ? 480 : 0;
     later(() => {
-      index += 1;
-      paint();
+      if (index >= frames.length - 1) ctx.gotoNext();
+      else {
+        index += 1;
+        paint();
+      }
     }, wait);
-  }
-
-  function rescue() {
-    if (!arm()) return;
-    locked = true;
-    ctx.play('magic');
-    ctx.whiteFlash();
-    later(() => ctx.gotoNext(), 520);
   }
 
   function paint() {

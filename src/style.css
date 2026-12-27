@@ -1419,6 +1419,13 @@ button:focus-visible {
   box-shadow: 0 0 10px rgba(176, 142, 255, 0.55);
 }
 
+#page-jump-grid button.is-action {
+  background: #8fd3ff;
+  color: #0b2a44;
+  border-color: #c8ecff;
+  box-shadow: 0 0 10px rgba(143, 211, 255, 0.55);
+}
+
 #page-jump-grid button.is-current {
   background: linear-gradient(180deg, #ffe7a8, #f0b429);
   color: #4a2b08;
@@ -1427,6 +1434,10 @@ button:focus-visible {
 
 #page-jump-grid button.is-current.is-game {
   box-shadow: 0 0 12px rgba(176, 142, 255, 0.7);
+}
+
+#page-jump-grid button.is-current.is-action {
+  box-shadow: 0 0 12px rgba(143, 211, 255, 0.75);
 }
 
 #dev-panel {
