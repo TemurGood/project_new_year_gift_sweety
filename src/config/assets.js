@@ -84,6 +84,8 @@ export const ASSETS_CONFIG = {
     godzilla: art('🦎', '#9dffa8', '#1d4d28', 'Годзилла против Тролля', '/assets/illustrations/Saving_rich_kingdom3.jpg'),
     mageFight: art('🧙', '#d7c4ff', '#3a2a78', 'Маг держит Императрицу в плену', '/assets/illustrations/Mage_fight.jpg'),
     mage: art('🪙', '#ffe08a', '#8a5a12', 'Маг повержен', '/assets/illustrations/Mage_fallen.jpg'),
+    grannyThanks: art('👑', '#fff1c2', '#c47b2b', 'Императрица благодарит героев', '/assets/illustrations/Granny_thanks.jpg'),
+    grannyPegasus: art('🪽', '#fff1c2', '#c47b2b', 'Императрица дарит Пегасов', '/assets/illustrations/Granny_gifts_pegasus.jpg'),
     empress: art('👑', '#fff1c2', '#c47b2b', 'Дар Императрицы', '/assets/illustrations/Granny_gifts_elder_armor.jpg'),
     moonFlight: art('🌙', '#d7c4ff', '#1a2458', 'Полёт к Луне', '/assets/illustrations/Pegasus_flight.jpg'),
     moonArrive: art('🌙', '#b9ecff', '#1c3d58', 'Прибытие на Луну', '/assets/illustrations/Saving_moon_kingdom0.jpg'),
@@ -325,8 +327,9 @@ export const COMICS = {
     kicker: 'Дар Императрицы',
     frames: [
       frame('mage', 'Маг повержен! Императрица спасена, а соратники вбегают в тронный зал.'),
-      frame('empress', 'Бабушка-Императрица Мархабо благодарит за спасение королевства.'),
-      frame('empress', 'Она дарит великие доспехи «АвусиниВлачьКизи» и великих Пегасов — Кобальта и Юаня. Она обещает прийти в нужный час с огромными войсками.', {
+      frame('grannyThanks', 'Бабушка-Императрица Мархабо благодарит за спасение королевства.'),
+      frame('grannyPegasus', 'Она дарит великих Пегасов — Кобальта и Юаня.'),
+      frame('empress', 'Она дарит великие доспехи «АвусиниВлачьКизи». Она обещает прийти в нужный час с огромными войсками.', {
         action: { label: 'Надеть доспехи и взлететь к Луне!', sound: 'magic', effect: 'armor', then: 'frame' },
       }),
       frame('moonFlight', 'Пегасы Кобальт и Юань несут героев к Луне. Впереди Ледяное королевство Архивариусов!', {
