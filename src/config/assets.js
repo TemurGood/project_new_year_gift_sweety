@@ -2,8 +2,8 @@
  * Все фото, картинки и звуки сказки живут здесь.
  * Пока поле равно null, игра рисует красивую заглушку.
  *
- * Пролог: public/assets/illustrations/Prologue0.jpg, prologue1.jpg, Prologue2.jpg … Prologue7.jpg и Finding_equipment.jpg
- * На сайте это /assets/illustrations/Prologue0.jpg, /assets/illustrations/prologue1.jpg, /assets/illustrations/Prologue2.jpg … Prologue7.jpg
+ * Пролог: public/assets/illustrations/Prologue0.jpg, Prologue1.jpg, Prologue2.jpg … Prologue7.jpg и Finding_equipment.jpg
+ * На сайте это /assets/illustrations/Prologue0.jpg, /assets/illustrations/Prologue1.jpg, /assets/illustrations/Prologue2.jpg … Prologue7.jpg
  *
  * TODO: Заменить на реальное фото / иллюстрацию / mp3
  * Файлы положи в public/assets/photos, public/assets/illustrations или public/assets/audio.
@@ -215,7 +215,7 @@ export const COMICS = {
         lines: ['В далёком светлом царстве...'],
       },
       {
-        image: '/assets/illustrations/prologue1.jpg',
+        image: '/assets/illustrations/Prologue1.jpg',
         alt: 'Замок, над которым сгущается буря',
         mood: 'storm',
         slot: 'low',
