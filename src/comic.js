@@ -41,11 +41,13 @@ export function mountComic(ctx, comicId) {
         <div class="book-bar">${frame.action || frame.replay ? `<button class="${buttonClass}" type="button"></button>` : ''}</div>
       </section>`;
     const bubble = ctx.screen.querySelector('.book-bubble');
-    bubble.textContent = frame.text;
-    bubble.classList.add('is-in');
+    const text = frame.text || '';
+    bubble.textContent = text;
+    bubble.classList.toggle('is-empty', !text);
+    if (text) bubble.classList.add('is-in');
     const button = ctx.screen.querySelector('.book-bar button');
-    const spoken = frame.voice || frame.text;
-    ctx.say(spoken, voiceUrl || null);
+    const spoken = frame.voice || text;
+    if (spoken) ctx.say(spoken, voiceUrl || null);
     bindImageFallbacks(ctx.screen, card?.emoji || '✨');
 
     if (frame.fx === 'flash') {

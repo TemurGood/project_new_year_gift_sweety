@@ -138,6 +138,16 @@ export function mountPrologue(ctx) {
 
   function syncBar() {
     const bar = ctx.screen.querySelector('.book-bar');
+    const frame = frames[index];
+    const lines = frameLines(frame);
+    const lastLine = line >= lines.length - 1;
+    if (frame.action && lastLine) {
+      bar.innerHTML = '<button class="book-rescue" type="button"></button>';
+      const rescue = bar.querySelector('.book-rescue');
+      rescue.textContent = frame.action;
+      rescue.addEventListener('click', goOn);
+      return;
+    }
     bar.innerHTML = '';
   }
 
@@ -170,6 +180,7 @@ export function mountPrologue(ctx) {
       if (frame.mood === 'frost') frostBurst(20);
       return;
     }
+    if (frame.action) return;
     locked = true;
     if (frame.mood !== 'storm') ctx.play('click');
     const wait = frame.mood === 'storm' ? 480 : 0;
@@ -180,6 +191,23 @@ export function mountPrologue(ctx) {
         paint();
       }
     }, wait);
+  }
+
+  function goOn() {
+    if (!arm()) return;
+    locked = true;
+    ctx.play('magic');
+    ctx.flash();
+    ctx.sparkle(14);
+    ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.42, 16);
+    later(() => {
+      if (index >= frames.length - 1) ctx.gotoNext();
+      else {
+        locked = false;
+        index += 1;
+        paint();
+      }
+    }, 420);
   }
 
   function paint() {

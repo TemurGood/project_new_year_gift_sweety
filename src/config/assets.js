@@ -76,7 +76,6 @@ export const ASSETS_CONFIG = {
     dark: art('🌑', '#1a1c2e', '#05060e', 'Темнота'),
     kong: art('🦍', '#d7f5c8', '#2f6a38', 'Кинг-Конг Азизходжа', '/assets/illustrations/Shield_saves.jpg'),
     defenderThanksKong: art('🦍', '#d7f5c8', '#2f6a38', 'Кинг-Конг благодарит героев', '/assets/illustrations/Defender_thanks_heroes0.jpg'),
-    defenderThanks: art('🛡️', '#d7f5c8', '#2f6a38', 'Защитник благодарит героев', '/assets/illustrations/Defender_thanks_heroes.jpg'),
     richGeneral1: art('🛡️', '#d7f5c8', '#2f6a38', 'Генерал подходит к героям', '/assets/illustrations/Rich_general1.jpg'),
     richGeneral2: art('🛡️', '#d7f5c8', '#2f6a38', 'Генерал отправляет героев спасать Императрицу', '/assets/illustrations/Rich_general2.jpg'),
     castleStand: art('🧌', '#9dffa8', '#1d4d28', 'Защитник у замка перед Троллем', '/assets/illustrations/Saving_rich_kingdom1.jpg'),
@@ -88,6 +87,7 @@ export const ASSETS_CONFIG = {
     grannyPegasus: art('🪽', '#fff1c2', '#c47b2b', 'Императрица дарит Пегасов', '/assets/illustrations/Granny_gifts_pegasus.jpg'),
     empress: art('👑', '#fff1c2', '#c47b2b', 'Дар Императрицы', '/assets/illustrations/Granny_gifts_elder_armor.jpg'),
     moonFlight: art('🌙', '#d7c4ff', '#1a2458', 'Полёт к Луне', '/assets/illustrations/Pegasus_flight.jpg'),
+    moonCollect: art('🧸', '#d7c4ff', '#1a2458', 'Полёт на пегасах к Луне', '/assets/illustrations/Flight_game_moon.jpg'),
     moonArrive: art('🌙', '#b9ecff', '#1c3d58', 'Прибытие на Луну', '/assets/illustrations/Saving_moon_kingdom0.jpg'),
     moonCaptives: art('🎄', '#b9ecff', '#1c3d58', 'Пленники у ёлки', '/assets/illustrations/Saving_moon_kingdom1.jpg'),
     moonStand: art('⚔️', '#b9ecff', '#1c3d58', 'Герои у ёлки', '/assets/illustrations/Saving_moon_kingdom2.jpg'),
@@ -251,14 +251,14 @@ export const COMICS = {
         alt: 'Мама исчезает в морозном свете',
         mood: 'frost',
         slot: 'high',
-        lines: ['Ой! Вдруг подул холод...', 'Куда исчезла Мама?!'],
+        lines: ['Ой! Вдруг подул холод...'],
       },
       {
         image: '/assets/illustrations/Prologue6.jpg',
         alt: 'Ледяной Дракон в зале',
         mood: 'ice',
         slot: 'mid',
-        lines: ['Ледяной Дракон!', 'Всё вокруг покрылось инеем и льдом!'],
+        lines: ['Ледяной Дракон!'],
       },
       {
         image: '/assets/illustrations/Prologue7.jpg',
@@ -272,7 +272,7 @@ export const COMICS = {
         alt: 'Мехринур одна в зале',
         mood: 'alone',
         slot: 'high',
-        lines: ['Все пропали...', 'Осталась только смелая Мехринур.'],
+        lines: ['Осталась только смелая Мехринур.'],
       },
       {
         image: '/assets/illustrations/Prologue9.jpg',
@@ -294,6 +294,7 @@ export const COMICS = {
         mood: 'chest',
         slot: 'high',
         lines: ['Мехринур пошла к семейному сундуку за снаряжением и мечом Папы'],
+        action: 'Использовать снаряжение!',
       },
       {
         image: '/assets/illustrations/Prologue12.jpg',
@@ -322,7 +323,9 @@ export const COMICS = {
       frame('wrath2', 'Герои готовы. Мечи в руках, ворота открыты — пора спасать Богатое королевство.'),
       frame('siege', 'Огромный Тролль с дубиной стоит на мосту. Маленький житель шепчет: Защитник королевства, Азизходжа, в цепях — в пещере.'),
       frame('caveApproach', 'Мехринур и Борийходжа подходят ближе. В глубине пещеры видны цепи, миньоны и пленённый рыцарь.'),
-      frame('caveInside', 'В пещере Азизходжа в цепях. Вокруг миньоны и два архиминьона-камикадзе с фейерверками.'),
+      frame('caveInside', 'В пещере Азизходжа в цепях. Вокруг миньоны и два архиминьона-камикадзе с фейерверками.', {
+        action: { label: 'В бой!', sound: 'magic', effect: 'flash', then: 'scene' },
+      }),
     ],
   },
   c4: {
@@ -351,9 +354,6 @@ export const COMICS = {
         fx: 'beast',
       }),
       frame('defenderThanksKong', 'Он благодарит за спасение и зовёт спасать королевство и Бабушку.'),
-      frame('defenderThanks', 'Азизходжа снова становится рыцарем. Герои спешат к замку!', {
-        fx: 'human',
-      }),
       frame('richGeneral1', 'К героям подходит генерал Богатого королевства.'),
       frame('richGeneral2', 'Он говорит: «Я соберу войско и спасу жителей. А вы идите и спасите Императрицу!»'),
       frame('castleStand', 'У замка огромный Тролль. Джедай сдерживает миньонов: «Иди дальше, спаси Бабушку-Императрицу!»'),
@@ -379,7 +379,8 @@ export const COMICS = {
       frame('empress', 'Она дарит великие доспехи «АвусиниВлачьКизи». Она обещает прийти в нужный час с огромными войсками.', {
         fx: 'sparkle',
       }),
-      frame('moonFlight', 'Пегасы Кобальт и Юань несут героев к Луне. Впереди Ледяное королевство Архивариусов!', {
+      frame('moonFlight', 'Пегасы Кобальт и Юань несут героев к Луне. Впереди Ледяное королевство Архивариусов!'),
+      frame('moonCollect', '', {
         action: { label: 'Собрать игрушки', sound: 'magic', effect: 'fly', then: 'scene' },
       }),
     ],
