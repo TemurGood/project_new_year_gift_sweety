@@ -15,8 +15,6 @@ export const FOREST_ART = {
   flight: '/assets/illustrations/bg_road_flight.jpg',
   log: '/assets/sprites/obs_log.png',
   snowdrift: '/assets/sprites/obs_snowdrift.png',
-  ring: '/assets/sprites/item_ring_light.png',
-  knight: '/assets/sprites/char_mehrinur_knight_without_ring.png',
   knightRing: '/assets/sprites/char_mehrinur_knight_with_ring.png',
   jedi: '/assets/sprites/char_boriykhoja_jedi.png',
 };

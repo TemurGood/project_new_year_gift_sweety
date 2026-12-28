@@ -55,44 +55,6 @@ export function mountForestStory(ctx, sceneId) {
     return image;
   }
 
-  function playRingGift() {
-    const book = ctx.screen.querySelector('.book');
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      book.append(makeCast('book-cast book-cast-knight', FOREST_ART.knightRing, 'Мехринур с Кольцом Света'));
-      return;
-    }
-    const knight = makeCast('book-cast book-cast-knight', FOREST_ART.knight, 'Мехринур');
-    const ring = makeCast('book-cast book-cast-ring', FOREST_ART.ring, 'Кольцо Света');
-    book.append(knight, ring);
-    later(() => {
-      if (!ring.isConnected) return;
-      const hero = knight.getBoundingClientRect();
-      const jewel = ring.getBoundingClientRect();
-      const dx = (hero.left + hero.width * 0.74) - (jewel.left + jewel.width / 2);
-      const dy = (hero.top + hero.height * 0.43) - (jewel.top + jewel.height / 2);
-      ring.style.setProperty('--dx', `${dx}px`);
-      ring.style.setProperty('--dy', `${dy}px`);
-      ring.classList.add('is-flying');
-      ctx.play('whoosh');
-    }, 850);
-    later(() => {
-      if (!book.isConnected) return;
-      knight.remove();
-      ring.remove();
-      const merged = makeCast('book-cast book-cast-knight', FOREST_ART.knightRing, 'Мехринур с Кольцом Света');
-      book.append(merged);
-      ctx.play('magic');
-      const box = merged.getBoundingClientRect();
-      const stage = ctx.stage.getBoundingClientRect();
-      ctx.burst(
-        box.left - stage.left + box.width * 0.74,
-        box.top - stage.top + box.height * 0.43,
-        14,
-      );
-    }, 1750);
-  }
-
   function showSprite(frame) {
     const spec = frame.sprite;
     if (!spec || line < spec.at || ctx.screen.querySelector('.book-cast')) return;
@@ -207,7 +169,6 @@ export function mountForestStory(ctx, sceneId) {
     image.alt = frame.alt;
     weather(frame);
     showBubble();
-    if (frame.ringGift) playRingGift();
     if (frame.keepKnight) {
       ctx.screen.querySelector('.book').append(
         makeCast('book-cast book-cast-knight', FOREST_ART.knightRing, 'Мехринур с Кольцом Света'),
