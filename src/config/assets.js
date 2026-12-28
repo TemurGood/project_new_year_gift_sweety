@@ -146,37 +146,41 @@ export const ASSETS_CONFIG = {
     finalBattle4: art('🦖', '#9fe8c8', '#1c3348', 'Азизходжа встаёт на защиту', '/assets/illustrations/Final_battle4.jpg'),
     finalBattle5: art('🛡️', '#ffe08a', '#8a3030', 'Битва начинается', '/assets/illustrations/Final_battle5.jpg'),
     finalBattle6: art('⚔️', '#ffe08a', '#8a3030', 'Герои против миньонов', '/assets/illustrations/Final_battle6.jpg'),
-    finalBattle7: art('👑', '#ffe7a8', '#6d4ad4', 'Семья на холме', '/assets/illustrations/Final_battle7.jpg'),
-    finalBattle8: art('🎺', '#ffd78a', '#6d2f86', 'Семья спешит на помощь', '/assets/illustrations/Final_battle8.jpg'),
+    finalBattle7: art('⚔️', '#ffe08a', '#8a3030', 'Герои окружены миньонами', '/assets/illustrations/Final_battle7.jpg'),
+    finalBattle8: art('👑', '#ffe7a8', '#6d4ad4', 'Семья на холме', '/assets/illustrations/Final_battle8.jpg'),
+    finalBattle9: art('🎺', '#ffd78a', '#6d2f86', 'Семья спешит на помощь', '/assets/illustrations/Final_battle9.jpg'),
     finalBattle10: art('🛡️', '#ffe08a', '#6d2f86', 'Армии семьи вступают в бой', '/assets/illustrations/Final_battle10.jpg'),
     finalBattle11: art('💛', '#fff1c2', '#e07aa8', 'Миньоны разбиты', '/assets/illustrations/Final_battle11.jpg'),
     finalBattle12: art('🐲', '#c9ecff', '#1c3348', 'Ледяной Дракон', '/assets/illustrations/Final_battle12.jpg'),
     finalBattle13: art('❄️', '#c9ecff', '#1c3348', 'Ледяное дыхание Дракона', '/assets/illustrations/Final_battle13.jpg'),
-    finalBattle14: art('🪄', '#fff1c2', '#c47b2b', 'Мехринур против Дракона', '/assets/illustrations/Final_battle14.jpg'),
-    finalBattle15: art('✨', '#fff1c2', '#c47b2b', 'Посох бьёт в Дракона', '/assets/illustrations/Final_battle15.jpg'),
-    finalBattle16: art('💫', '#ffe7a8', '#4a3a86', 'Проклятие спадает', '/assets/illustrations/Final_battle16.jpg'),
-    finalBattle17: art('🏰', '#ffd78a', '#6d2f86', 'Путь к замку', '/assets/illustrations/Final_battle17.jpg'),
-    finalBattle18: art('👩', '#fff6e8', '#f2a1c4', 'Мама у ворот замка', '/assets/illustrations/Final_battle18.jpg'),
-    finalBattle19: art('👩', '#fff6e8', '#f2a1c4', 'Мама снова с нами', '/assets/illustrations/Final_battle19.jpg'),
+    finalBattle14: art('⚔️', '#fff1c2', '#c47b2b', 'Мехринур идёт к Дракону', '/assets/illustrations/Final_battle14.jpg'),
+    finalBattle15: art('🪄', '#fff1c2', '#c47b2b', 'Мехринур против Дракона', '/assets/illustrations/Final_battle15.jpg'),
+    finalBattle16: art('📣', '#ffe7a8', '#4a3a86', 'Герои болеют за Мехринур', '/assets/illustrations/Final_battle16.jpg'),
+    finalBattle17: art('✨', '#fff1c2', '#c47b2b', 'Посох бьёт в Дракона', '/assets/illustrations/Final_battle17.jpg'),
+    finalBattle18: art('💫', '#ffe7a8', '#4a3a86', 'Проклятие спадает', '/assets/illustrations/Final_battle18.jpg'),
+    finalBattle19: art('🏰', '#ffd78a', '#6d2f86', 'Путь к замку', '/assets/illustrations/Final_battle19.jpg'),
+    finalBattle20: art('👩', '#fff6e8', '#f2a1c4', 'Мама у ворот замка', '/assets/illustrations/Final_battle20.jpg'),
+    finalBattle21: art('👩', '#fff6e8', '#f2a1c4', 'Мама снова с нами', '/assets/illustrations/Final_battle21.jpg'),
     savingPapa1: art('👩', '#fff6e8', '#f2a1c4', 'Мама встречает Мехринур', '/assets/illustrations/Saving_papa1.jpg'),
     savingPapa2: art('🤍', '#fff6e8', '#f2a1c4', 'Мама тянется к дочке', '/assets/illustrations/Saving_papa2.jpg'),
     savingPapa3: art('👩', '#fff6e8', '#f2a1c4', 'Мама говорит с Мехринур', '/assets/illustrations/Saving_papa3.jpg'),
     savingPapa4: art('🚪', '#fff6e8', '#c7e4ff', 'Мама указывает на замок', '/assets/illustrations/Saving_papa4.jpg'),
-    savingPapa5: art('🗼', '#c7e4ff', '#243058', 'Лестница в башню', '/assets/illustrations/Saving_papa5.jpg'),
-    savingPapa6: art('🚪', '#c7e4ff', '#243058', 'Дверь в покои Папы', '/assets/illustrations/Saving_papa6.jpg'),
-    savingPapa7: art('🛏️', '#c7e4ff', '#243058', 'Папа спит в башне', '/assets/illustrations/Saving_papa7.jpg'),
-    savingPapa8: art('🗼', '#c7e4ff', '#243058', 'Мехринур у постели Папы', '/assets/illustrations/Saving_papa8.jpg'),
-    savingPapa9: art('⚔️', '#c7e4ff', '#243058', 'Мехринур снимает оружие', '/assets/illustrations/Saving_papa9.jpg'),
-    savingPapa10: art('😢', '#c7e4ff', '#243058', 'Папа не просыпается', '/assets/illustrations/Saving_papa10.jpg'),
-    savingPapa11: art('💛', '#ffd0ea', '#8a3060', 'Мехринур вспоминает сказку', '/assets/illustrations/Saving_papa11.jpg'),
-    savingPapa12: art('💋', '#ffd0ea', '#8a3060', 'Поцелуй истинной любви', '/assets/illustrations/Saving_papa12.jpg'),
-    savingPapa13: art('👸', '#ffd0ea', '#8a3060', 'Мехринур ждёт', '/assets/illustrations/Saving_papa13.jpg'),
-    savingPapa14: art('🤍', '#ffd0ea', '#8a3060', 'Мехринур обнимает Папу', '/assets/illustrations/Saving_papa14.jpg'),
-    savingPapa15: art('😊', '#ffe7a8', '#c47b2b', 'Папа просыпается', '/assets/illustrations/Saving_papa15.jpg'),
-    savingPapa16: art('👑', '#ffe7a8', '#c47b2b', 'Папа поднимает Мехринур', '/assets/illustrations/Saving_papa16.jpg'),
-    savingPapa17: art('🎉', '#ffe7a8', '#c47b2b', 'Папа кружит дочку', '/assets/illustrations/Saving_papa17.jpg'),
-    savingPapa18: art('🌅', '#ffd78a', '#243058', 'Папа и Мехринур на балконе', '/assets/illustrations/Saving_papa18.jpg'),
-    savingPapa19: art('🎆', '#ffd78a', '#243058', 'Рассвет над королевством', '/assets/illustrations/Saving_papa19.jpg'),
+    savingPapa5: art('🏰', '#c7e4ff', '#243058', 'Мехринур бежит по залу замка', '/assets/illustrations/Saving_papa5.jpg'),
+    savingPapa6: art('🗼', '#c7e4ff', '#243058', 'Лестница в башню', '/assets/illustrations/Saving_papa6.jpg'),
+    savingPapa7: art('🚪', '#c7e4ff', '#243058', 'Дверь в покои Папы', '/assets/illustrations/Saving_papa7.jpg'),
+    savingPapa8: art('🛏️', '#c7e4ff', '#243058', 'Папа спит в башне', '/assets/illustrations/Saving_papa8.jpg'),
+    savingPapa9: art('🗼', '#c7e4ff', '#243058', 'Мехринур у постели Папы', '/assets/illustrations/Saving_papa9.jpg'),
+    savingPapa10: art('⚔️', '#c7e4ff', '#243058', 'Мехринур снимает оружие', '/assets/illustrations/Saving_papa10.jpg'),
+    savingPapa11: art('😢', '#c7e4ff', '#243058', 'Папа не просыпается', '/assets/illustrations/Saving_papa11.jpg'),
+    savingPapa12: art('💛', '#ffd0ea', '#8a3060', 'Мехринур вспоминает сказку', '/assets/illustrations/Saving_papa12.jpg'),
+    savingPapa13: art('💋', '#ffd0ea', '#8a3060', 'Поцелуй истинной любви', '/assets/illustrations/Saving_papa13.jpg'),
+    savingPapa14: art('👸', '#ffd0ea', '#8a3060', 'Мехринур ждёт', '/assets/illustrations/Saving_papa14.jpg'),
+    savingPapa15: art('🤍', '#ffd0ea', '#8a3060', 'Мехринур обнимает Папу', '/assets/illustrations/Saving_papa15.jpg'),
+    savingPapa16: art('😊', '#ffe7a8', '#c47b2b', 'Папа просыпается', '/assets/illustrations/Saving_papa16.jpg'),
+    savingPapa17: art('👑', '#ffe7a8', '#c47b2b', 'Папа поднимает Мехринур', '/assets/illustrations/Saving_papa17.jpg'),
+    savingPapa18: art('🎉', '#ffe7a8', '#c47b2b', 'Папа кружит дочку', '/assets/illustrations/Saving_papa18.jpg'),
+    savingPapa19: art('🌅', '#ffd78a', '#243058', 'Папа и Мехринур на балконе', '/assets/illustrations/Saving_papa19.jpg'),
+    savingPapa20: art('🎆', '#ffd78a', '#243058', 'Рассвет над королевством', '/assets/illustrations/Saving_papa20.jpg'),
   },
 
   voices: {
@@ -495,10 +499,13 @@ export const COMICS = {
       frame('finalBattle6', 'Артефакты помогают! Мехринур и братья сражаются с миньонами и держат удар.', {
         fx: 'magic',
       }),
-      frame('finalBattle7', 'На холме появляется вся семья: Защитник, Императрица, Архимаг, Архивариусы и Оракул.', {
+      frame('finalBattle7', 'Миньоны окружают героев. Врагов слишком много, и силы уже на исходе.', {
+        fx: 'boom',
+      }),
+      frame('finalBattle8', 'На холме появляется вся семья: Защитник, Императрица, Архимаг, Архивариусы и Оракул.', {
         fx: 'sparkle',
       }),
-      frame('finalBattle8', 'Семья приводит свои армии! Подмога прибыла.', {
+      frame('finalBattle9', 'Семья приводит свои армии! Подмога прибыла.', {
         fx: 'sparkle',
       }),
       frame('finalBattle10', 'Армии семьи вступают в бой. Миньоны дрогнули!', {
@@ -513,7 +520,10 @@ export const COMICS = {
       frame('finalBattle13', 'Рык и ледяное дыхание Дракона гасят всех. Герои падают без сил.', {
         fx: 'ice',
       }),
-      frame('finalBattle14', 'Одна Мехринур встаёт и поднимает Посох «Яхши»!', {
+      frame('finalBattle14', 'Одна Мехринур встаёт и с мечом подходит ближе к Ледяному Дракону.'),
+      frame('finalBattle15', 'Дракон дышит льдом, но Мехринур поднимает Посох «Яхши» и не отступает.'),
+      frame('finalBattle16', 'Вся семья и братья болеют за Мехринур! Пора сказать заветные слова.', {
+        fx: 'sparkle',
         action: { label: '⚡ Поднять Посох «Яхши» и сказать заветные слова!', sound: 'magic', effect: 'flash', then: 'scene' },
       }),
     ],
@@ -521,46 +531,47 @@ export const COMICS = {
   c13: {
     kicker: 'Гранд-финал',
     frames: [
-      frame('finalBattle15', 'Посох просыпается! Золотой луч бьёт в Дракона.', { fx: 'flash' }),
-      frame('finalBattle16', 'Дракон вспыхивает золотым светом. Проклятие начинает спадать.', {
+      frame('finalBattle17', 'Посох просыпается! Золотой луч бьёт в Дракона.', { fx: 'flash' }),
+      frame('finalBattle18', 'Дракон вспыхивает золотым светом. Проклятие начинает спадать.', {
         fx: 'magic',
       }),
-      frame('finalBattle17', 'Дракон исчезает. Мехринур поднимается к замку.', {
+      frame('finalBattle19', 'Дракон исчезает. Мехринур поднимается к замку.', {
         fx: 'sparkle',
       }),
-      frame('finalBattle18', 'У ворот в золотом сиянии появляется Мама!', {
+      frame('finalBattle20', 'У ворот в золотом сиянии появляется Мама!', {
         fx: 'sparkle',
       }),
-      frame('finalBattle19', 'Мама снова с нами! Она обнимает Мехринур и благодарит её.', { fx: 'flash' }),
+      frame('finalBattle21', 'Мама снова с нами! Она стоит у дверей замка и ждёт Мехринур.', { fx: 'flash' }),
       frame('savingPapa1', 'У дверей замка Мехринур встречает Маму. Проклятие спало, и Мама снова рядом.'),
       frame('savingPapa2', 'Мама улыбается и протягивает руки к дочке.'),
       frame('savingPapa3', 'Мама благодарит Мехринур и говорит, что Папа всё ещё спит в высокой башне.'),
       frame('savingPapa4', 'Мама указывает на двери замка: «Беги к Папе, он ждёт тебя наверху».'),
-      frame('savingPapa5', 'Мехринур бежит вверх по винтовой лестнице самой высокой башни.'),
-      frame('savingPapa6', 'Наверху она видит тяжёлую дверь. За ней покои Папы.'),
-      frame('savingPapa7', 'Мехринур входит и видит спящего Папу. Он лежит тихо и не шевелится.'),
-      frame('savingPapa8', 'Она подходит ближе. Папа спит крепким волшебным сном.'),
-      frame('savingPapa9', 'Мехринур снимает меч и посох. Сейчас важнее всего разбудить Папу.'),
-      frame('savingPapa10', 'Она зовёт Папу и трясёт его, но он не просыпается.'),
-      frame('savingPapa11', 'Тогда Мехринур вспоминает сказку о поцелуе истинной любви.', {
+      frame('savingPapa5', 'Мехринур бежит через большой зал замка к высокой башне.'),
+      frame('savingPapa6', 'Мехринур бежит вверх по винтовой лестнице самой высокой башни.'),
+      frame('savingPapa7', 'Наверху она видит тяжёлую дверь. За ней покои Папы.'),
+      frame('savingPapa8', 'Мехринур входит и видит спящего Папу. Он лежит тихо и не шевелится.'),
+      frame('savingPapa9', 'Она подходит ближе. Папа спит крепким волшебным сном.'),
+      frame('savingPapa10', 'Мехринур снимает меч и посох. Сейчас важнее всего разбудить Папу.'),
+      frame('savingPapa11', 'Она зовёт Папу и трясёт его, но он не просыпается.'),
+      frame('savingPapa12', 'Тогда Мехринур вспоминает сказку о поцелуе истинной любви.', {
         action: { label: '💋 Поцеловать Папу в лоб и обнять', sound: 'harp', effect: 'kiss', then: 'frame' },
       }),
-      frame('savingPapa12', 'Мехринур целует Папу в лоб.'),
-      frame('savingPapa13', 'Она смотрит на Папу и ждёт. Неужели он проснётся?'),
-      frame('savingPapa14', 'Мехринур обнимает Папу и закрывает глаза у него на груди.'),
-      frame('savingPapa15', `Папа открывает глаза и улыбается. Он говорит: «${PAPA_LINE}»`, {
+      frame('savingPapa13', 'Мехринур целует Папу в лоб.'),
+      frame('savingPapa14', 'Она смотрит на Папу и ждёт. Неужели он проснётся?'),
+      frame('savingPapa15', 'Мехринур обнимает Папу и закрывает глаза у него на груди.'),
+      frame('savingPapa16', `Папа открывает глаза и улыбается. Он говорит: «${PAPA_LINE}»`, {
         voice: PAPA_LINE,
         voiceFile: 'papa_final_voice',
         fx: 'sparkle',
       }),
-      frame('savingPapa16', 'Папа встаёт и поднимает Мехринур высоко над головой!', {
+      frame('savingPapa17', 'Папа встаёт и поднимает Мехринур высоко над головой!', {
         fx: 'sparkle',
       }),
-      frame('savingPapa17', 'Он кружит дочку, и оба смеются от счастья.'),
-      frame('savingPapa18', 'Папа выносит Мехринур на балкон. Вместе они смотрят на рассвет над королевством.', {
+      frame('savingPapa18', 'Он кружит дочку, и оба смеются от счастья.'),
+      frame('savingPapa19', 'Папа выносит Мехринур на балкон. Вместе они смотрят на рассвет над королевством.', {
         fx: 'fireworks',
       }),
-      frame('savingPapa19', 'Папа желает, чтобы у неё всегда всё было хорошо, было множество друзей и интересных приключений: «Люблю тебя, дочка, и всегда буду любить».', {
+      frame('savingPapa20', 'Папа желает, чтобы у неё всегда всё было хорошо, было множество друзей и интересных приключений: «Люблю тебя, дочка, и всегда буду любить».', {
         fx: 'fireworks',
         replay: true,
       }),
