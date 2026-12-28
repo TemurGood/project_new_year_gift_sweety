@@ -2,8 +2,8 @@
  * Все фото, картинки и звуки сказки живут здесь.
  * Пока поле равно null, игра рисует красивую заглушку.
  *
- * Пролог: public/assets/illustrations/Prologue0.jpg … Prologue11.jpg
- * На сайте это /assets/illustrations/Prologue0.jpg … /assets/illustrations/Prologue11.jpg
+ * Пролог: public/assets/illustrations/Prologue0.jpg … Prologue12.jpg
+ * На сайте это /assets/illustrations/Prologue0.jpg … /assets/illustrations/Prologue12.jpg
  *
  * TODO: Заменить на реальное фото / иллюстрацию / mp3
  * Файлы положи в public/assets/photos, public/assets/illustrations или public/assets/audio.
@@ -262,34 +262,41 @@ export const COMICS = {
       },
       {
         image: '/assets/illustrations/Prologue7.jpg',
+        alt: 'Мехринур одна в зале, вокруг кружит ледяной вихрь',
+        mood: 'ice',
+        slot: 'high',
+        lines: [],
+      },
+      {
+        image: '/assets/illustrations/Prologue8.jpg',
         alt: 'Мехринур одна в зале',
         mood: 'alone',
         slot: 'high',
         lines: ['Все пропали...', 'Осталась только смелая Мехринур.'],
       },
       {
-        image: '/assets/illustrations/Prologue8.jpg',
+        image: '/assets/illustrations/Prologue9.jpg',
         alt: 'Ледяной Дракон смотрит в окно замка',
         mood: 'window',
         slot: 'high',
         lines: [],
       },
       {
-        image: '/assets/illustrations/Prologue9.jpg',
+        image: '/assets/illustrations/Prologue10.jpg',
         alt: 'В окне миньоны уводят Оракула',
         mood: 'window',
         slot: 'high',
         lines: ['Смотри в окно! Миньоны уводят Тётю-Оракула Ферузу!'],
       },
       {
-        image: '/assets/illustrations/Prologue10.jpg',
+        image: '/assets/illustrations/Prologue11.jpg',
         alt: 'Мехринур у семейного сундука со снаряжением',
         mood: 'chest',
         slot: 'high',
         lines: ['Мехринур пошла к семейному сундуку за снаряжением и мечом Папы'],
       },
       {
-        image: '/assets/illustrations/Prologue11.jpg',
+        image: '/assets/illustrations/Prologue12.jpg',
         alt: 'Мехринур в доспехах с мечом',
         mood: 'ready',
         slot: 'high',
