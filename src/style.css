@@ -1442,6 +1442,7 @@ button:focus-visible {
   gap: 6px;
   overflow: auto;
   max-height: 280px;
+  padding: 6px;
 }
 
 #page-jump-grid button {
@@ -1467,15 +1468,36 @@ button:focus-visible {
 #page-jump-grid button.is-current {
   background: linear-gradient(180deg, #ffe7a8, #f0b429);
   color: #4a2b08;
-  border-color: transparent;
+  border-color: #fff4c8;
+  box-shadow:
+    0 0 0 2px rgba(255, 244, 200, 0.95),
+    0 0 14px 4px rgba(255, 208, 74, 0.95),
+    0 0 28px 8px rgba(240, 180, 41, 0.55);
+  animation: page-jump-glow 1.6s ease-in-out infinite;
 }
 
-#page-jump-grid button.is-current.is-game {
-  box-shadow: 0 0 12px rgba(176, 142, 255, 0.7);
-}
-
+#page-jump-grid button.is-current.is-game,
 #page-jump-grid button.is-current.is-action {
-  box-shadow: 0 0 12px rgba(143, 211, 255, 0.75);
+  box-shadow:
+    0 0 0 2px rgba(255, 244, 200, 0.95),
+    0 0 14px 4px rgba(255, 208, 74, 0.95),
+    0 0 28px 8px rgba(240, 180, 41, 0.55);
+}
+
+@keyframes page-jump-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px rgba(255, 244, 200, 0.95),
+      0 0 14px 4px rgba(255, 208, 74, 0.95),
+      0 0 28px 8px rgba(240, 180, 41, 0.55);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px rgba(255, 250, 220, 1),
+      0 0 18px 6px rgba(255, 220, 110, 1),
+      0 0 34px 12px rgba(240, 180, 41, 0.72);
+  }
 }
 
 #dev-panel {
@@ -2956,7 +2978,8 @@ button:focus-visible {
   .beast-flash,
   .white-flash,
   .bit,
-  .confetti-bit {
+  .confetti-bit,
+  #page-jump-grid button.is-current {
     animation: none;
   }
 

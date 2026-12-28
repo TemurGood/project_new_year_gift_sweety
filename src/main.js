@@ -236,11 +236,26 @@ function renderPageJump() {
   }).join('');
 }
 
+function centerCurrentPageJump() {
+  const current = pageJumpGrid.querySelector('.is-current');
+  if (!current) {
+    pageJumpGrid.scrollTop = 0;
+    return;
+  }
+  const gridBox = pageJumpGrid.getBoundingClientRect();
+  const buttonBox = current.getBoundingClientRect();
+  const buttonTop = buttonBox.top - gridBox.top + pageJumpGrid.scrollTop;
+  const target = buttonTop - (pageJumpGrid.clientHeight - current.offsetHeight) / 2;
+  const maxScroll = Math.max(0, pageJumpGrid.scrollHeight - pageJumpGrid.clientHeight);
+  pageJumpGrid.scrollTop = Math.min(maxScroll, Math.max(0, target));
+}
+
 function openPageJump() {
   closeDev();
   pageJumpOpen = true;
   pageJump.hidden = false;
   renderPageJump();
+  requestAnimationFrame(() => centerCurrentPageJump());
 }
 
 function gotoPage(page) {
