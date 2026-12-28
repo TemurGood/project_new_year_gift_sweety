@@ -1278,72 +1278,114 @@ function mountProton(ctx) {
   return play.stop;
 }
 
+const BATTLE_TOOLS = [
+  { id: 'ring', name: 'Кольцо Света', src: '/assets/sprites/item_ring_light.png' },
+  { id: 'armor', name: 'Доспехи', src: '/assets/sprites/sprite_eldernArmor.png' },
+  { id: 'crystals', name: 'Термезий и Тандырий', src: '/assets/sprites/item_crystals_termez_tandyr.png' },
+];
+
+function battleToolsMarkup() {
+  return BATTLE_TOOLS.map((tool) => `
+    <button class="battle-tool" type="button" data-id="${tool.id}" aria-label="${tool.name}">
+      <img src="${tool.src}" alt="">
+      <span class="charge" aria-hidden="true"><i></i></span>
+    </button>`).join('');
+}
+
 function mountBattle(ctx) {
   const play = session(ctx);
   ctx.screen.innerHTML = `
-    <section class="forest-game battle-game">
-      <img class="forest-bg" src="/assets/illustrations/Final_battle_game.jpg" alt="Мехринур сражается с миньонами">
+    <section class="forest-game battle-game battle-charge">
+      <img class="forest-bg" src="/assets/illustrations/Final_battle_game.jpg" alt="Мехринур заряжает артефакты">
       <div class="meter" aria-hidden="true"><i></i></div>
-      <div class="battle-board">
-        <div class="choice-row arts"></div>
-      </div>
-      <p class="forest-hint is-top">Нажми на подсвеченный артефакт</p>
+      <div class="battle-field"></div>
+      <div class="battle-tools">${battleToolsMarkup()}</div>
+      <p class="forest-hint is-top">Нажимай на артефакты и заряжай их светом</p>
     </section>`;
   const hint = ctx.screen.querySelector('.forest-hint');
   const meter = ctx.screen.querySelector('.meter i');
-  const row = ctx.screen.querySelector('.choice-row');
-  const tools = [
-    { id: 'ring', name: 'Кольцо Света', src: '/assets/sprites/item_ring_light.png' },
-    { id: 'armor', name: 'Доспехи', src: '/assets/sprites/sprite_eldernArmor.png' },
-    { id: 'crystals', name: 'Термезий и Тандырий', src: '/assets/sprites/item_crystals_termez_tandyr.png' },
-  ];
-  const steps = ['ring', 'armor', 'crystals', 'ring'];
-  let step = 0;
-  const buttons = {};
-  tools.forEach((tool) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'choice art';
-    button.setAttribute('aria-label', tool.name);
-    button.innerHTML = `<img src="${tool.src}" alt="">`;
-    button.addEventListener('click', () => choose(tool.id));
-    row.append(button);
-    buttons[tool.id] = button;
-  });
-  function mark() {
-    Object.entries(buttons).forEach(([id, button]) => {
-      button.classList.toggle('need', id === steps[step]);
+  const field = ctx.screen.querySelector('.battle-field');
+  const tools = [...ctx.screen.querySelectorAll('.battle-tool')];
+  const need = 4;
+  const charge = { ring: 0, armor: 0, crystals: 0 };
+  const foes = [];
+  const deck = [...MINION_SPRITES];
+
+  function totalCharge() {
+    return charge.ring + charge.armor + charge.crystals;
+  }
+
+  function paint() {
+    meter.style.width = `${(totalCharge() / (need * 3)) * 100}%`;
+    tools.forEach((button) => {
+      const value = charge[button.dataset.id];
+      button.style.setProperty('--charge', `${(value / need) * 100}%`);
+      button.classList.toggle('is-full', value >= need);
+      button.querySelector('.charge i').style.width = `${(value / need) * 100}%`;
+      const image = button.querySelector('img');
+      image.style.filter = value >= need
+        ? 'none'
+        : `grayscale(${0.55 * (1 - value / need)}) brightness(${0.72 + 0.28 * (value / need)})`;
     });
-    hint.textContent = `Волна ${step + 1} из ${steps.length}`;
   }
-  function choose(id) {
-    if (step >= steps.length) return;
-    if (id !== steps[step]) {
-      ctx.play('funny');
-      ctx.shake();
-      buttons[steps[step]].classList.remove('need');
-      void buttons[steps[step]].offsetWidth;
-      buttons[steps[step]].classList.add('need');
-      hint.textContent = 'Нажми на подсвеченный артефакт!';
-      ctx.say('Нажми на подсвеченный артефакт!');
-      return;
+
+  function spawnFoes() {
+    for (let index = 0; index < 5; index += 1) {
+      const node = document.createElement('div');
+      node.className = 'battle-foe is-shade';
+      node.innerHTML = `<img src="${deck[index % deck.length]}" alt="">`;
+      const foe = {
+        node,
+        x: 14 + index * 18,
+        y: 16 + (index % 2) * 8,
+        speed: 4.4 + index * 0.28,
+      };
+      node.style.left = `${foe.x}%`;
+      node.style.top = `${foe.y}%`;
+      field.append(node);
+      foes.push(foe);
     }
-    ctx.play('magic');
-    popAt(ctx, buttons[id], 20);
-    ctx.flash();
-    ctx.shake();
-    ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.4, 18);
-    step += 1;
-    meter.style.width = `${(step / steps.length) * 100}%`;
-    if (step >= steps.length) {
-      hint.textContent = 'Атака отражена!';
-      Object.values(buttons).forEach((button) => button.classList.remove('need'));
-      play.finish();
-      return;
-    }
-    mark();
   }
-  mark();
+
+  tools.forEach((button) => {
+    button.addEventListener('click', () => {
+      const id = button.dataset.id;
+      if (charge[id] >= need) {
+        ctx.play('nudge');
+        return;
+      }
+      charge[id] += 1;
+      ctx.play('magic');
+      popAt(ctx, button, 14);
+      if (charge[id] >= need) {
+        ctx.flash();
+        ctx.sparkle(10);
+      }
+      paint();
+      if (totalCharge() >= need * 3) {
+        hint.textContent = 'Артефакты заряжены!';
+        ctx.whiteFlash();
+        play.finish();
+        return;
+      }
+      hint.textContent = 'Заряжай остальные артефакты!';
+    });
+  });
+
+  play.add(rafLoop((dt) => {
+    foes.forEach((foe) => {
+      foe.y += foe.speed * dt;
+      if (foe.y >= 68) {
+        foe.y = 18;
+        ctx.shake();
+      }
+      foe.node.style.left = `${foe.x}%`;
+      foe.node.style.top = `${foe.y}%`;
+    });
+  }));
+
+  spawnFoes();
+  paint();
   return play.stop;
 }
 

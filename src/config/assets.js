@@ -596,7 +596,7 @@ export const FLOW = [
   { id: 'g10', kind: 'game', act: 'Акт 4', title: 'Игра 10. Почини артефакт' },
   { id: 'c11', kind: 'comic', act: 'Акт 4', title: 'Комикс 11. Посох «Яхши»' },
   { id: 'c11b', kind: 'comic', act: 'Акт 5', title: 'Комикс. Королевство Тьмы' },
-  { id: 'g11', kind: 'game', act: 'Акт 5', title: 'Игра 11. Сила артефактов' },
+  { id: 'g11', kind: 'game', act: 'Акт 5', title: 'Игра 11. Заряди артефакты' },
   { id: 'c12', kind: 'comic', act: 'Акт 5', title: 'Комикс 12. Дракон' },
   { id: 'g12', kind: 'game', act: 'Акт 5', title: 'Игра 12. Заветные слова' },
   { id: 'c13', kind: 'comic', act: 'Акт 5', title: 'Комикс 13. Финал' },
