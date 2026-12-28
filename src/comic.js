@@ -48,21 +48,50 @@ export function mountComic(ctx, comicId) {
     ctx.say(spoken, voiceUrl || null);
     bindImageFallbacks(ctx.screen, card?.emoji || '✨');
 
-    if (frame.fx === 'flash') ctx.whiteFlash();
+    if (frame.fx === 'flash') {
+      ctx.whiteFlash();
+      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.4, 16);
+    }
     if (frame.fx === 'beast') {
       ctx.play('roar');
       ctx.shake();
       ctx.beastFlash();
-      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.46, 26);
+      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.46, 28);
     }
     if (frame.fx === 'human') {
       ctx.play('magic');
       ctx.flash();
+      ctx.sparkle(14);
       ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.42, 18);
+    }
+    if (frame.fx === 'sparkle') {
+      ctx.play('magic');
+      ctx.flash();
+      ctx.sparkle(18);
+      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.4, 20);
+    }
+    if (frame.fx === 'magic') {
+      ctx.play('magic');
+      ctx.flash();
+      ctx.sparkle(16);
+      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.38, 22);
+    }
+    if (frame.fx === 'ice') {
+      ctx.play('whoosh');
+      ctx.shake();
+      ctx.iceFlash();
+      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.36, 18);
+    }
+    if (frame.fx === 'boom') {
+      ctx.play('roar');
+      ctx.shake();
+      ctx.whiteFlash();
+      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.42, 30);
     }
     if (frame.fx === 'fireworks') {
       stopSalute = ctx.salute();
       ctx.fireworks();
+      ctx.sparkle(12);
     }
 
     const advance = () => {
@@ -96,12 +125,21 @@ export function mountComic(ctx, comicId) {
     ctx.play(frame.action.sound || 'magic');
     if (frame.action.effect === 'rubble') {
       ctx.shake();
-      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.42, 22);
+      ctx.whiteFlash();
+      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.42, 28);
     } else if (frame.action.effect === 'kiss') {
-      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.38, 18);
+      ctx.flash();
+      ctx.sparkle(16);
+      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.38, 22);
       ctx.floatText(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.34, '💋');
+    } else if (frame.action.effect === 'fly') {
+      ctx.flash();
+      ctx.sparkle(18);
+      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.46, 20);
     } else {
       ctx.flash();
+      ctx.sparkle(12);
+      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.4, 16);
     }
     const wait = frame.action.effect === 'rubble' || frame.action.effect === 'kiss' ? 900 : 460;
     later(() => {

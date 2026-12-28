@@ -144,6 +144,11 @@ export function mountPrologue(ctx) {
     if (frame.mood === 'chest' || frame.mood === 'ready') {
       bloom('book-readyflash');
       ctx.play('magic');
+      ctx.sparkle(14);
+      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.42, 16);
+    }
+    if (frame.mood === 'warm' && index === 0) {
+      ctx.sparkle(12);
     }
   }
 

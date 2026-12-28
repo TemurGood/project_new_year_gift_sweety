@@ -10,7 +10,9 @@ import {
   fireworks,
   flash,
   floatText,
+  iceFlash,
   mountSalute,
+  sparkle,
   startSky,
   whiteFlash,
   beastFlash,
@@ -85,6 +87,12 @@ const ctx = {
   },
   beastFlash() {
     beastFlash(stage);
+  },
+  iceFlash() {
+    iceFlash(stage);
+  },
+  sparkle(count) {
+    sparkle(stage, count);
   },
   floatText(x, y, text) {
     floatText(stage, x, y, text);

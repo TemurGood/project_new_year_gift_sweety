@@ -117,6 +117,20 @@ export function mountForestStory(ctx, sceneId) {
     if (frame.spellLine === line) {
       ctx.play('magic');
       ctx.flash();
+      ctx.sparkle(18);
+      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.42, 20);
+    }
+    if (frame.fx === 'sparkle' && line === 0) {
+      ctx.play('magic');
+      ctx.flash();
+      ctx.sparkle(16);
+      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.4, 18);
+    }
+    if (frame.fx === 'magic' && line === 0) {
+      ctx.play('magic');
+      ctx.flash();
+      ctx.sparkle(18);
+      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.38, 22);
     }
   }
 
@@ -156,6 +170,8 @@ export function mountForestStory(ctx, sceneId) {
     locked = true;
     ctx.play('magic');
     ctx.flash();
+    ctx.sparkle(14);
+    ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.42, 16);
     later(() => {
       if (index >= frames.length - 1) ctx.gotoNext();
       else {

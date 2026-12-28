@@ -89,6 +89,32 @@ export function beastFlash(stage) {
   node.addEventListener('animationend', () => node.remove());
 }
 
+export function iceFlash(stage) {
+  const node = document.createElement('div');
+  node.className = 'ice-flash';
+  layerOf(stage).appendChild(node);
+  node.addEventListener('animationend', () => node.remove());
+}
+
+export function sparkle(stage, count = 16) {
+  const layer = layerOf(stage);
+  const width = stage.clientWidth;
+  const height = stage.clientHeight;
+  for (let index = 0; index < count; index += 1) {
+    const bit = document.createElement('i');
+    bit.className = 'sparkle-bit';
+    bit.style.setProperty('--x', `${width * (0.12 + Math.random() * 0.76)}px`);
+    bit.style.setProperty('--y', `${height * (0.18 + Math.random() * 0.52)}px`);
+    bit.style.setProperty('--dx', `${(Math.random() - 0.5) * 70}px`);
+    bit.style.setProperty('--dy', `${-28 - Math.random() * 70}px`);
+    bit.style.setProperty('--s', `${5 + Math.random() * 8}px`);
+    bit.style.setProperty('--delay', `${Math.random() * 180}ms`);
+    bit.style.setProperty('--c', index % 2 ? '#fff6cf' : '#ffe08a');
+    bit.addEventListener('animationend', () => bit.remove());
+    layer.appendChild(bit);
+  }
+}
+
 export function mountSalute(host) {
   const canvas = document.createElement('canvas');
   canvas.className = 'salute';

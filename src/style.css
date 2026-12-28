@@ -1248,6 +1248,44 @@ h1 {
   animation: flash 820ms ease-out forwards;
 }
 
+.ice-flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(circle, rgba(214, 244, 255, 0.92), rgba(92, 168, 230, 0.34) 44%, transparent 72%),
+    radial-gradient(circle at 50% 38%, rgba(186, 140, 255, 0.28), transparent 56%);
+  animation: flash 780ms ease-out forwards;
+}
+
+.sparkle-bit {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  background: var(--c);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--c);
+  opacity: 0;
+  animation: sparkle-rise 900ms ease-out var(--delay) forwards;
+}
+
+@keyframes sparkle-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 8px) scale(0.4);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * 0.35), calc(var(--dy) * 0.28)) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.2);
+  }
+}
+
 @keyframes flash {
   0% {
     opacity: 0;
@@ -2812,7 +2850,14 @@ button:focus-visible {
   .book-readyflash,
   .book-cast,
   .forest-minion,
-  .rabbit-game .rabbit.is-hit {
+  .rabbit-game .rabbit.is-hit,
+  .sparkle-bit,
+  .ice-flash,
+  .gold-flash,
+  .beast-flash,
+  .white-flash,
+  .bit,
+  .confetti-bit {
     animation: none;
   }
 

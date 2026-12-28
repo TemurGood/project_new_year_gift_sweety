@@ -18,6 +18,25 @@ function rafLoop(step) {
   };
 }
 
+function popAt(ctx, element, count = 18, glyph = '✨') {
+  const box = element.getBoundingClientRect();
+  const stage = ctx.stage.getBoundingClientRect();
+  const x = box.left - stage.left + box.width / 2;
+  const y = box.top - stage.top + box.height / 2;
+  ctx.burst(x, y, count);
+  if (glyph) ctx.floatText(x, y - 14, glyph);
+  return { x, y };
+}
+
+function canvasPoint(ctx, canvas, x, y) {
+  const box = canvas.getBoundingClientRect();
+  const stage = ctx.stage.getBoundingClientRect();
+  return {
+    x: box.left - stage.left + x,
+    y: box.top - stage.top + y,
+  };
+}
+
 function session(ctx) {
   const stops = [];
   let done = false;
@@ -29,7 +48,9 @@ function session(ctx) {
       if (done || !ctx.alive()) return;
       done = true;
       ctx.play('fanfare');
-      ctx.confetti();
+      ctx.flash();
+      ctx.sparkle(18);
+      ctx.fireworks();
       const id = window.setTimeout(() => {
         if (ctx.alive()) ctx.gotoNext();
       }, 1100);
@@ -76,12 +97,12 @@ function mountPigs(ctx) {
       minion.disabled = true;
       minion.classList.add('gone');
       ctx.play('pop');
-      const box = minion.getBoundingClientRect();
-      const stage = ctx.stage.getBoundingClientRect();
-      ctx.burst(box.left - stage.left + box.width / 2, box.top - stage.top + box.height / 2, 14);
+      popAt(ctx, minion, 20);
+      ctx.shake();
       left -= 1;
       if (!left) {
         ctx.play('magic');
+        ctx.flash();
         play.finish();
       }
     });
@@ -206,6 +227,9 @@ function mountRunner(ctx) {
       state.holding = true;
       state.vy = -640;
       ctx.play('whoosh');
+      const point = canvasPoint(ctx, canvas, canvas.clientWidth * 0.22, state.y);
+      ctx.burst(point.x, point.y, 16);
+      ctx.sparkle(10);
       return;
     }
     if (state.holding) return;
@@ -294,6 +318,9 @@ function mountRunner(ctx) {
           state.holding = false;
           ctx.play('nudge');
           ctx.shake();
+          const hit = canvasPoint(ctx, canvas, pair.x + pair.w * 0.5, feet);
+          ctx.burst(hit.x, hit.y, 18);
+          ctx.floatText(hit.x, hit.y - 18, '💥');
         }
       });
       state.obstacles = state.obstacles.filter((item) => item.x + item.w > -20);
@@ -362,11 +389,13 @@ function mountCrystals(ctx) {
       minion.disabled = true;
       minion.classList.add('gone');
       ctx.play('pop');
-      const box = minion.getBoundingClientRect();
-      const stage = ctx.stage.getBoundingClientRect();
-      ctx.burst(box.left - stage.left + box.width / 2, box.top - stage.top + box.height / 2, 14);
+      popAt(ctx, minion, 20, '💥');
+      ctx.shake();
       left -= 1;
-      if (!left) play.finish();
+      if (!left) {
+        ctx.flash();
+        play.finish();
+      }
     });
     arena.append(minion);
   });
@@ -442,6 +471,8 @@ function mountLocks(ctx) {
     key.disabled = true;
     key.classList.add('gone');
     ctx.play('bell');
+    popAt(ctx, lock, 18);
+    ctx.flash();
     open += 1;
     if (open === 3) play.finish();
   }
@@ -517,6 +548,7 @@ function mountMage(ctx) {
         if (locked) return;
         if (value !== answer) {
           ctx.play('funny');
+          ctx.shake();
           const right = row.querySelector('[data-right="1"]');
           right.classList.remove('need');
           void right.offsetWidth;
@@ -530,11 +562,9 @@ function mountMage(ctx) {
           choice.disabled = true;
         });
         button.classList.add('hit');
-        const box = button.getBoundingClientRect();
-        const stage = ctx.stage.getBoundingClientRect();
-        ctx.burst(box.left - stage.left + box.width / 2, box.top - stage.top + box.height / 2, 18);
+        popAt(ctx, button, 22);
         ctx.flash();
-        ctx.floatText(box.left - stage.left + box.width / 2, box.top - stage.top, '✨');
+        ctx.sparkle(10);
         ctx.play('magic');
         const wait = window.setTimeout(() => {
           if (!ctx.alive()) return;
@@ -736,11 +766,10 @@ function mountMoon(ctx) {
       if (hit) {
         state.got += 1;
         ctx.play('bell');
-        ctx.burst(
-          canvas.getBoundingClientRect().left - ctx.stage.getBoundingClientRect().left + item.x,
-          canvas.getBoundingClientRect().top - ctx.stage.getBoundingClientRect().top + item.y,
-          10,
-        );
+        const point = canvasPoint(ctx, canvas, item.x, item.y);
+        ctx.burst(point.x, point.y, 16);
+        ctx.floatText(point.x, point.y - 12, '⭐');
+        if (state.got % 4 === 0) ctx.flash();
         return;
       }
       if (item.y < height + 40) kept.push(item);
@@ -797,10 +826,11 @@ function mountRabbit(ctx) {
     const stage = ctx.stage.getBoundingClientRect();
     const x = box.left - stage.left + box.width / 2;
     const y = box.top - stage.top + box.height / 2;
-    ctx.burst(x, y, 18);
+    ctx.burst(x, y, 22);
     ctx.floatText(x, y - 10, hits >= 5 ? '⭐' : '✨');
     ctx.flash();
     ctx.shake();
+    ctx.sparkle(8);
     rabbit.classList.remove('is-hit');
     void rabbit.offsetWidth;
     rabbit.classList.add('is-hit');
@@ -904,6 +934,7 @@ function mountTree(ctx) {
     slot.replaceChildren(image);
     picked.button.remove();
     ctx.play('bell');
+    popAt(ctx, slot, 14, starSlot ? '⭐' : '✨');
     hung += 1;
     clearPick();
     if (hung === 7) addStar();
@@ -911,6 +942,8 @@ function mountTree(ctx) {
       tree.classList.add('lit');
       game.classList.add('lit');
       ctx.play('magic');
+      ctx.flash();
+      ctx.sparkle(20);
       play.finish();
     }
   }
@@ -1010,9 +1043,12 @@ function mountLockpick(ctx) {
     locked = true;
     pins += 1;
     ctx.play('bell');
+    popAt(ctx, ring, 18, '🔓');
+    ctx.flash();
     meter.style.width = `${(pins / 3) * 100}%`;
     if (pins >= 3) {
       hint.textContent = 'Клетка открыта!';
+      ctx.sparkle(16);
       play.finish();
       return;
     }
@@ -1116,6 +1152,8 @@ function mountProton(ctx) {
       placed += 1;
       meter.style.width = `${(placed / 4) * 100}%`;
       ctx.play('magic');
+      popAt(ctx, slot, 16);
+      ctx.flash();
       if (placed === 4) {
         cover.hidden = true;
         tray.hidden = true;
@@ -1282,6 +1320,7 @@ function mountBattle(ctx) {
     if (step >= steps.length) return;
     if (id !== steps[step]) {
       ctx.play('funny');
+      ctx.shake();
       buttons[steps[step]].classList.remove('need');
       void buttons[steps[step]].offsetWidth;
       buttons[steps[step]].classList.add('need');
@@ -1290,7 +1329,10 @@ function mountBattle(ctx) {
       return;
     }
     ctx.play('magic');
-    ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.4, 16);
+    popAt(ctx, buttons[id], 20);
+    ctx.flash();
+    ctx.shake();
+    ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.4, 18);
     step += 1;
     meter.style.width = `${(step / steps.length) * 100}%`;
     if (step >= steps.length) {
@@ -1333,11 +1375,14 @@ function mountWords(ctx) {
       if (option.win) {
         ctx.play('magic');
         ctx.whiteFlash();
+        ctx.sparkle(22);
+        popAt(ctx, button, 24, '⭐');
         hint.textContent = 'Посох проснулся!';
         play.finish();
         return;
       }
       ctx.play(option.sound);
+      ctx.shake();
       hint.textContent = option.line;
       ctx.say(option.line);
       bg.classList.remove('wobble');
