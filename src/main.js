@@ -124,7 +124,8 @@ function framesOf(id) {
 }
 
 function beatsIn(frame) {
-  return frame.lines ? frame.lines.length : 1;
+  if (!frame.lines) return 1;
+  return Math.max(frame.lines.length, 1);
 }
 
 function slidesIn(id) {

@@ -117,14 +117,21 @@ export function mountPrologue(ctx) {
     flash.addEventListener('animationend', () => flash.remove());
   }
 
+  function frameLines(frame) {
+    return frame.lines?.length ? frame.lines : [''];
+  }
+
   function showBubble() {
     const frame = frames[index];
+    const lines = frameLines(frame);
+    const text = lines[line] || '';
     const bubble = ctx.screen.querySelector('.book-bubble');
-    bubble.textContent = frame.lines[line];
+    bubble.textContent = text;
+    bubble.classList.toggle('is-empty', !text);
     bubble.classList.remove('is-in');
     void bubble.offsetWidth;
-    bubble.classList.add('is-in');
-    ctx.say(frame.lines[line]);
+    if (text) bubble.classList.add('is-in');
+    if (text) ctx.say(text);
     ctx.setSlide(index, line);
     syncBar();
   }
@@ -155,8 +162,9 @@ export function mountPrologue(ctx) {
   function advance() {
     if (!arm()) return;
     const frame = frames[index];
+    const lines = frameLines(frame);
     if (frame.mood === 'storm') stormHit();
-    if (line < frame.lines.length - 1) {
+    if (line < lines.length - 1) {
       line += 1;
       showBubble();
       if (frame.mood === 'frost') frostBurst(20);
@@ -179,7 +187,7 @@ export function mountPrologue(ctx) {
     const frame = frames[index];
     if (started) line = 0;
     else {
-      line = Math.min(Math.max(ctx.startLine || 0, 0), frame.lines.length - 1);
+      line = Math.min(Math.max(ctx.startLine || 0, 0), frameLines(frame).length - 1);
       started = true;
     }
     locked = false;

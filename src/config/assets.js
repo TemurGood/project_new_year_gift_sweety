@@ -2,8 +2,8 @@
  * Все фото, картинки и звуки сказки живут здесь.
  * Пока поле равно null, игра рисует красивую заглушку.
  *
- * Пролог: public/assets/illustrations/Prologue0.jpg, Prologue1.jpg, Prologue2.jpg … Prologue7.jpg и Finding_equipment.jpg
- * На сайте это /assets/illustrations/Prologue0.jpg, /assets/illustrations/Prologue1.jpg, /assets/illustrations/Prologue2.jpg … Prologue7.jpg
+ * Пролог: public/assets/illustrations/Prologue0.jpg … Prologue11.jpg
+ * На сайте это /assets/illustrations/Prologue0.jpg … /assets/illustrations/Prologue11.jpg
  *
  * TODO: Заменить на реальное фото / иллюстрацию / mp3
  * Файлы положи в public/assets/photos, public/assets/illustrations или public/assets/audio.
@@ -220,55 +220,76 @@ export const COMICS = {
       },
       {
         image: '/assets/illustrations/Prologue1.jpg',
-        alt: 'Замок, над которым сгущается буря',
-        mood: 'storm',
-        slot: 'low',
-        lines: ['Вдруг сгустились тучи'],
-      },
-      {
-        image: '/assets/illustrations/Prologue2.jpg',
         alt: 'Новогодний бал, вся семья вместе',
         mood: 'warm',
         slot: 'high',
         lines: ['Но на новогоднем балу вся семья рядом и веселится!'],
       },
       {
+        image: '/assets/illustrations/Prologue2.jpg',
+        alt: 'Замок, над которым сгущается буря',
+        mood: 'storm',
+        slot: 'low',
+        lines: ['Вдруг сгустились тучи'],
+      },
+      {
         image: '/assets/illustrations/Prologue3.jpg',
+        alt: 'Молния бьёт в башню замка',
+        mood: 'storm',
+        slot: 'low',
+        lines: [],
+      },
+      {
+        image: '/assets/illustrations/Prologue4.jpg',
+        alt: 'Семья смотрит на луч света в зале',
+        mood: 'frost',
+        slot: 'high',
+        lines: [],
+      },
+      {
+        image: '/assets/illustrations/Prologue5.jpg',
         alt: 'Мама исчезает в морозном свете',
         mood: 'frost',
         slot: 'high',
         lines: ['Ой! Вдруг подул холод...', 'Куда исчезла Мама?!'],
       },
       {
-        image: '/assets/illustrations/Prologue4.jpg',
+        image: '/assets/illustrations/Prologue6.jpg',
         alt: 'Ледяной Дракон в зале',
         mood: 'ice',
         slot: 'mid',
         lines: ['Ледяной Дракон!', 'Всё вокруг покрылось инеем и льдом!'],
       },
       {
-        image: '/assets/illustrations/Prologue5.jpg',
+        image: '/assets/illustrations/Prologue7.jpg',
         alt: 'Мехринур одна в зале',
         mood: 'alone',
         slot: 'high',
         lines: ['Все пропали...', 'Осталась только смелая Мехринур.'],
       },
       {
-        image: '/assets/illustrations/Prologue6.jpg',
+        image: '/assets/illustrations/Prologue8.jpg',
+        alt: 'Ледяной Дракон смотрит в окно замка',
+        mood: 'window',
+        slot: 'high',
+        lines: [],
+      },
+      {
+        image: '/assets/illustrations/Prologue9.jpg',
         alt: 'В окне миньоны уводят Оракула',
         mood: 'window',
         slot: 'high',
         lines: ['Смотри в окно! Миньоны уводят Тётю-Оракула Ферузу!'],
       },
       {
-        image: '/assets/illustrations/Finding_equipment.jpg',
+        image: '/assets/illustrations/Prologue10.jpg',
         alt: 'Мехринур у семейного сундука со снаряжением',
         mood: 'chest',
         slot: 'high',
         lines: ['Мехринур пошла к семейному сундуку за снаряжением и мечом Папы'],
       },
       {
-        image: '/assets/illustrations/Prologue7.jpg',
+        image: '/assets/illustrations/Prologue11.jpg',
         alt: 'Мехринур в доспехах с мечом',
         mood: 'ready',
         slot: 'high',
