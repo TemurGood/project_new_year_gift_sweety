@@ -571,7 +571,8 @@ function mountMage(ctx) {
           locked = false;
           round += 1;
           if (round >= rounds.length) {
-            hint.textContent = 'Маг побеждён смекалкой!';
+            hint.hidden = true;
+            hint.textContent = '';
             ctx.whiteFlash();
             play.finish();
             return;
