@@ -28,7 +28,7 @@ const screen = document.querySelector('#screen');
 const devToggle = document.querySelector('#dev-toggle');
 const devPanel = document.querySelector('#dev-panel');
 const voiceToggle = document.querySelector('#voice-toggle');
-const bgmToggle = document.querySelector('#bgm-toggle');
+const uiToggle = document.querySelector('#ui-toggle');
 const pageNum = document.querySelector('#page-num');
 const pageJump = document.querySelector('#page-jump');
 const pageJumpGrid = document.querySelector('#page-jump-grid');
@@ -51,6 +51,8 @@ let generation = 0;
 let devOpen = false;
 let pageJumpOpen = false;
 let soundOn = true;
+let uiHidden = false;
+let restoreUiClick = false;
 
 const ctx = {
   stage,
@@ -251,6 +253,17 @@ function closePageJump() {
   pageJump.hidden = true;
 }
 
+function setUiHidden(hidden) {
+  uiHidden = hidden;
+  stage.classList.toggle('is-ui-hidden', hidden);
+  uiToggle.setAttribute('aria-pressed', String(hidden));
+  uiToggle.setAttribute('aria-label', hidden ? 'Показать интерфейс' : 'Скрыть интерфейс');
+  if (hidden) {
+    closeDev();
+    closePageJump();
+  }
+}
+
 function gamePageSet() {
   const pages = new Set();
   let page = 1;
@@ -384,16 +397,8 @@ voiceToggle.addEventListener('click', () => {
   }
 });
 
-bgmToggle.addEventListener('click', () => {
-  const musicOn = !bgm.musicEnabled;
-  bgm.setMusicEnabled(musicOn);
-  bgmToggle.textContent = musicOn ? '🎵' : '🎶';
-  bgmToggle.setAttribute('aria-pressed', String(musicOn));
-  bgmToggle.setAttribute('aria-label', musicOn ? 'Музыка включена' : 'Музыка выключена');
-  if (musicOn) {
-    audio.unlock();
-    bgm.unlock();
-  }
+uiToggle.addEventListener('click', () => {
+  setUiHidden(true);
 });
 
 devToggle.addEventListener('click', () => {
@@ -437,13 +442,26 @@ pageJumpGrid.addEventListener('click', (event) => {
   gotoPage(button.dataset.page);
 });
 
-stage.addEventListener('pointerdown', () => {
+stage.addEventListener('pointerdown', (event) => {
+  if (uiHidden) {
+    restoreUiClick = true;
+    event.stopPropagation();
+    return;
+  }
   audio.unlock();
   bgm.unlock();
 }, { capture: true });
 
+stage.addEventListener('click', (event) => {
+  if (!restoreUiClick) return;
+  restoreUiClick = false;
+  event.stopPropagation();
+  setUiHidden(false);
+}, { capture: true });
+
 window.addEventListener('keydown', (event) => {
   if (event.key === 'F9') screen.dispatchEvent(new Event('dev-finish'));
+  if (event.key === 'Escape' && uiHidden) setUiHidden(false);
   if (event.key === 'Escape' && pageJumpOpen) closePageJump();
   if (event.key === 'Escape' && devOpen) closeDev();
 });

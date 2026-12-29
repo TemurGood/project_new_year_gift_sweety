@@ -72,16 +72,14 @@ export function createBgmManager() {
   let ready = false;
   let unlocked = false;
   let soundOn = true;
-  let musicOn = true;
   let ducked = false;
   let currentTrack = null;
   let currentPage = 1;
   let fadeToken = 0;
   let volumeToken = 0;
-  let pendingRestart = false;
 
   function canRun() {
-    return ready && unlocked && musicOn;
+    return ready && unlocked;
   }
 
   function canPlay() {
@@ -131,11 +129,10 @@ export function createBgmManager() {
     return players[track];
   }
 
-  async function playTrack(track, restart = false) {
+  async function playTrack(track) {
     const next = resolvePlayable(track);
     if (!next) return;
-    if (restart) pendingRestart = true;
-    if (currentTrack === next && players[next] && !players[next].paused && !pendingRestart) {
+    if (currentTrack === next && players[next] && !players[next].paused) {
       const token = ++volumeToken;
       await fadeVolume(players[next], targetVolume(), DUCK_MS, () => token === volumeToken);
       return;
@@ -153,10 +150,6 @@ export function createBgmManager() {
       return;
     }
     try {
-      if (pendingRestart) {
-        incoming.currentTime = 0;
-        pendingRestart = false;
-      }
       await incoming.play();
     } catch {
       return;
@@ -181,11 +174,9 @@ export function createBgmManager() {
     if (canRun()) await playTrack(preferredTrack(currentPage));
   }
 
-  async function syncPlayback(restart = false) {
-    if (restart) pendingRestart = true;
+  async function syncPlayback() {
     if (!ready) return;
     if (!canRun()) {
-      pendingRestart = false;
       volumeToken += 1;
       Object.values(players).forEach((audio) => {
         audio.pause();
@@ -193,7 +184,7 @@ export function createBgmManager() {
       });
       return;
     }
-    await playTrack(preferredTrack(currentPage), restart);
+    await playTrack(preferredTrack(currentPage));
   }
 
   const api = {
@@ -208,11 +199,7 @@ export function createBgmManager() {
     },
     setSoundEnabled(enabled) {
       soundOn = Boolean(enabled);
-      syncPlayback(false);
-    },
-    setMusicEnabled(enabled) {
-      musicOn = Boolean(enabled);
-      syncPlayback(Boolean(enabled));
+      syncPlayback();
     },
     duck(active) {
       ducked = Boolean(active);
@@ -220,9 +207,6 @@ export function createBgmManager() {
       if (!audio || !canPlay()) return;
       const token = ++volumeToken;
       fadeVolume(audio, targetVolume(), DUCK_MS, () => token === volumeToken);
-    },
-    get musicEnabled() {
-      return musicOn;
     },
     get currentTrack() {
       return currentTrack;

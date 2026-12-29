@@ -1456,7 +1456,7 @@ button:focus-visible {
 }
 
 #voice-toggle,
-#bgm-toggle {
+#ui-toggle {
   position: absolute;
   z-index: 20;
   left: 4px;
@@ -1473,8 +1473,35 @@ button:focus-visible {
   cursor: pointer;
 }
 
-#bgm-toggle {
+#voice-toggle {
   bottom: calc(44px + var(--safe-bottom));
+}
+
+.stage.is-ui-hidden #voice-toggle,
+.stage.is-ui-hidden #ui-toggle,
+.stage.is-ui-hidden #page-num,
+.stage.is-ui-hidden #dev-toggle,
+.stage.is-ui-hidden #dev-panel,
+.stage.is-ui-hidden #page-jump,
+.stage.is-ui-hidden .book-bubble,
+.stage.is-ui-hidden .book-bar,
+.stage.is-ui-hidden .forest-hint,
+.stage.is-ui-hidden .meter,
+.stage.is-ui-hidden .choice-row,
+.stage.is-ui-hidden .choice-col,
+.stage.is-ui-hidden .mage-board,
+.stage.is-ui-hidden .words-board,
+.stage.is-ui-hidden .chain-board,
+.stage.is-ui-hidden .lockpick-board,
+.stage.is-ui-hidden .artifact-tray,
+.stage.is-ui-hidden .artifact-cover,
+.stage.is-ui-hidden .artifact-slot,
+.stage.is-ui-hidden .battle-tools,
+.stage.is-ui-hidden .star-count,
+.stage.is-ui-hidden .tree-arena .tray,
+.stage.is-ui-hidden .tree-game .slot:not(.is-filled) {
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
 #page-num {
