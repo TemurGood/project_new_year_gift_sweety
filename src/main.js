@@ -251,6 +251,7 @@ function closeDev() {
 function closePageJump() {
   pageJumpOpen = false;
   pageJump.hidden = true;
+  pageNum.setAttribute('aria-expanded', 'false');
 }
 
 function setUiHidden(hidden) {
@@ -274,36 +275,15 @@ function gamePageSet() {
   return pages;
 }
 
-function actionPageSet() {
-  const pages = new Set();
-  let page = 1;
-  for (const item of FLOW) {
-    const frames = framesOf(item.id);
-    if (!frames) {
-      page += slidesIn(item.id);
-      continue;
-    }
-    frames.forEach((frame, frameIndex) => {
-      const beats = beatsIn(frame);
-      const lastBeatPage = page + beats - 1;
-      if (frame.action || frame.replay) pages.add(lastBeatPage);
-      page += beats;
-    });
-  }
-  return pages;
-}
-
 function renderPageJump() {
   const current = Number(pageNum.textContent) || 1;
   const last = totalPages();
   const games = gamePageSet();
-  const actions = actionPageSet();
   pageJumpGrid.innerHTML = Array.from({ length: last }, (_, index) => {
     const page = index + 1;
     const classes = [];
     if (page === current) classes.push('is-current');
     if (games.has(page)) classes.push('is-game');
-    if (actions.has(page)) classes.push('is-action');
     const classAttr = classes.length ? ` class="${classes.join(' ')}"` : '';
     return `<button type="button" data-page="${page}"${classAttr}>${page}</button>`;
   }).join('');
@@ -327,6 +307,7 @@ function openPageJump() {
   closeDev();
   pageJumpOpen = true;
   pageJump.hidden = false;
+  pageNum.setAttribute('aria-expanded', 'true');
   renderPageJump();
   requestAnimationFrame(() => centerCurrentPageJump());
 }
