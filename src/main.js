@@ -13,7 +13,6 @@ import {
   hearts,
   iceFlash,
   mountSalute,
-  smoke,
   sparkle,
   startSky,
   whiteFlash,
@@ -95,9 +94,6 @@ const ctx = {
   },
   sparkle(count) {
     sparkle(stage, count);
-  },
-  smoke() {
-    return smoke(stage);
   },
   hearts(count) {
     hearts(stage, count);

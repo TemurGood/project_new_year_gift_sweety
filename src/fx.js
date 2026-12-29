@@ -191,14 +191,6 @@ export function mountSalute(host) {
   };
 }
 
-export function smoke(stage) {
-  const layer = layerOf(stage);
-  const node = document.createElement('div');
-  node.className = 'smoke-veil';
-  layer.appendChild(node);
-  return () => node.remove();
-}
-
 export function hearts(stage, count = 10) {
   const layer = layerOf(stage);
   const width = stage.clientWidth;

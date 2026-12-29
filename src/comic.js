@@ -10,7 +10,6 @@ export function mountComic(ctx, comicId) {
   let index = Math.min(Math.max(ctx.startFrame || 0, 0), comic.frames.length - 1);
   const timers = [];
   let stopSalute = () => {};
-  let stopSmoke = () => {};
 
   function later(fn, ms) {
     const id = window.setTimeout(() => {
@@ -22,11 +21,6 @@ export function mountComic(ctx, comicId) {
   function clearSalute() {
     stopSalute();
     stopSalute = () => {};
-  }
-
-  function clearSmoke() {
-    stopSmoke();
-    stopSmoke = () => {};
   }
 
   function playFrameFx(frame) {
@@ -75,14 +69,6 @@ export function mountComic(ctx, comicId) {
       ctx.fireworks();
       ctx.sparkle(12);
     }
-    if (frame.fx === 'smoke') {
-      const art = ctx.screen.querySelector('.book-art');
-      const veil = document.createElement('div');
-      veil.className = 'smoke-veil';
-      art?.appendChild(veil);
-      stopSmoke = () => veil.remove();
-      ctx.play('whoosh');
-    }
     if (frame.fx === 'heart') {
       ctx.play('harp');
       ctx.flash();
@@ -110,7 +96,6 @@ export function mountComic(ctx, comicId) {
 
   function paint() {
     clearSalute();
-    clearSmoke();
     const frame = comic.frames[index];
     ctx.setSlide(index);
     const card = ASSETS_CONFIG.illustrations[frame.ill];
@@ -201,6 +186,5 @@ export function mountComic(ctx, comicId) {
   return () => {
     timers.forEach((id) => window.clearTimeout(id));
     clearSalute();
-    clearSmoke();
   };
 }

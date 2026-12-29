@@ -1258,22 +1258,6 @@ h1 {
   animation: flash 780ms ease-out forwards;
 }
 
-.smoke-veil {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 50% 38%, rgba(226, 232, 242, 0.12), rgba(120, 132, 154, 0.22) 52%, rgba(36, 42, 58, 0.28)),
-    linear-gradient(180deg, rgba(198, 208, 224, 0.1), rgba(52, 60, 78, 0.18));
-  animation: smoke-in 900ms ease-out forwards;
-}
-
-@keyframes smoke-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
 .heart-bit {
   position: absolute;
   left: var(--x);
@@ -3007,7 +2991,6 @@ button:focus-visible {
   .rabbit-game .rabbit.is-hit,
   .sparkle-bit,
   .heart-bit,
-  .smoke-veil,
   .ice-flash,
   .gold-flash,
   .beast-flash,
@@ -3021,9 +3004,5 @@ button:focus-visible {
   .book-bubble,
   .book-img {
     opacity: 1;
-  }
-
-  .smoke-veil {
-    opacity: 0.72;
   }
 }
