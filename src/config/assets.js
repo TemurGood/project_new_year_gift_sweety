@@ -587,7 +587,7 @@ export const COMICS = {
       frame('savingPapa10', 'Мехринур на радостях начинает кричать и будить Папу, но…'),
       frame('savingPapa11', 'Он не просыпается, как бы сильно она его ни звала…'),
       frame('savingPapa12', 'Тогда Мехринур вспоминает сказку о поцелуе истинной любви.', {
-        action: { label: '💋 Поцеловать Папу в лоб и обнять', sound: 'harp', effect: 'kiss', then: 'frame' },
+        action: { label: '❤️ Поцеловать Папу в лоб и обнять', sound: 'harp', effect: 'kiss', then: 'frame' },
       }),
       frame('savingPapa13', '', { fx: 'heart' }),
       frame('savingPapa14', 'Она смотрит на Папу и ждёт. Когда же он проснётся?', { fx: 'heart' }),

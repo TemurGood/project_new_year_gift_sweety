@@ -1382,7 +1382,8 @@ button:focus-visible {
   100% { transform: scale(1); }
 }
 
-#voice-toggle {
+#voice-toggle,
+#bgm-toggle {
   position: absolute;
   z-index: 20;
   left: 4px;
@@ -1396,10 +1397,14 @@ button:focus-visible {
   cursor: pointer;
 }
 
+#bgm-toggle {
+  left: 44px;
+}
+
 #page-num {
   position: absolute;
   z-index: 20;
-  left: 44px;
+  left: 84px;
   bottom: calc(4px + var(--safe-bottom));
   min-width: 32px;
   height: 32px;

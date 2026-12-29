@@ -2,6 +2,7 @@ import './style.css';
 import { COMICS, FLOW, nextId, seenBefore } from './config/assets.js';
 import { FOREST_SCENES } from './config/forest.js';
 import { createAudio } from './audio.js';
+import { createBgmManager } from './audio/bgmManager.js';
 import { createSpeech, NARRATION_ENABLED } from './speech.js';
 import {
   burst,
@@ -27,13 +28,22 @@ const screen = document.querySelector('#screen');
 const devToggle = document.querySelector('#dev-toggle');
 const devPanel = document.querySelector('#dev-panel');
 const voiceToggle = document.querySelector('#voice-toggle');
+const bgmToggle = document.querySelector('#bgm-toggle');
 const pageNum = document.querySelector('#page-num');
 const pageJump = document.querySelector('#page-jump');
 const pageJumpGrid = document.querySelector('#page-jump-grid');
 const pageJumpClose = document.querySelector('#page-jump-close');
 
 const audio = createAudio();
-const speech = createSpeech();
+const bgm = createBgmManager();
+const speech = createSpeech({
+  onVoiceStart() {
+    bgm.duck(true);
+  },
+  onVoiceEnd() {
+    bgm.duck(false);
+  },
+});
 const game = { scene: 'c1', seen: new Set(), startFrame: 0, startLine: 0 };
 
 let stop = () => {};
@@ -119,6 +129,7 @@ const ctx = {
     const page = pageOf(game.scene, index, line);
     pageNum.textContent = String(page);
     pageNum.setAttribute('aria-label', `Страница ${page}`);
+    bgm.setPage(page);
   },
 };
 
@@ -279,6 +290,7 @@ function goto(id, frame = 0, line = 0) {
   clearFxTimers();
   document.querySelector('#fx').replaceChildren();
   speech.cancel();
+  bgm.duck(false);
   stage.classList.remove('shake');
   game.scene = id;
   game.seen = new Set(seenBefore(id));
@@ -316,8 +328,27 @@ voiceToggle.addEventListener('click', () => {
   voiceToggle.textContent = soundOn ? '🔊' : '🔇';
   voiceToggle.setAttribute('aria-pressed', String(soundOn));
   voiceToggle.setAttribute('aria-label', soundOn ? 'Звук сказки включён' : 'Звук сказки выключен');
-  if (!soundOn) speech.cancel();
-  else audio.play('click');
+  bgm.setSoundEnabled(soundOn);
+  if (!soundOn) {
+    speech.cancel();
+    bgm.duck(false);
+  } else {
+    audio.unlock();
+    bgm.unlock();
+    audio.play('click');
+  }
+});
+
+bgmToggle.addEventListener('click', () => {
+  const musicOn = !bgm.musicEnabled;
+  bgm.setMusicEnabled(musicOn);
+  bgmToggle.textContent = musicOn ? '🎵' : '🎶';
+  bgmToggle.setAttribute('aria-pressed', String(musicOn));
+  bgmToggle.setAttribute('aria-label', musicOn ? 'Музыка включена' : 'Музыка выключена');
+  if (musicOn && soundOn) {
+    audio.unlock();
+    bgm.unlock();
+  }
 });
 
 devToggle.addEventListener('click', () => {
@@ -332,11 +363,13 @@ devPanel.addEventListener('click', (event) => {
   const button = event.target.closest('button[data-id]');
   if (!button) return;
   audio.unlock();
+  bgm.unlock();
   goto(button.dataset.id);
 });
 
 pageNum.addEventListener('click', () => {
   audio.unlock();
+  bgm.unlock();
   if (pageJumpOpen) closePageJump();
   else openPageJump();
 });
@@ -351,10 +384,14 @@ pageJumpGrid.addEventListener('click', (event) => {
   const button = event.target.closest('button[data-page]');
   if (!button) return;
   audio.unlock();
+  bgm.unlock();
   gotoPage(button.dataset.page);
 });
 
-stage.addEventListener('pointerdown', () => audio.unlock(), { capture: true });
+stage.addEventListener('pointerdown', () => {
+  audio.unlock();
+  bgm.unlock();
+}, { capture: true });
 
 window.addEventListener('keydown', (event) => {
   if (event.key === 'F9') screen.dispatchEvent(new Event('dev-finish'));
@@ -368,5 +405,5 @@ speech.cancel();
 goto('c1');
 
 if (import.meta.env.DEV) {
-  window.__M = { goto, gotoPage, audio, speech, game };
+  window.__M = { goto, gotoPage, audio, speech, game, bgm };
 }

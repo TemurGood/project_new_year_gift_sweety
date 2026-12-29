@@ -140,7 +140,7 @@ export function mountComic(ctx, comicId) {
       return;
     }
     if (frame.replay) {
-      button.textContent = '🔄 Сыграть сказку ещё раз';
+      button.textContent = '❤️ Сыграть сказку ещё раз';
       button.addEventListener('click', () => {
         ctx.play('magic');
         ctx.goto('c1');
@@ -160,7 +160,7 @@ export function mountComic(ctx, comicId) {
       ctx.flash();
       ctx.sparkle(16);
       ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.38, 22);
-      ctx.floatText(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.34, '💋');
+      ctx.floatText(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.34, '❤️');
     } else if (frame.action.effect === 'fly') {
       ctx.flash();
       ctx.sparkle(18);

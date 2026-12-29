@@ -39,7 +39,7 @@ if (window.speechSynthesis) {
 
 export const NARRATION_ENABLED = false;
 
-export function createSpeech() {
+export function createSpeech(hooks = {}) {
   const api = {
     enabled: NARRATION_ENABLED,
     cancel() {
@@ -50,6 +50,7 @@ export function createSpeech() {
         clip = null;
       }
       window.speechSynthesis?.cancel();
+      hooks.onVoiceEnd?.();
     },
     say(text, url, force = false) {
       if (!NARRATION_ENABLED) return;
@@ -58,10 +59,27 @@ export function createSpeech() {
       const mine = token;
       if (url) {
         clip = new Audio(url);
-        clip.play().catch(() => {
-          if (mine !== token || !text) return;
+        clip.addEventListener('ended', () => {
+          if (mine !== token) return;
           clip = null;
-          window.speechSynthesis?.speak(makeUtterance(text));
+          hooks.onVoiceEnd?.();
+        });
+        clip.play().then(() => {
+          if (mine === token) hooks.onVoiceStart?.();
+        }).catch(() => {
+          if (mine !== token || !text) {
+            hooks.onVoiceEnd?.();
+            return;
+          }
+          clip = null;
+          const utterance = makeUtterance(text);
+          utterance.onstart = () => {
+            if (mine === token) hooks.onVoiceStart?.();
+          };
+          utterance.onend = () => {
+            if (mine === token) hooks.onVoiceEnd?.();
+          };
+          window.speechSynthesis?.speak(utterance);
           pumpSpeech();
         });
         return;
@@ -69,7 +87,14 @@ export function createSpeech() {
       if (!text || !window.speechSynthesis) return;
       const speakNow = () => {
         if (mine !== token) return;
-        window.speechSynthesis.speak(makeUtterance(text));
+        const utterance = makeUtterance(text);
+        utterance.onstart = () => {
+          if (mine === token) hooks.onVoiceStart?.();
+        };
+        utterance.onend = () => {
+          if (mine === token) hooks.onVoiceEnd?.();
+        };
+        window.speechSynthesis.speak(utterance);
         pumpSpeech();
       };
       speakNow();
