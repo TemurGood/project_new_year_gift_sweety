@@ -10,6 +10,7 @@ export function mountComic(ctx, comicId) {
   let index = Math.min(Math.max(ctx.startFrame || 0, 0), comic.frames.length - 1);
   const timers = [];
   let stopSalute = () => {};
+  let stopSmoke = () => {};
 
   function later(fn, ms) {
     const id = window.setTimeout(() => {
@@ -23,33 +24,12 @@ export function mountComic(ctx, comicId) {
     stopSalute = () => {};
   }
 
-  function paint() {
-    clearSalute();
-    const frame = comic.frames[index];
-    ctx.setSlide(index);
-    const card = ASSETS_CONFIG.illustrations[frame.ill];
-    const voiceUrl = frame.voiceFile ? ASSETS_CONFIG.voices[frame.voiceFile] : null;
-    const picture = card?.image
-      ? `<img class="book-img" src="${escapeHtml(card.image)}" alt="${escapeHtml(card.caption || '')}">`
-      : '';
-    const buttonClass = frame.action || frame.replay ? 'book-rescue' : 'book-next';
-    ctx.screen.innerHTML = `
-      <section class="book${frame.black ? ' is-night' : ''}">
-        <div class="book-art">${picture}</div>
-        <button class="book-hit" type="button" tabindex="-1" aria-hidden="true"></button>
-        <p class="book-bubble is-high is-long" aria-live="polite"></p>
-        <div class="book-bar">${frame.action || frame.replay ? `<button class="${buttonClass}" type="button"></button>` : ''}</div>
-      </section>`;
-    const bubble = ctx.screen.querySelector('.book-bubble');
-    const text = frame.text || '';
-    bubble.textContent = text;
-    bubble.classList.toggle('is-empty', !text);
-    if (text) bubble.classList.add('is-in');
-    const button = ctx.screen.querySelector('.book-bar button');
-    const spoken = frame.voice || text;
-    if (spoken) ctx.say(spoken, voiceUrl || null);
-    bindImageFallbacks(ctx.screen, card?.emoji || '✨');
+  function clearSmoke() {
+    stopSmoke();
+    stopSmoke = () => {};
+  }
 
+  function playFrameFx(frame) {
     if (frame.fx === 'flash') {
       ctx.whiteFlash();
       ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.4, 16);
@@ -95,6 +75,68 @@ export function mountComic(ctx, comicId) {
       ctx.fireworks();
       ctx.sparkle(12);
     }
+    if (frame.fx === 'smoke') {
+      const art = ctx.screen.querySelector('.book-art');
+      const veil = document.createElement('div');
+      veil.className = 'smoke-veil';
+      art?.appendChild(veil);
+      stopSmoke = () => veil.remove();
+      ctx.play('whoosh');
+    }
+    if (frame.fx === 'heart') {
+      ctx.play('harp');
+      ctx.flash();
+      ctx.hearts(12);
+      ctx.sparkle(10);
+    }
+    if (frame.fx === 'roar') {
+      ctx.play('roar');
+      ctx.shake();
+      ctx.beastFlash();
+      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.44, 22);
+    }
+    if (frame.fx === 'fly') {
+      ctx.play('whoosh');
+      ctx.flash();
+      ctx.sparkle(16);
+      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.42, 18);
+    }
+    if (frame.fx === 'hit') {
+      ctx.play('whoosh');
+      ctx.shake();
+      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.46, 16);
+    }
+  }
+
+  function paint() {
+    clearSalute();
+    clearSmoke();
+    const frame = comic.frames[index];
+    ctx.setSlide(index);
+    const card = ASSETS_CONFIG.illustrations[frame.ill];
+    const voiceUrl = frame.voiceFile ? ASSETS_CONFIG.voices[frame.voiceFile] : null;
+    const picture = card?.image
+      ? `<img class="book-img" src="${escapeHtml(card.image)}" alt="${escapeHtml(card.caption || '')}">`
+      : '';
+    const buttonClass = frame.action || frame.replay ? 'book-rescue' : 'book-next';
+    ctx.screen.innerHTML = `
+      <section class="book${frame.black ? ' is-night' : ''}">
+        <div class="book-art">${picture}</div>
+        <button class="book-hit" type="button" tabindex="-1" aria-hidden="true"></button>
+        <p class="book-bubble is-high is-long" aria-live="polite"></p>
+        <div class="book-bar">${frame.action || frame.replay ? `<button class="${buttonClass}" type="button"></button>` : ''}</div>
+      </section>`;
+    const bubble = ctx.screen.querySelector('.book-bubble');
+    const text = frame.text || '';
+    bubble.textContent = text;
+    bubble.classList.toggle('is-empty', !text);
+    if (text) bubble.classList.add('is-in');
+    const button = ctx.screen.querySelector('.book-bar button');
+    const spoken = frame.voice || text;
+    if (spoken) ctx.say(spoken, voiceUrl || null);
+    bindImageFallbacks(ctx.screen, card?.emoji || '✨');
+
+    playFrameFx(frame);
 
     const advance = () => {
       if (frame.action || frame.replay) return;
@@ -159,5 +201,6 @@ export function mountComic(ctx, comicId) {
   return () => {
     timers.forEach((id) => window.clearTimeout(id));
     clearSalute();
+    clearSmoke();
   };
 }

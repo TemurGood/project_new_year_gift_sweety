@@ -10,8 +10,10 @@ import {
   fireworks,
   flash,
   floatText,
+  hearts,
   iceFlash,
   mountSalute,
+  smoke,
   sparkle,
   startSky,
   whiteFlash,
@@ -93,6 +95,12 @@ const ctx = {
   },
   sparkle(count) {
     sparkle(stage, count);
+  },
+  smoke() {
+    return smoke(stage);
+  },
+  hearts(count) {
+    hearts(stage, count);
   },
   floatText(x, y, text) {
     floatText(stage, x, y, text);

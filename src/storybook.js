@@ -94,6 +94,16 @@ export function mountForestStory(ctx, sceneId) {
       ctx.sparkle(18);
       ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.38, 22);
     }
+    if (frame.fx === 'ice' && line === 0) {
+      ctx.play('whoosh');
+      ctx.iceFlash();
+      ctx.sparkle(12);
+    }
+    if (frame.fx === 'hit' && line === 0) {
+      ctx.play('whoosh');
+      ctx.shake();
+      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.46, 16);
+    }
   }
 
   function syncBar() {

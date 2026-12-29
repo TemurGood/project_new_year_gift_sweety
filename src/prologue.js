@@ -167,6 +167,19 @@ export function mountPrologue(ctx) {
     if (frame.mood === 'warm' && index === 0) {
       ctx.sparkle(12);
     }
+    if (frame.mood === 'warm' && index === 1) {
+      ctx.play('bell');
+      ctx.sparkle(16);
+      ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.4, 16);
+    }
+    if (frame.mood === 'alone') {
+      ctx.play('roar');
+      ctx.shake();
+      ctx.beastFlash();
+    }
+    if (frame.mood === 'window') {
+      ctx.play('whoosh');
+    }
   }
 
   function advance() {

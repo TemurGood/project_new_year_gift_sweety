@@ -1258,6 +1258,47 @@ h1 {
   animation: flash 780ms ease-out forwards;
 }
 
+.smoke-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(226, 232, 242, 0.12), rgba(120, 132, 154, 0.22) 52%, rgba(36, 42, 58, 0.28)),
+    linear-gradient(180deg, rgba(198, 208, 224, 0.1), rgba(52, 60, 78, 0.18));
+  animation: smoke-in 900ms ease-out forwards;
+}
+
+@keyframes smoke-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.heart-bit {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  font-size: var(--s);
+  opacity: 0;
+  pointer-events: none;
+  animation: heart-rise 1100ms ease-out var(--delay) forwards;
+}
+
+@keyframes heart-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 10px) scale(0.5);
+  }
+  24% {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * 0.3), calc(var(--dy) * 0.22)) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.7);
+  }
+}
+
 .sparkle-bit {
   position: absolute;
   left: var(--x);
@@ -2022,21 +2063,6 @@ button:focus-visible {
   display: none;
 }
 
-.book[data-mood='window'] .book-window {
-  display: block;
-  inset: auto;
-  left: 46%;
-  top: 61%;
-  width: 28%;
-  height: 14%;
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 10px rgba(255, 236, 170, 0.28),
-    0 0 32px 14px rgba(255, 214, 120, 0.9),
-    inset 0 0 16px rgba(255, 248, 220, 0.55);
-  animation: book-window 1.5s ease-in-out infinite;
-}
-
 .book-flake {
   position: absolute;
   top: -12%;
@@ -2243,12 +2269,6 @@ button:focus-visible {
   52% { opacity: 0.08; }
   57% { opacity: 0.4; }
   66% { opacity: 0; }
-}
-
-@keyframes book-window {
-  0%,
-  100% { opacity: 0.55; }
-  50% { opacity: 1; }
 }
 
 @keyframes book-spark {
@@ -2975,6 +2995,8 @@ button:focus-visible {
   .battle-foe,
   .rabbit-game .rabbit.is-hit,
   .sparkle-bit,
+  .heart-bit,
+  .smoke-veil,
   .ice-flash,
   .gold-flash,
   .beast-flash,
@@ -2986,8 +3008,11 @@ button:focus-visible {
   }
 
   .book-bubble,
-  .book-img,
-  .book[data-mood='window'] .book-window {
+  .book-img {
     opacity: 1;
+  }
+
+  .smoke-veil {
+    opacity: 0.72;
   }
 }

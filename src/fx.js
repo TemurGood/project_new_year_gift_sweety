@@ -191,6 +191,34 @@ export function mountSalute(host) {
   };
 }
 
+export function smoke(stage) {
+  const layer = layerOf(stage);
+  const node = document.createElement('div');
+  node.className = 'smoke-veil';
+  layer.appendChild(node);
+  return () => node.remove();
+}
+
+export function hearts(stage, count = 10) {
+  const layer = layerOf(stage);
+  const width = stage.clientWidth;
+  const height = stage.clientHeight;
+  const glyphs = ['💛', '💗', '✨', '🤍'];
+  for (let index = 0; index < count; index += 1) {
+    const bit = document.createElement('i');
+    bit.className = 'heart-bit';
+    bit.textContent = glyphs[index % glyphs.length];
+    bit.style.setProperty('--x', `${width * (0.18 + Math.random() * 0.64)}px`);
+    bit.style.setProperty('--y', `${height * (0.28 + Math.random() * 0.36)}px`);
+    bit.style.setProperty('--dx', `${(Math.random() - 0.5) * 80}px`);
+    bit.style.setProperty('--dy', `${-40 - Math.random() * 90}px`);
+    bit.style.setProperty('--delay', `${Math.random() * 220}ms`);
+    bit.style.setProperty('--s', `${16 + Math.random() * 12}px`);
+    bit.addEventListener('animationend', () => bit.remove());
+    layer.appendChild(bit);
+  }
+}
+
 export function floatText(stage, x, y, text) {
   const node = document.createElement('span');
   node.className = 'float-text';
