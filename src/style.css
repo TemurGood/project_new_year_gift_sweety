@@ -128,7 +128,7 @@ body {
   position: absolute;
   z-index: 21;
   right: 4px;
-  bottom: calc(42px + var(--safe-bottom));
+  bottom: calc(78px + var(--safe-bottom));
   width: min(250px, calc(100% - 16px));
   max-height: min(72%, 560px);
   overflow: auto;
@@ -1398,14 +1398,15 @@ button:focus-visible {
 }
 
 #bgm-toggle {
-  left: 44px;
+  bottom: calc(40px + var(--safe-bottom));
 }
 
 #page-num {
   position: absolute;
   z-index: 20;
-  left: 84px;
-  bottom: calc(4px + var(--safe-bottom));
+  right: 4px;
+  left: auto;
+  bottom: calc(40px + var(--safe-bottom));
   min-width: 32px;
   height: 32px;
   padding: 0 8px;

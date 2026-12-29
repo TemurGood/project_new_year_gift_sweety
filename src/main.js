@@ -345,7 +345,7 @@ bgmToggle.addEventListener('click', () => {
   bgmToggle.textContent = musicOn ? '🎵' : '🎶';
   bgmToggle.setAttribute('aria-pressed', String(musicOn));
   bgmToggle.setAttribute('aria-label', musicOn ? 'Музыка включена' : 'Музыка выключена');
-  if (musicOn && soundOn) {
+  if (musicOn) {
     audio.unlock();
     bgm.unlock();
   }

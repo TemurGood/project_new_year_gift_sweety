@@ -78,9 +78,14 @@ export function createBgmManager() {
   let currentPage = 1;
   let fadeToken = 0;
   let volumeToken = 0;
+  let pendingRestart = false;
+
+  function canRun() {
+    return ready && unlocked && musicOn;
+  }
 
   function canPlay() {
-    return ready && unlocked && soundOn && musicOn;
+    return canRun() && soundOn;
   }
 
   function targetVolume() {
@@ -126,10 +131,11 @@ export function createBgmManager() {
     return players[track];
   }
 
-  async function playTrack(track) {
+  async function playTrack(track, restart = false) {
     const next = resolvePlayable(track);
     if (!next) return;
-    if (currentTrack === next && players[next] && !players[next].paused) {
+    if (restart) pendingRestart = true;
+    if (currentTrack === next && players[next] && !players[next].paused && !pendingRestart) {
       const token = ++volumeToken;
       await fadeVolume(players[next], targetVolume(), DUCK_MS, () => token === volumeToken);
       return;
@@ -140,14 +146,17 @@ export function createBgmManager() {
     const outgoingName = currentTrack;
     const outgoing = outgoingName ? players[outgoingName] : null;
     currentTrack = next;
-    if (!canPlay()) {
+    if (!canRun()) {
       incoming.pause();
       incoming.volume = 0;
       outgoing?.pause();
       return;
     }
     try {
-      if (incoming.paused) incoming.currentTime = 0;
+      if (pendingRestart) {
+        incoming.currentTime = 0;
+        pendingRestart = false;
+      }
       await incoming.play();
     } catch {
       return;
@@ -169,12 +178,14 @@ export function createBgmManager() {
       urls[name] = await resolveTrackUrl(name);
     }));
     ready = true;
-    if (canPlay()) await playTrack(preferredTrack(currentPage));
+    if (canRun()) await playTrack(preferredTrack(currentPage));
   }
 
-  async function syncPlayback() {
+  async function syncPlayback(restart = false) {
+    if (restart) pendingRestart = true;
     if (!ready) return;
-    if (!canPlay()) {
+    if (!canRun()) {
+      pendingRestart = false;
       volumeToken += 1;
       Object.values(players).forEach((audio) => {
         audio.pause();
@@ -182,7 +193,7 @@ export function createBgmManager() {
       });
       return;
     }
-    await playTrack(preferredTrack(currentPage));
+    await playTrack(preferredTrack(currentPage), restart);
   }
 
   const api = {
@@ -193,15 +204,15 @@ export function createBgmManager() {
     },
     setPage(page) {
       currentPage = Math.max(1, Number(page) || 1);
-      if (canPlay()) playTrack(preferredTrack(currentPage));
+      if (canRun()) playTrack(preferredTrack(currentPage));
     },
     setSoundEnabled(enabled) {
       soundOn = Boolean(enabled);
-      syncPlayback();
+      syncPlayback(false);
     },
     setMusicEnabled(enabled) {
       musicOn = Boolean(enabled);
-      syncPlayback();
+      syncPlayback(Boolean(enabled));
     },
     duck(active) {
       ducked = Boolean(active);
@@ -223,6 +234,10 @@ export function createBgmManager() {
     get paused() {
       const audio = currentTrack ? players[currentTrack] : null;
       return !audio || audio.paused;
+    },
+    get currentTime() {
+      const audio = currentTrack ? players[currentTrack] : null;
+      return audio ? audio.currentTime : 0;
     },
     availableTracks() {
       return TRACKS.filter((name) => Boolean(urls[name]));
