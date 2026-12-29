@@ -131,10 +131,10 @@ body {
   z-index: 21;
   right: 4px;
   bottom: calc(84px + var(--safe-bottom));
-  width: min(292px, calc(100% - 16px));
-  max-height: min(72%, 560px);
+  width: min(328px, calc(100% - 16px));
+  max-height: min(74%, 580px);
   overflow: hidden;
-  padding: 10px;
+  padding: 12px;
   border-radius: 16px;
   background: rgba(6, 8, 20, 0.88);
   border: 1px solid rgba(246, 212, 138, 0.45);
@@ -146,7 +146,7 @@ body {
 
 .scroll-head {
   margin: 0;
-  font: 700 13px/1.3 Comfortaa, Nunito, sans-serif;
+  font: 700 16px/1.3 Comfortaa, Nunito, sans-serif;
   color: var(--gold);
   text-align: center;
 }
@@ -155,17 +155,17 @@ body {
   overflow: auto;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
 }
 
 .scroll-act p {
-  margin: 4px 0 0;
-  font: 700 11px/1.3 Comfortaa, Nunito, sans-serif;
-  color: var(--gold);
+  margin: 2px 0 2px;
+  font: 700 15px/1.3 Comfortaa, Nunito, sans-serif;
+  color: #ffe7a8;
 }
 
 .scroll-act.is-current p {
-  color: #ffe7a8;
+  color: #fff3c4;
 }
 
 .scroll-chapters {
@@ -176,17 +176,17 @@ body {
 
 .scroll-chapter {
   width: 100%;
-  min-height: 40px;
-  padding: 6px 8px;
+  min-height: 44px;
+  padding: 8px 10px;
   border: 1px solid rgba(246, 212, 138, 0.28);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.04);
-  color: #fff6e4;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff8ee;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 8px;
-  font: 700 12px/1.25 Nunito, sans-serif;
+  font: 700 14px/1.3 Nunito, sans-serif;
   text-align: left;
   cursor: pointer;
 }
@@ -197,24 +197,14 @@ body {
   grid-template-columns: 1fr auto;
 }
 
-.scroll-chapter.is-trial .scroll-title,
-.scroll-chapter.is-trial .scroll-tag {
-  grid-column: 1;
-}
-
-.scroll-chapter.is-trial .scroll-pages {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-}
-
 .scroll-num {
-  min-width: 20px;
-  height: 20px;
+  min-width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: rgba(246, 212, 138, 0.16);
+  background: rgba(246, 212, 138, 0.18);
   display: grid;
   place-items: center;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .scroll-title {
@@ -222,20 +212,19 @@ body {
 }
 
 .scroll-tag {
-  grid-column: 2;
-  justify-self: start;
+  display: inline-block;
+  margin-right: 6px;
   padding: 1px 6px;
   border-radius: 999px;
-  background: rgba(246, 212, 138, 0.16);
-  color: var(--gold);
-  font-size: 10px;
+  background: rgba(246, 212, 138, 0.18);
+  color: #ffe7a8;
+  font-size: 11px;
+  vertical-align: 1px;
 }
 
 .scroll-pages {
-  grid-column: 3;
-  grid-row: 1 / span 2;
-  color: rgba(255, 246, 228, 0.72);
-  font-size: 11px;
+  color: #fff4d6;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -253,16 +242,6 @@ body {
 
 .scroll-chapter.is-current .scroll-pages {
   color: #4a2b08;
-}
-
-.scroll-start {
-  min-height: 38px;
-  border: 1px solid rgba(246, 212, 138, 0.28);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.04);
-  color: #fff6e4;
-  font: 700 12px/1.2 Nunito, sans-serif;
-  cursor: pointer;
 }
 
 .screen-in {
@@ -1631,7 +1610,7 @@ button:focus-visible {
 }
 
 #dev-panel {
-  width: min(292px, calc(100% - 16px));
+  width: min(328px, calc(100% - 16px));
 }
 
 .stage.shake {

@@ -225,8 +225,7 @@ function renderDev() {
       const tag = item.trial ? '<span class="scroll-tag">Испытание</span>' : '';
       return `<button type="button" class="scroll-chapter${trial}${current}" data-page="${item.from}">
         ${num}
-        <span class="scroll-title">${escapeHtml(item.title)}</span>
-        ${tag}
+        <span class="scroll-title">${tag}${escapeHtml(item.title)}</span>
         <span class="scroll-pages">${pageLabel(item.from, item.to)}</span>
       </button>`;
     }).join('');
@@ -238,7 +237,6 @@ function renderDev() {
   devPanel.innerHTML = `
     <div class="scroll-head">Свиток пути</div>
     <div class="scroll-list">${acts}</div>
-    <button type="button" class="scroll-start" data-start="1">К началу сказки</button>
   `;
 }
 
@@ -410,9 +408,8 @@ devToggle.addEventListener('click', () => {
 });
 
 devPanel.addEventListener('click', (event) => {
-  const startButton = event.target.closest('button[data-start]');
   const chapterButton = event.target.closest('button[data-page]');
-  const page = startButton?.dataset.start || chapterButton?.dataset.page;
+  const page = chapterButton?.dataset.page;
   if (!page) return;
   audio.unlock();
   bgm.unlock();
