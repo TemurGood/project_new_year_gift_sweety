@@ -646,6 +646,71 @@ export const FLOW = [
   { id: 'c13', kind: 'comic', act: 'Акт 5', title: 'Комикс 13. Финал' },
 ];
 
+export const CHAPTERS = [
+  {
+    act: 'Акт 1. Светлое царство',
+    items: [
+      { num: 1, title: 'Новогодний бал', from: 1, to: 2 },
+      { num: 2, title: 'Ледяной дракон', from: 3, to: 13 },
+      { num: 3, title: 'Феруза в плену', from: 14, to: 14 },
+      { trial: true, title: 'Спасти Оракула', from: 15, to: 15 },
+      { num: 4, title: 'Пророчество Оракула', from: 16, to: 24 },
+      { trial: true, title: 'Полёт над землёй', from: 25, to: 25 },
+    ],
+  },
+  {
+    act: 'Акт 2. Богатое королевство',
+    items: [
+      { num: 5, title: 'Осада золотых ворот', from: 26, to: 28 },
+      { num: 6, title: 'Пещера Защитника', from: 29, to: 31 },
+      { trial: true, title: 'Бой в пещере', from: 32, to: 32 },
+      { num: 7, title: 'Обвал', from: 33, to: 34 },
+      { trial: true, title: 'Разорвать цепи', from: 35, to: 35 },
+      { num: 8, title: 'Пробуждение Оборотня', from: 36, to: 43 },
+      { num: 9, title: 'Замок и Тёмный Маг', from: 44, to: 47 },
+      { trial: true, title: 'Загадка Мага', from: 48, to: 48 },
+      { num: 10, title: 'Дар Императрицы', from: 49, to: 52 },
+    ],
+  },
+  {
+    act: 'Акт 3. Лунный город',
+    items: [
+      { num: 11, title: 'Полёт на Луну', from: 53, to: 54 },
+      { trial: true, title: 'Собрать игрушки', from: 55, to: 55 },
+      { num: 12, title: 'Ледяная Луна', from: 56, to: 63 },
+      { trial: true, title: 'Генерал Заяц', from: 64, to: 64 },
+      { num: 13, title: 'Тайна ёлки', from: 65, to: 66 },
+      { trial: true, title: 'Нарядить ёлку', from: 67, to: 67 },
+      { num: 14, title: 'Кристаллы Архивариусов', from: 68, to: 72 },
+    ],
+  },
+  {
+    act: 'Акт 4. Страна Магии',
+    items: [
+      { num: 15, title: 'Город в тумане', from: 73, to: 79 },
+      { num: 16, title: 'Тропа над обрывом', from: 80, to: 80 },
+      { num: 17, title: 'Человек-Паук Мустафо', from: 81, to: 83 },
+      { trial: true, title: 'Открыть клетку', from: 84, to: 84 },
+      { num: 18, title: 'Мост к башне', from: 85, to: 88 },
+      { num: 19, title: 'Башня архимага', from: 89, to: 91 },
+      { trial: true, title: 'Починить артефакт', from: 92, to: 92 },
+      { num: 20, title: 'Посох «Яхши»', from: 93, to: 97 },
+    ],
+  },
+  {
+    act: 'Акт 5. Королевство Тьмы',
+    items: [
+      { num: 21, title: 'У врат Тьмы', from: 98, to: 104 },
+      { trial: true, title: 'Сила артефактов', from: 105, to: 105 },
+      { num: 22, title: 'Великая подмога', from: 106, to: 111 },
+      { num: 23, title: 'Ледяной дракон', from: 112, to: 116 },
+      { trial: true, title: 'Заветные слова Папы', from: 117, to: 117 },
+      { num: 24, title: 'Мама свободна', from: 118, to: 126 },
+      { num: 25, title: 'Папа просыпается', from: 127, to: 142 },
+    ],
+  },
+];
+
 const ORDER = FLOW.map((item) => item.id);
 
 const FIRST_SEEN = {

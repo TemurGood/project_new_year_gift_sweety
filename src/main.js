@@ -1,5 +1,5 @@
 import './style.css';
-import { COMICS, FLOW, nextId, seenBefore } from './config/assets.js';
+import { CHAPTERS, COMICS, FLOW, nextId, seenBefore } from './config/assets.js';
 import { FOREST_SCENES } from './config/forest.js';
 import { createAudio } from './audio.js';
 import { createBgmManager } from './audio/bgmManager.js';
@@ -185,14 +185,61 @@ function locatePage(page) {
   return null;
 }
 
+function currentPage() {
+  return Number(pageNum.textContent) || 1;
+}
+
+function pageLabel(from, to) {
+  return from === to ? String(from) : `${from}–${to}`;
+}
+
+function chapterContains(item, page) {
+  return page >= item.from && page <= item.to;
+}
+
+function currentActIndex(page = currentPage()) {
+  return CHAPTERS.findIndex((act) => act.items.some((item) => chapterContains(item, page)));
+}
+
+function scrollToCurrentChapter() {
+  const list = devPanel.querySelector('.scroll-list');
+  const current = devPanel.querySelector('.scroll-chapter.is-current');
+  if (!list || !current) return;
+  const listBox = list.getBoundingClientRect();
+  const itemBox = current.getBoundingClientRect();
+  const top = itemBox.top - listBox.top + list.scrollTop;
+  const target = top - (list.clientHeight - current.offsetHeight) / 2;
+  const maxScroll = Math.max(0, list.scrollHeight - list.clientHeight);
+  list.scrollTop = Math.min(maxScroll, Math.max(0, target));
+}
+
 function renderDev() {
-  let act = '';
-  devPanel.innerHTML = FLOW.map((item) => {
-    const head = item.act !== act ? `<p>${escapeHtml(item.act)}</p>` : '';
-    act = item.act;
-    const current = item.id === game.scene ? ' is-current' : '';
-    return `${head}<button type="button" class="${item.kind}${current}" data-id="${item.id}">${escapeHtml(item.title)}</button>`;
+  const page = currentPage();
+  const activeAct = currentActIndex(page);
+  const acts = CHAPTERS.map((act, actIndex) => {
+    const currentAct = actIndex === activeAct ? ' is-current' : '';
+    const chapters = act.items.map((item) => {
+      const current = chapterContains(item, page) ? ' is-current' : '';
+      const trial = item.trial ? ' is-trial' : '';
+      const num = item.trial ? '' : `<span class="scroll-num">${item.num}</span>`;
+      const tag = item.trial ? '<span class="scroll-tag">Испытание</span>' : '';
+      return `<button type="button" class="scroll-chapter${trial}${current}" data-page="${item.from}">
+        ${num}
+        <span class="scroll-title">${escapeHtml(item.title)}</span>
+        ${tag}
+        <span class="scroll-pages">${pageLabel(item.from, item.to)}</span>
+      </button>`;
+    }).join('');
+    return `<section class="scroll-act${currentAct}">
+      <p>${escapeHtml(act.act)}</p>
+      <div class="scroll-chapters">${chapters}</div>
+    </section>`;
   }).join('');
+  devPanel.innerHTML = `
+    <div class="scroll-head">Свиток пути</div>
+    <div class="scroll-list">${acts}</div>
+    <button type="button" class="scroll-start" data-start="1">К началу сказки</button>
+  `;
 }
 
 function closeDev() {
@@ -356,15 +403,20 @@ devToggle.addEventListener('click', () => {
   devOpen = !devOpen;
   devPanel.hidden = !devOpen;
   devToggle.setAttribute('aria-expanded', String(devOpen));
-  if (devOpen) renderDev();
+  if (devOpen) {
+    renderDev();
+    requestAnimationFrame(() => scrollToCurrentChapter());
+  }
 });
 
 devPanel.addEventListener('click', (event) => {
-  const button = event.target.closest('button[data-id]');
-  if (!button) return;
+  const startButton = event.target.closest('button[data-start]');
+  const chapterButton = event.target.closest('button[data-page]');
+  const page = startButton?.dataset.start || chapterButton?.dataset.page;
+  if (!page) return;
   audio.unlock();
   bgm.unlock();
-  goto(button.dataset.id);
+  gotoPage(page);
 });
 
 pageNum.addEventListener('click', () => {
@@ -396,6 +448,7 @@ stage.addEventListener('pointerdown', () => {
 window.addEventListener('keydown', (event) => {
   if (event.key === 'F9') screen.dispatchEvent(new Event('dev-finish'));
   if (event.key === 'Escape' && pageJumpOpen) closePageJump();
+  if (event.key === 'Escape' && devOpen) closeDev();
 });
 
 startSky(document.querySelector('#sky'));
