@@ -108,14 +108,16 @@ body {
   z-index: 20;
   right: 4px;
   bottom: calc(4px + var(--safe-bottom));
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border-radius: 999px;
+  border-radius: 50%;
   border: 1px solid rgba(246, 212, 138, 0.45);
   background: rgba(8, 10, 24, 0.4);
   color: rgba(255, 244, 214, 0.9);
   font: 700 16px/1 Nunito, sans-serif;
+  display: grid;
+  place-items: center;
   cursor: pointer;
 }
 
@@ -128,7 +130,7 @@ body {
   position: absolute;
   z-index: 21;
   right: 4px;
-  bottom: calc(78px + var(--safe-bottom));
+  bottom: calc(84px + var(--safe-bottom));
   width: min(250px, calc(100% - 16px));
   max-height: min(72%, 560px);
   overflow: auto;
@@ -1389,16 +1391,19 @@ button:focus-visible {
   left: 4px;
   bottom: calc(4px + var(--safe-bottom));
   width: 36px;
-  height: 32px;
-  border-radius: 999px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
   border: 1px solid rgba(246, 212, 138, 0.45);
   background: rgba(8, 10, 24, 0.4);
   color: #fff6e4;
+  display: grid;
+  place-items: center;
   cursor: pointer;
 }
 
 #bgm-toggle {
-  bottom: calc(40px + var(--safe-bottom));
+  bottom: calc(44px + var(--safe-bottom));
 }
 
 #page-num {
@@ -1406,19 +1411,21 @@ button:focus-visible {
   z-index: 20;
   right: 4px;
   left: auto;
-  bottom: calc(40px + var(--safe-bottom));
-  min-width: 32px;
-  height: 32px;
-  padding: 0 8px;
-  border-radius: 999px;
+  bottom: calc(44px + var(--safe-bottom));
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
   border: 1px solid rgba(246, 212, 138, 0.45);
   background: rgba(8, 10, 24, 0.4);
   color: #fff6e4;
   display: grid;
   place-items: center;
   font-family: Rubik, "Balsamiq Sans", Comfortaa, Nunito, sans-serif;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
+  line-height: 1;
   cursor: pointer;
 }
 
