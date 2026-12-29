@@ -409,10 +409,6 @@ pageNum.addEventListener('click', () => {
   else openPageJump();
 });
 
-pageJump.addEventListener('click', (event) => {
-  if (event.target === pageJump) closePageJump();
-});
-
 pageJumpClose.addEventListener('click', () => closePageJump());
 
 pageJumpGrid.addEventListener('click', (event) => {
