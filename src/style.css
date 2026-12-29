@@ -93,6 +93,10 @@ body {
   z-index: 0;
 }
 
+#sky.is-paused {
+  visibility: hidden;
+}
+
 #screen {
   z-index: 1;
 }
@@ -126,6 +130,17 @@ body {
 #voice-toggle[aria-pressed='false'] {
   background: var(--gold);
   color: #3d2506;
+}
+
+#picker-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 19;
+  background: transparent;
+}
+
+.stage.is-picker-open #screen {
+  pointer-events: none;
 }
 
 #dev-panel {
@@ -1488,6 +1503,7 @@ button:focus-visible {
 .stage.is-ui-hidden #dev-toggle,
 .stage.is-ui-hidden #dev-panel,
 .stage.is-ui-hidden #page-jump,
+.stage.is-ui-hidden #picker-backdrop,
 .stage.is-ui-hidden .book-bubble,
 .stage.is-ui-hidden .book-bar,
 .stage.is-ui-hidden .forest-hint,
@@ -1548,10 +1564,11 @@ button:focus-visible {
 }
 
 .page-jump-card {
-  width: min(100%, 320px);
-  max-height: min(78%, 520px);
+  width: min(calc(100% - 16px), 380px);
+  max-height: min(88%, 640px);
   pointer-events: auto;
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 10px;
   padding: 14px;
   border-radius: 20px;
@@ -1567,7 +1584,6 @@ button:focus-visible {
   text-align: center;
 }
 
-#page-jump-close,
 #page-jump-grid button {
   min-height: 36px;
   border-radius: 12px;
@@ -1575,20 +1591,14 @@ button:focus-visible {
   font: 700 14px/1 Nunito, sans-serif;
 }
 
-#page-jump-close {
-  padding: 0 12px;
-  background: linear-gradient(180deg, #ffe7a8, #f0b429);
-  color: #4a2b08;
-  border-color: transparent;
-  cursor: pointer;
-}
-
 #page-jump-grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 6px;
   overflow: auto;
-  max-height: 280px;
+  flex: 1;
+  min-height: 0;
+  max-height: min(68vh, 520px);
   padding: 6px;
 }
 
@@ -1613,7 +1623,6 @@ button:focus-visible {
     0 0 0 2px rgba(255, 244, 200, 0.95),
     0 0 14px 4px rgba(255, 208, 74, 0.95),
     0 0 28px 8px rgba(240, 180, 41, 0.55);
-  animation: page-jump-glow 1.6s ease-in-out infinite;
 }
 
 #page-jump-grid button.is-current.is-game {
@@ -1621,22 +1630,6 @@ button:focus-visible {
     0 0 0 2px rgba(255, 244, 200, 0.95),
     0 0 14px 4px rgba(255, 208, 74, 0.95),
     0 0 28px 8px rgba(240, 180, 41, 0.55);
-}
-
-@keyframes page-jump-glow {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 2px rgba(255, 244, 200, 0.95),
-      0 0 14px 4px rgba(255, 208, 74, 0.95),
-      0 0 28px 8px rgba(240, 180, 41, 0.55);
-  }
-  50% {
-    box-shadow:
-      0 0 0 3px rgba(255, 250, 220, 1),
-      0 0 18px 6px rgba(255, 220, 110, 1),
-      0 0 34px 12px rgba(240, 180, 41, 0.72);
-  }
 }
 
 #dev-panel {

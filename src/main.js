@@ -22,6 +22,8 @@ import {
 import { escapeHtml } from './ui.js';
 import { mountComic } from './comic.js';
 import { mountGame } from './games.js';
+import { imagesForPlace } from './pageAssets.js';
+import { preloadAround, preloadUrls } from './preload.js';
 
 const stage = document.querySelector('#stage');
 const screen = document.querySelector('#screen');
@@ -32,7 +34,7 @@ const uiToggle = document.querySelector('#ui-toggle');
 const pageNum = document.querySelector('#page-num');
 const pageJump = document.querySelector('#page-jump');
 const pageJumpGrid = document.querySelector('#page-jump-grid');
-const pageJumpClose = document.querySelector('#page-jump-close');
+const pickerBackdrop = document.querySelector('#picker-backdrop');
 
 const audio = createAudio();
 const bgm = createBgmManager();
@@ -48,11 +50,15 @@ const game = { scene: 'c1', seen: new Set(), startFrame: 0, startLine: 0 };
 
 let stop = () => {};
 let generation = 0;
+let jumpToken = 0;
 let devOpen = false;
 let pageJumpOpen = false;
 let soundOn = true;
 let uiHidden = false;
 let restoreUiClick = false;
+let pageJumpReady = false;
+let devReady = false;
+const sky = startSky(document.querySelector('#sky'));
 
 const ctx = {
   stage,
@@ -132,6 +138,7 @@ const ctx = {
     pageNum.textContent = String(page);
     pageNum.setAttribute('aria-label', `Страница ${page}`);
     bgm.setPage(page);
+    preloadAround(page, totalPages(), urlsForPage);
   },
 };
 
@@ -191,6 +198,16 @@ function currentPage() {
   return Number(pageNum.textContent) || 1;
 }
 
+function urlsForPage(page) {
+  const place = locatePage(page);
+  return place ? imagesForPlace(place.id, place.frame) : [];
+}
+
+function syncSky() {
+  const covered = Boolean(screen.querySelector('.book, .forest-game'));
+  sky.setCovered(covered);
+}
+
 function pageLabel(from, to) {
   return from === to ? String(from) : `${from}–${to}`;
 }
@@ -215,23 +232,20 @@ function scrollToCurrentChapter() {
   list.scrollTop = Math.min(maxScroll, Math.max(0, target));
 }
 
-function renderDev() {
-  const page = currentPage();
-  const activeAct = currentActIndex(page);
+function ensureDev() {
+  if (devReady) return;
   const acts = CHAPTERS.map((act, actIndex) => {
-    const currentAct = actIndex === activeAct ? ' is-current' : '';
     const chapters = act.items.map((item) => {
-      const current = chapterContains(item, page) ? ' is-current' : '';
       const trial = item.trial ? ' is-trial' : '';
       const num = item.trial ? '' : `<span class="scroll-num">${item.num}</span>`;
       const tag = item.trial ? '<span class="scroll-tag">Испытание</span>' : '';
-      return `<button type="button" class="scroll-chapter${trial}${current}" data-page="${item.from}">
+      return `<button type="button" class="scroll-chapter${trial}" data-page="${item.from}" data-from="${item.from}" data-to="${item.to}">
         ${num}
         <span class="scroll-title">${tag}${escapeHtml(item.title)}</span>
         <span class="scroll-pages">${pageLabel(item.from, item.to)}</span>
       </button>`;
     }).join('');
-    return `<section class="scroll-act${currentAct}">
+    return `<section class="scroll-act" data-act="${actIndex}">
       <p>${escapeHtml(act.act)}</p>
       <div class="scroll-chapters">${chapters}</div>
     </section>`;
@@ -240,18 +254,41 @@ function renderDev() {
     <div class="scroll-head">Свиток пути</div>
     <div class="scroll-list">${acts}</div>
   `;
+  devReady = true;
+}
+
+function renderDev() {
+  ensureDev();
+  const page = currentPage();
+  const activeAct = currentActIndex(page);
+  devPanel.querySelectorAll('.scroll-act').forEach((act) => {
+    act.classList.toggle('is-current', Number(act.dataset.act) === activeAct);
+  });
+  devPanel.querySelectorAll('.scroll-chapter').forEach((button) => {
+    const from = Number(button.dataset.from);
+    const to = Number(button.dataset.to);
+    button.classList.toggle('is-current', page >= from && page <= to);
+  });
+}
+
+function syncPicker() {
+  const open = pageJumpOpen || devOpen;
+  stage.classList.toggle('is-picker-open', open);
+  pickerBackdrop.hidden = !open;
 }
 
 function closeDev() {
   devOpen = false;
   devPanel.hidden = true;
   devToggle.setAttribute('aria-expanded', 'false');
+  syncPicker();
 }
 
 function closePageJump() {
   pageJumpOpen = false;
   pageJump.hidden = true;
   pageNum.setAttribute('aria-expanded', 'false');
+  syncPicker();
 }
 
 function setUiHidden(hidden) {
@@ -275,18 +312,29 @@ function gamePageSet() {
   return pages;
 }
 
-function renderPageJump() {
-  const current = Number(pageNum.textContent) || 1;
+function ensurePageJump() {
+  if (pageJumpReady) return;
   const last = totalPages();
   const games = gamePageSet();
-  pageJumpGrid.innerHTML = Array.from({ length: last }, (_, index) => {
-    const page = index + 1;
-    const classes = [];
-    if (page === current) classes.push('is-current');
-    if (games.has(page)) classes.push('is-game');
-    const classAttr = classes.length ? ` class="${classes.join(' ')}"` : '';
-    return `<button type="button" data-page="${page}"${classAttr}>${page}</button>`;
-  }).join('');
+  const fragment = document.createDocumentFragment();
+  for (let page = 1; page <= last; page += 1) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.page = String(page);
+    button.textContent = String(page);
+    if (games.has(page)) button.classList.add('is-game');
+    fragment.append(button);
+  }
+  pageJumpGrid.append(fragment);
+  pageJumpReady = true;
+}
+
+function renderPageJump() {
+  ensurePageJump();
+  const current = Number(pageNum.textContent) || 1;
+  pageJumpGrid.querySelectorAll('button').forEach((button) => {
+    button.classList.toggle('is-current', Number(button.dataset.page) === current);
+  });
 }
 
 function centerCurrentPageJump() {
@@ -309,14 +357,18 @@ function openPageJump() {
   pageJump.hidden = false;
   pageNum.setAttribute('aria-expanded', 'true');
   renderPageJump();
+  syncPicker();
   requestAnimationFrame(() => centerCurrentPageJump());
 }
 
-function gotoPage(page) {
+async function gotoPage(page) {
   const last = totalPages();
   const next = Math.min(last, Math.max(1, Number(page) || 1));
   const place = locatePage(next);
   if (!place) return;
+  const token = ++jumpToken;
+  await preloadUrls(urlsForPage(next));
+  if (token !== jumpToken) return;
   goto(place.id, place.frame, place.line);
 }
 
@@ -342,23 +394,31 @@ function goto(id, frame = 0, line = 0) {
   if (!scene) return;
   if (scene.kind === 'comic') stop = mountComic(ctx, id);
   else stop = mountGame(ctx, id);
+  syncSky();
   renderDev();
 }
 
 function bootTelegram() {
-  const telegram = window.Telegram?.WebApp;
-  if (!telegram) return;
-  telegram.ready?.();
-  telegram.expand?.();
-  telegram.disableVerticalSwipes?.();
-  telegram.setHeaderColor?.('#070b1e');
-  const apply = () => {
-    if (telegram.viewportStableHeight) {
-      document.documentElement.style.setProperty('--tg-vh', `${telegram.viewportStableHeight}px`);
-    }
+  const start = () => {
+    const telegram = window.Telegram?.WebApp;
+    if (!telegram) return;
+    telegram.ready?.();
+    telegram.expand?.();
+    telegram.disableVerticalSwipes?.();
+    telegram.setHeaderColor?.('#070b1e');
+    const apply = () => {
+      if (telegram.viewportStableHeight) {
+        document.documentElement.style.setProperty('--tg-vh', `${telegram.viewportStableHeight}px`);
+      }
+    };
+    apply();
+    telegram.onEvent?.('viewportChanged', apply);
   };
-  apply();
-  telegram.onEvent?.('viewportChanged', apply);
+  if (window.Telegram?.WebApp) {
+    start();
+    return;
+  }
+  document.querySelector('script[src*="telegram-web-app"]')?.addEventListener('load', start, { once: true });
 }
 
 voiceToggle.addEventListener('click', () => {
@@ -387,6 +447,7 @@ devToggle.addEventListener('click', () => {
   devOpen = !devOpen;
   devPanel.hidden = !devOpen;
   devToggle.setAttribute('aria-expanded', String(devOpen));
+  syncPicker();
   if (devOpen) {
     renderDev();
     requestAnimationFrame(() => scrollToCurrentChapter());
@@ -409,7 +470,10 @@ pageNum.addEventListener('click', () => {
   else openPageJump();
 });
 
-pageJumpClose.addEventListener('click', () => closePageJump());
+pickerBackdrop.addEventListener('click', () => {
+  closePageJump();
+  closeDev();
+});
 
 pageJumpGrid.addEventListener('click', (event) => {
   const button = event.target.closest('button[data-page]');
@@ -443,11 +507,16 @@ window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && devOpen) closeDev();
 });
 
-startSky(document.querySelector('#sky'));
 bootTelegram();
 renderDev();
 speech.cancel();
 goto('c1');
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
 
 if (import.meta.env.DEV) {
   window.__M = { goto, gotoPage, audio, speech, game, bgm };

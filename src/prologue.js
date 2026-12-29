@@ -1,4 +1,5 @@
 import { COMICS } from './config/assets.js';
+import { prepareImage, replayBookImage } from './ui.js';
 
 const SNOW = {
   storm: 22,
@@ -24,6 +25,7 @@ export function mountPrologue(ctx) {
   let started = false;
   let locked = false;
   let gate = false;
+  let shellReady = false;
   const timers = [];
 
   function arm() {
@@ -223,6 +225,25 @@ export function mountPrologue(ctx) {
     }, 420);
   }
 
+  function ensureBook() {
+    if (shellReady) return;
+    shellReady = true;
+    ctx.screen.innerHTML = `
+      <section class="book">
+        <div class="book-art">
+          <img class="book-img" alt="">
+          <div class="book-atmo" aria-hidden="true"></div>
+          <div class="book-flicker" aria-hidden="true"></div>
+          <div class="book-window" aria-hidden="true"></div>
+          <div class="book-sparks" aria-hidden="true"></div>
+        </div>
+        <button class="book-hit" type="button" tabindex="-1" aria-hidden="true"></button>
+        <p class="book-bubble" aria-live="polite"></p>
+        <div class="book-bar"></div>
+      </section>`;
+    ctx.screen.querySelector('.book-hit').addEventListener('click', advance);
+  }
+
   function paint() {
     clearTimers();
     const frame = frames[index];
@@ -233,26 +254,21 @@ export function mountPrologue(ctx) {
     }
     locked = false;
     ctx.setSlide(index, line);
-    ctx.screen.innerHTML = `
-      <section class="book" data-mood="${frame.mood}">
-        <div class="book-art">
-          <img class="book-img" alt="">
-          <div class="book-atmo" aria-hidden="true"></div>
-          <div class="book-flicker" aria-hidden="true"></div>
-          <div class="book-window" aria-hidden="true"></div>
-          <div class="book-sparks" aria-hidden="true"></div>
-        </div>
-        <button class="book-hit" type="button" tabindex="-1" aria-hidden="true"></button>
-        <p class="book-bubble is-${frame.slot}" aria-live="polite"></p>
-        <div class="book-bar"></div>
-      </section>`;
-    const image = ctx.screen.querySelector('.book-img');
-    image.src = frame.image;
-    image.alt = frame.alt;
+    ensureBook();
+    const book = ctx.screen.querySelector('.book');
+    const art = book.querySelector('.book-art');
+    const image = book.querySelector('.book-img');
+    book.dataset.mood = frame.mood;
+    art.classList.remove('is-rumble');
+    book.querySelector('.book-atmo').replaceChildren();
+    book.querySelector('.book-sparks').replaceChildren();
+    art.querySelectorAll('.book-iceflash, .book-readyflash').forEach((node) => node.remove());
+    prepareImage(image, frame.image, frame.alt);
+    replayBookImage(image);
+    book.querySelector('.book-bubble').className = `book-bubble is-${frame.slot}`;
     spawnWeather(frame);
     showBubble();
     enterFx(frame);
-    ctx.screen.querySelector('.book-hit').addEventListener('click', advance);
   }
 
   paint();

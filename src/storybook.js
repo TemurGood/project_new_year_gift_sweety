@@ -1,4 +1,5 @@
 import { FOREST_ART, FOREST_SCENES } from './config/forest.js';
+import { prepareImage, replayBookImage } from './ui.js';
 
 export function mountForestStory(ctx, sceneId) {
   const frames = FOREST_SCENES[sceneId];
@@ -7,6 +8,7 @@ export function mountForestStory(ctx, sceneId) {
   let started = false;
   let locked = false;
   let gate = false;
+  let shellReady = false;
   const timers = [];
 
   function arm() {
@@ -50,8 +52,7 @@ export function mountForestStory(ctx, sceneId) {
   function makeCast(className, src, alt) {
     const image = document.createElement('img');
     image.className = className;
-    image.src = src;
-    image.alt = alt;
+    prepareImage(image, src, alt);
     return image;
   }
 
@@ -60,8 +61,7 @@ export function mountForestStory(ctx, sceneId) {
     if (!spec || line < spec.at || ctx.screen.querySelector('.book-cast')) return;
     const image = document.createElement('img');
     image.className = `book-cast book-cast-${spec.place}`;
-    image.src = spec.src;
-    image.alt = spec.alt;
+    prepareImage(image, spec.src, spec.alt);
     ctx.screen.querySelector('.book').appendChild(image);
   }
 
@@ -154,6 +154,22 @@ export function mountForestStory(ctx, sceneId) {
     }, 420);
   }
 
+  function ensureBook() {
+    if (shellReady) return;
+    shellReady = true;
+    ctx.screen.innerHTML = `
+      <section class="book" data-mood="warm">
+        <div class="book-art">
+          <img class="book-img" alt="">
+          <div class="book-atmo" aria-hidden="true"></div>
+        </div>
+        <button class="book-hit" type="button" tabindex="-1" aria-hidden="true"></button>
+        <p class="book-bubble" aria-live="polite"></p>
+        <div class="book-bar"></div>
+      </section>`;
+    ctx.screen.querySelector('.book-hit').addEventListener('click', advance);
+  }
+
   function paint() {
     clearTimers();
     const frame = frames[index];
@@ -164,27 +180,21 @@ export function mountForestStory(ctx, sceneId) {
     }
     locked = false;
     ctx.setSlide(index, line);
-    ctx.screen.innerHTML = `
-      <section class="book" data-mood="warm">
-        <div class="book-art">
-          <img class="book-img" alt="">
-          <div class="book-atmo" aria-hidden="true"></div>
-        </div>
-        <button class="book-hit" type="button" tabindex="-1" aria-hidden="true"></button>
-        <p class="book-bubble is-${frame.slot}" aria-live="polite"></p>
-        <div class="book-bar"></div>
-      </section>`;
-    const image = ctx.screen.querySelector('.book-img');
-    image.src = frame.image;
-    image.alt = frame.alt;
+    ensureBook();
+    const book = ctx.screen.querySelector('.book');
+    const image = book.querySelector('.book-img');
+    book.querySelectorAll('.book-cast').forEach((node) => node.remove());
+    book.querySelector('.book-atmo').replaceChildren();
+    prepareImage(image, frame.image, frame.alt);
+    replayBookImage(image);
+    book.querySelector('.book-bubble').className = `book-bubble is-${frame.slot}`;
     weather(frame);
     showBubble();
     if (frame.keepKnight) {
-      ctx.screen.querySelector('.book').append(
+      book.append(
         makeCast('book-cast book-cast-knight', FOREST_ART.knightRing, 'Мехринур с Кольцом Света'),
       );
     }
-    ctx.screen.querySelector('.book-hit').addEventListener('click', advance);
   }
 
   paint();

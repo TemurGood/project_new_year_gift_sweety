@@ -1,4 +1,5 @@
 import { FOREST_ART, MINION_SPRITES } from './config/forest.js';
+import { decorateImages, prepareImage } from './ui.js';
 
 function rafLoop(step) {
   let frame = 0;
@@ -258,7 +259,7 @@ function mountRunner(ctx) {
     context.drawImage(image, x, feet - box.h, box.w, box.h);
   }
 
-  play.add(rafLoop((dt) => {
+  const stopRun = rafLoop((dt) => {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (width < 2 || height < 2 || state.progress >= 1) return;
@@ -351,8 +352,10 @@ function mountRunner(ctx) {
     if (state.progress >= 1) {
       view.hint.textContent = 'Богатейшее королевство!';
       play.finish();
+      stopRun();
     }
-  }));
+  });
+  play.add(stopRun);
   return play.stop;
 }
 
@@ -731,7 +734,7 @@ function mountMoon(ctx) {
     window.removeEventListener('pointercancel', clearSteer);
   });
 
-  play.add(rafLoop((dt) => {
+  const stopMoon = rafLoop((dt) => {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (width < 2 || state.got >= goal) return;
@@ -785,8 +788,10 @@ function mountMoon(ctx) {
     drawCenteredSprite(context, pegasus, state.x, state.y, riderSize);
     if (state.got >= goal) {
       play.finish();
+      stopMoon();
     }
-  }));
+  });
+  play.add(stopMoon);
   return play.stop;
 }
 
@@ -1075,26 +1080,13 @@ function mountLockpick(ctx) {
   return play.stop;
 }
 
-function sliceArtifact(image) {
-  const width = image.naturalWidth;
-  const height = image.naturalHeight;
-  const halfW = Math.floor(width / 2);
-  const halfH = Math.floor(height / 2);
-  return [0, 1, 2, 3].map((id) => {
-    const col = id % 2;
-    const row = Math.floor(id / 2);
-    const canvas = document.createElement('canvas');
-    canvas.width = halfW;
-    canvas.height = halfH;
-    const context = canvas.getContext('2d');
-    context.drawImage(image, col * halfW, row * halfH, halfW, halfH, 0, 0, halfW, halfH);
-    return { id, src: canvas.toDataURL('image/png') };
-  });
-}
+const ARTIFACT_PIECES = [0, 1, 2, 3].map((id) => ({
+  id,
+  src: `/assets/sprites/item_proton_artifact_${id}.png`,
+}));
 
 function mountProton(ctx) {
   const play = session(ctx);
-  const artifact = loadArt('/assets/sprites/item_proton_artifact.png');
   ctx.screen.innerHTML = `
     <section class="forest-game artifact-game">
       <img class="forest-bg" src="/assets/illustrations/Artifact_game.jpg" alt="Разбитый артефакт в башне архимага">
@@ -1113,7 +1105,7 @@ function mountProton(ctx) {
     const meter = game.querySelector('.meter i');
     const cover = game.querySelector('.artifact-cover');
     const tray = game.querySelector('.artifact-tray');
-    const pieces = sliceArtifact(artifact);
+    const pieces = ARTIFACT_PIECES;
     const slots = [];
     let placed = 0;
     let picked = null;
@@ -1126,6 +1118,7 @@ function mountProton(ctx) {
       slot.dataset.id = String(piece.id);
       slot.setAttribute('aria-label', 'Силуэт куска');
       slot.innerHTML = `<img src="${piece.src}" alt="">`;
+      prepareImage(slot.querySelector('img'), piece.src, '');
       cover.append(slot);
       slots.push(slot);
     });
@@ -1147,6 +1140,7 @@ function mountProton(ctx) {
       slot.dataset.filled = '1';
       slot.classList.add('is-filled');
       slot.innerHTML = `<img src="${piece.dataset.src}" alt="">`;
+      prepareImage(slot.querySelector('img'), piece.dataset.src, '');
       piece.classList.add('is-placed');
       piece.disabled = true;
       clearPick();
@@ -1179,6 +1173,7 @@ function mountProton(ctx) {
       button.dataset.src = piece.src;
       button.setAttribute('aria-label', 'Кусок артефакта');
       button.innerHTML = `<img src="${piece.src}" alt="">`;
+      prepareImage(button.querySelector('img'), piece.src, '');
       const holder = document.createElement('div');
       holder.className = 'artifact-piece-slot';
       holder.append(button);
@@ -1271,11 +1266,7 @@ function mountProton(ctx) {
     });
   }
 
-  if (artReady(artifact)) startPuzzle();
-  else {
-    artifact.addEventListener('load', startPuzzle, { once: true });
-    play.add(() => artifact.removeEventListener('load', startPuzzle));
-  }
+  startPuzzle();
   return play.stop;
 }
 
@@ -1456,5 +1447,7 @@ const GAMES = {
 
 export function mountGame(ctx, id) {
   ctx.setSlide(0);
-  return GAMES[id](ctx);
+  const stop = GAMES[id](ctx);
+  decorateImages(ctx.screen);
+  return stop;
 }

@@ -243,6 +243,7 @@ export function startSky(canvas) {
 
   let frame = 0;
   let running = true;
+  let paused = false;
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -253,7 +254,7 @@ export function startSky(canvas) {
   }
 
   function draw(time) {
-    if (!running) return;
+    if (!running || paused) return;
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     const sky = context.createLinearGradient(0, 0, 0, height);
@@ -326,9 +327,23 @@ export function startSky(canvas) {
   observer.observe(canvas);
   frame = requestAnimationFrame(draw);
 
-  return () => {
-    running = false;
-    cancelAnimationFrame(frame);
-    observer.disconnect();
+  return {
+    stop() {
+      running = false;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    },
+    setCovered(covered) {
+      if (paused === covered) return;
+      paused = covered;
+      canvas.classList.toggle('is-paused', covered);
+      if (covered) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        context.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+        return;
+      }
+      if (running) frame = requestAnimationFrame(draw);
+    },
   };
 }

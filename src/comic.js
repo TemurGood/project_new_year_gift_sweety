@@ -1,5 +1,5 @@
 import { COMICS, ASSETS_CONFIG } from './config/assets.js';
-import { bindImageFallbacks, escapeHtml } from './ui.js';
+import { bindImageFallbacks, prepareImage, replayBookImage } from './ui.js';
 import { mountPrologue } from './prologue.js';
 import { mountForestStory } from './storybook.js';
 
@@ -10,6 +10,7 @@ export function mountComic(ctx, comicId) {
   let index = Math.min(Math.max(ctx.startFrame || 0, 0), comic.frames.length - 1);
   const timers = [];
   let stopSalute = () => {};
+  let shellReady = false;
 
   function later(fn, ms) {
     const id = window.setTimeout(() => {
@@ -94,45 +95,70 @@ export function mountComic(ctx, comicId) {
     }
   }
 
+  function advance() {
+    const frame = comic.frames[index];
+    if (frame.action || frame.replay) return;
+    ctx.play('click');
+    if (index >= comic.frames.length - 1) ctx.gotoNext();
+    else {
+      index += 1;
+      paint();
+    }
+  }
+
+  function ensureBook() {
+    if (shellReady) return;
+    shellReady = true;
+    ctx.screen.innerHTML = `
+      <section class="book">
+        <div class="book-art"><img class="book-img" alt=""></div>
+        <button class="book-hit" type="button" tabindex="-1" aria-hidden="true"></button>
+        <p class="book-bubble is-high is-long" aria-live="polite"></p>
+        <div class="book-bar"></div>
+      </section>`;
+    ctx.screen.querySelector('.book-hit').addEventListener('click', advance);
+  }
+
   function paint() {
     clearSalute();
     const frame = comic.frames[index];
     ctx.setSlide(index);
     const card = ASSETS_CONFIG.illustrations[frame.ill];
     const voiceUrl = frame.voiceFile ? ASSETS_CONFIG.voices[frame.voiceFile] : null;
-    const picture = card?.image
-      ? `<img class="book-img" src="${escapeHtml(card.image)}" alt="${escapeHtml(card.caption || '')}">`
-      : '';
     const buttonClass = frame.action || frame.replay ? 'book-rescue' : 'book-next';
-    ctx.screen.innerHTML = `
-      <section class="book${frame.black ? ' is-night' : ''}">
-        <div class="book-art">${picture}</div>
-        <button class="book-hit" type="button" tabindex="-1" aria-hidden="true"></button>
-        <p class="book-bubble is-high is-long" aria-live="polite"></p>
-        <div class="book-bar">${frame.action || frame.replay ? `<button class="${buttonClass}" type="button"></button>` : ''}</div>
-      </section>`;
-    const bubble = ctx.screen.querySelector('.book-bubble');
+    ensureBook();
+    const book = ctx.screen.querySelector('.book');
+    const art = book.querySelector('.book-art');
+    let image = art.querySelector('.book-img');
+    book.classList.toggle('is-night', Boolean(frame.black));
+    if (card?.image) {
+      if (!image) {
+        image = document.createElement('img');
+        image.className = 'book-img';
+        art.prepend(image);
+      }
+      image.hidden = false;
+      prepareImage(image, card.image, card.caption || '');
+      replayBookImage(image);
+    } else if (image) {
+      image.hidden = true;
+      image.removeAttribute('src');
+    }
+    const bubble = book.querySelector('.book-bubble');
     const text = frame.text || '';
     bubble.textContent = text;
+    bubble.classList.remove('is-in');
     bubble.classList.toggle('is-empty', !text);
+    void bubble.offsetWidth;
     if (text) bubble.classList.add('is-in');
-    const button = ctx.screen.querySelector('.book-bar button');
+    const bar = book.querySelector('.book-bar');
+    bar.innerHTML = frame.action || frame.replay ? `<button class="${buttonClass}" type="button"></button>` : '';
+    const button = bar.querySelector('button');
     const spoken = frame.voice || text;
     if (spoken) ctx.say(spoken, voiceUrl || null);
     bindImageFallbacks(ctx.screen, card?.emoji || '✨');
 
     playFrameFx(frame);
-
-    const advance = () => {
-      if (frame.action || frame.replay) return;
-      ctx.play('click');
-      if (index >= comic.frames.length - 1) ctx.gotoNext();
-      else {
-        index += 1;
-        paint();
-      }
-    };
-    ctx.screen.querySelector('.book-hit').addEventListener('click', advance);
 
     if (frame.action) {
       button.textContent = frame.action.label;
