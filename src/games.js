@@ -1420,8 +1420,8 @@ function mountWords(ctx) {
         ctx.whiteFlash();
         ctx.sparkle(22);
         popAt(ctx, button, 24, '⭐');
-        hint.hidden = false;
-        hint.textContent = 'Посох проснулся!';
+        hint.hidden = true;
+        hint.textContent = '';
         play.finish();
         return;
       }
