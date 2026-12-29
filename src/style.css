@@ -2188,8 +2188,8 @@ button:focus-visible {
 .book-bar {
   position: absolute;
   z-index: 6;
-  left: 78px;
-  right: 42px;
+  left: 50px;
+  right: 50px;
   bottom: calc(4px + var(--safe-bottom));
   display: flex;
   flex-direction: column;
