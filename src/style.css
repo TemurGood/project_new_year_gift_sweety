@@ -2108,6 +2108,7 @@ button:focus-visible {
   font-weight: 700;
   line-height: 1.32;
   text-align: center;
+  white-space: pre-line;
   box-shadow:
     0 12px 28px rgba(18, 12, 32, 0.28),
     0 0 0 3px rgba(255, 255, 255, 0.72);
@@ -2940,6 +2941,7 @@ button:focus-visible {
   font-weight: 700;
   text-align: center;
   text-wrap: balance;
+  white-space: pre-line;
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
   pointer-events: none;
 }

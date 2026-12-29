@@ -183,7 +183,7 @@ function mountRunner(ctx) {
     <section class="forest-game flight-game">
       <canvas class="flight-world"></canvas>
       <div class="meter" aria-hidden="true"><i></i></div>
-      <p class="forest-hint is-top">Нажми 👆 — чтобы лететь</p>
+      <p class="forest-hint is-top">Нажми 👆, чтобы парить</p>
     </section>`;
   const view = {
     root: ctx.screen.querySelector('.flight-game'),
@@ -516,7 +516,7 @@ function mountMage(ctx) {
         <p class="star-count"></p>
         <div class="choice-row"></div>
       </div>
-      <p class="forest-hint is-top">Сколько звёзд?</p>
+      <p class="forest-hint is-top">Маг использует все силы — его можно победить только знаниями…\nСколько звёзд показывает Маг?</p>
     </section>`;
   const hint = ctx.screen.querySelector('.forest-hint');
   const rounds = [3, 5, 2];
@@ -536,7 +536,7 @@ function mountMage(ctx) {
     const answer = rounds[round];
     stars.textContent = '⭐'.repeat(answer);
     row.replaceChildren();
-    hint.textContent = `Раунд ${round + 1} из 3. Сколько звёзд?`;
+    hint.textContent = 'Маг использует все силы — его можно победить только знаниями…\nСколько звёзд показывает Маг?';
     ctx.say(`Сколько звёзд?`);
     optionsFor(answer).forEach((value) => {
       const button = document.createElement('button');
@@ -1300,7 +1300,7 @@ function mountBattle(ctx) {
       <div class="meter" aria-hidden="true"><i></i></div>
       <div class="battle-field"></div>
       <div class="battle-tools">${battleToolsMarkup()}</div>
-      <p class="forest-hint is-top">Нажимай на артефакты и заряжай их светом</p>
+      <p class="forest-hint is-top">Заряди артефакты энергией!</p>
     </section>`;
   const hint = ctx.screen.querySelector('.forest-hint');
   const meter = ctx.screen.querySelector('.meter i');
@@ -1397,7 +1397,7 @@ function mountWords(ctx) {
       <div class="words-board">
         <div class="choice-col"></div>
       </div>
-      <p class="forest-hint is-top">Какие слова разбудят Посох?</p>
+      <p class="forest-hint is-top" hidden></p>
     </section>`;
   const hint = ctx.screen.querySelector('.forest-hint');
   const bg = ctx.screen.querySelector('.forest-bg');
@@ -1419,12 +1419,14 @@ function mountWords(ctx) {
         ctx.whiteFlash();
         ctx.sparkle(22);
         popAt(ctx, button, 24, '⭐');
+        hint.hidden = false;
         hint.textContent = 'Посох проснулся!';
         play.finish();
         return;
       }
       ctx.play(option.sound);
       ctx.shake();
+      hint.hidden = false;
       hint.textContent = option.line;
       ctx.say(option.line);
       bg.classList.remove('wobble');
