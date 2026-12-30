@@ -48,6 +48,7 @@ function session(ctx) {
     finish() {
       if (done || !ctx.alive()) return;
       done = true;
+      ctx.sfx('sfx_win');
       ctx.play('fanfare');
       ctx.flash();
       ctx.sparkle(18);
@@ -98,6 +99,7 @@ function mountPigs(ctx) {
       if (minion.disabled) return;
       minion.disabled = true;
       minion.classList.add('gone');
+      ctx.sfx('sfx_sword', { vary: true });
       ctx.play('pop');
       popAt(ctx, minion, 20);
       ctx.shake();
@@ -228,6 +230,7 @@ function mountRunner(ctx) {
       state.stalled = false;
       state.holding = true;
       state.vy = -640;
+      ctx.sfx('sfx_fly', { vary: true });
       ctx.play('whoosh');
       const point = canvasPoint(ctx, canvas, canvas.clientWidth * 0.22, state.y);
       ctx.burst(point.x, point.y, 16);
@@ -236,6 +239,7 @@ function mountRunner(ctx) {
     }
     if (state.holding) return;
     state.holding = true;
+    ctx.sfx('sfx_fly', { vary: true });
     ctx.play('whoosh');
   };
   const release = () => {
@@ -393,6 +397,7 @@ function mountCrystals(ctx) {
       if (minion.disabled) return;
       minion.disabled = true;
       minion.classList.add('gone');
+      ctx.sfx('sfx_sword', { vary: true });
       ctx.play('pop');
       popAt(ctx, minion, 20, '💥');
       ctx.shake();
@@ -476,6 +481,7 @@ function mountLocks(ctx) {
     lock.disabled = true;
     key.disabled = true;
     key.classList.add('gone');
+    ctx.sfx('sfx_chain', { vary: true });
     ctx.play('bell');
     popAt(ctx, lock, 18);
     ctx.flash();
@@ -766,6 +772,7 @@ function mountMoon(ctx) {
         && Math.abs(item.y - (state.y + rider.h * 0.18)) < rider.h * 0.18 + toy.h * 0.26;
       if (hit) {
         state.got += 1;
+        ctx.sfx('sfx_toy_catch', { vary: true, step: state.got - 1 });
         ctx.play('bell');
         const point = canvasPoint(ctx, canvas, item.x, item.y);
         ctx.burst(point.x, point.y, 16);
@@ -819,6 +826,7 @@ function mountRabbit(ctx) {
     spot += 1;
     rabbit.style.left = `${x}%`;
     rabbit.style.top = `${y}%`;
+    if (spot > 1) ctx.sfx('sfx_bunny_hop', { vary: true });
   };
   hop();
   const timer = window.setInterval(hop, 900);
@@ -938,6 +946,7 @@ function mountTree(ctx) {
     image.alt = '';
     slot.replaceChildren(image);
     picked.button.remove();
+    ctx.sfx('sfx_ornament', { vary: true });
     ctx.play('bell');
     popAt(ctx, slot, 14, starSlot ? '⭐' : '✨');
     hung += 1;
@@ -946,6 +955,7 @@ function mountTree(ctx) {
     if (hung === 8) {
       tree.classList.add('lit');
       game.classList.add('lit');
+      ctx.sfx('sfx_ornament', { finale: true });
       ctx.play('magic');
       ctx.flash();
       ctx.sparkle(20);
@@ -1047,6 +1057,7 @@ function mountLockpick(ctx) {
     if (locked) return;
     locked = true;
     pins += 1;
+    ctx.sfx('sfx_lock_open');
     ctx.play('bell');
     popAt(ctx, ring, 18, '🔓');
     ctx.flash();
@@ -1070,6 +1081,7 @@ function mountLockpick(ctx) {
     button.addEventListener('click', () => {
       if (locked || pins >= 3) return;
       pinAngle += Number(button.dataset.dir) * step;
+      ctx.sfx('sfx_lock_tick', { vary: true });
       ctx.play('click');
       if (paint()) succeed();
     });
@@ -1145,6 +1157,7 @@ function mountProton(ctx) {
       clearPick();
       placed += 1;
       meter.style.width = `${(placed / 4) * 100}%`;
+      ctx.sfx('sfx_artifact', { vary: true, finale: placed === 4 });
       ctx.play('magic');
       popAt(ctx, slot, 16);
       ctx.flash();
@@ -1425,6 +1438,7 @@ function mountWords(ctx) {
         row.querySelectorAll('button').forEach((choice) => {
           choice.disabled = true;
         });
+        ctx.sfx('sfx_magic_dress');
         ctx.play('magic');
         ctx.whiteFlash();
         ctx.sparkle(22);

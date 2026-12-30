@@ -4,6 +4,7 @@ import { FOREST_SCENES } from './config/forest.js';
 import { createAudio } from './audio.js';
 import { createBgmManager } from './audio/bgmManager.js';
 import { createVoiceManager } from './audio/voiceManager.ts';
+import { createSfxManager } from './audio/sfxManager.ts';
 import { createSpeech, NARRATION_ENABLED } from './speech.js';
 import {
   burst,
@@ -41,13 +42,16 @@ const pickerBackdrop = document.querySelector('#picker-backdrop');
 
 const audio = createAudio();
 const bgm = createBgmManager();
+let sfx = null;
 const voice = createVoiceManager({
   bgm,
   onSpeakingChange(speaking) {
     voiceReplay.classList.toggle('is-speaking', speaking);
     voiceReplay.setAttribute('aria-pressed', String(speaking));
+    sfx?.setVoiceActive(speaking);
   },
 });
+sfx = createSfxManager(voice);
 const speech = createSpeech({
   onVoiceStart() {
     bgm.setDucking(true);
@@ -96,6 +100,10 @@ const ctx = {
   },
   playVoiceClip(name) {
     return voice.playClip(name);
+  },
+  sfx(name, options) {
+    if (!soundOn) return;
+    sfx.play(name, options);
   },
   say(text, url, force = false) {
     if (!NARRATION_ENABLED) return;
@@ -157,6 +165,7 @@ const ctx = {
     bgm.setPage(page);
     voice.setPage(page);
     voice.playPage(page);
+    syncSfx(page);
     preloadAround(page, totalPages(), urlsForPage);
     queueMicrotask(() => syncAmbient());
   },
@@ -216,6 +225,27 @@ function locatePage(page) {
 
 function currentPage() {
   return Number(pageNum.textContent) || 1;
+}
+
+let lastSfxPage = 0;
+const RUMBLE_PAGES = new Set([33, 34, 36, 37, 38]);
+const BATTLE_PAGES = new Set([
+  44, 45, 46, 47, 49,
+  59, 60, 61, 62, 63,
+  104, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116,
+]);
+
+function syncSfx(page) {
+  const changed = lastSfxPage !== page;
+  if (lastSfxPage && changed) sfx.play('sfx_page');
+  lastSfxPage = page;
+  if (page >= 135 && page <= 142) sfx.startBirds();
+  else sfx.stopBirds();
+  if (!changed) return;
+  if (RUMBLE_PAGES.has(page)) sfx.play('sfx_rumble');
+  if (page === 13 || page === 122) sfx.play('sfx_magic_dress');
+  if (page === 118) sfx.play('sfx_beam');
+  if (BATTLE_PAGES.has(page)) sfx.play('sfx_sword', { vary: true });
 }
 
 function urlsForPage(page) {
@@ -430,6 +460,7 @@ function goto(id, frame = 0, line = 0) {
   document.querySelector('#fx').replaceChildren();
   speech.cancel();
   voice.stop();
+  sfx.stopBirds();
   bgm.setDucking(false);
   stage.classList.remove('shake');
   game.scene = id;
@@ -475,6 +506,7 @@ voiceReplay.addEventListener('click', () => {
   audio.unlock();
   bgm.unlock();
   voice.unlock();
+  sfx.unlock();
   if (!soundOn) return;
   voice.replay();
 });
@@ -487,16 +519,19 @@ voiceToggle.addEventListener('click', () => {
   voiceToggle.setAttribute('aria-label', soundOn ? 'Звук сказки включён' : 'Звук сказки выключен');
   bgm.setSoundEnabled(soundOn);
   voice.setSoundEnabled(soundOn);
+  sfx.setSoundEnabled(soundOn);
   if (!soundOn) {
     speech.cancel();
     voice.stop();
+    sfx.stopBirds();
     bgm.setDucking(false);
   } else {
     audio.unlock();
     bgm.unlock();
     voice.unlock();
+    sfx.unlock();
     audio.play('click');
-    voice.replay();
+    if (currentPage() >= 135 && currentPage() <= 142) sfx.startBirds();
   }
 });
 
@@ -523,6 +558,7 @@ devPanel.addEventListener('click', (event) => {
   audio.unlock();
   bgm.unlock();
   voice.unlock();
+  sfx.unlock();
   gotoPage(page);
 });
 
@@ -530,6 +566,7 @@ pageNum.addEventListener('click', () => {
   audio.unlock();
   bgm.unlock();
   voice.unlock();
+  sfx.unlock();
   if (pageJumpOpen) closePageJump();
   else openPageJump();
 });
@@ -545,6 +582,7 @@ pageJumpGrid.addEventListener('click', (event) => {
   audio.unlock();
   bgm.unlock();
   voice.unlock();
+  sfx.unlock();
   gotoPage(button.dataset.page);
 });
 
@@ -557,6 +595,7 @@ stage.addEventListener('pointerdown', (event) => {
   audio.unlock();
   bgm.unlock();
   voice.unlock();
+  sfx.unlock();
 }, { capture: true });
 
 stage.addEventListener('click', (event) => {
@@ -585,5 +624,5 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 }
 
 if (import.meta.env.DEV) {
-  window.__M = { goto, gotoPage, audio, speech, game, bgm, voice };
+  window.__M = { goto, gotoPage, audio, speech, game, bgm, voice, sfx };
 }
