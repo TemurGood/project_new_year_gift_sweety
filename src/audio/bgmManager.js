@@ -7,10 +7,10 @@ const TRACKS = ['bgm_ball', 'bgm_mystery', 'bgm_adventure', 'bgm_battle', 'bgm_f
 
 const PAGE_TRACKS = [
   { track: 'bgm_ball', ranges: [[1, 2], [50, 52], [65, 72]] },
-  { track: 'bgm_mystery', ranges: [[3, 13], [33, 39], [73, 83], [87, 91], [98, 103]] },
-  { track: 'bgm_adventure', ranges: [[16, 31], [40, 43], [53, 58], [85, 86], [93, 97]] },
-  { track: 'bgm_battle', ranges: [[14, 15], [32, 32], [44, 49], [59, 64], [104, 117]] },
-  { track: 'bgm_finale', ranges: [[118, 142]] },
+  { track: 'bgm_mystery', ranges: [[3, 13], [38, 39], [73, 83], [87, 91], [98, 103]] },
+  { track: 'bgm_adventure', ranges: [[16, 31], [40, 43], [53, 57], [85, 86], [93, 97]] },
+  { track: 'bgm_battle', ranges: [[14, 15], [32, 37], [44, 49], [58, 64], [104, 118]] },
+  { track: 'bgm_finale', ranges: [[119, 142]] },
 ];
 
 function inRanges(page, ranges) {

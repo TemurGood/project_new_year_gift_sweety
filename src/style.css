@@ -2443,7 +2443,7 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: calc(18px + var(--safe-top)) 16px calc(118px + var(--safe-bottom));
+  padding: calc(118px + var(--safe-top)) 16px calc(118px + var(--safe-bottom));
 }
 
 .chain-game .lock,
@@ -2959,6 +2959,10 @@ button:focus-visible {
 .tree-game .slot[data-filled='1'] {
   background: transparent;
   box-shadow: none;
+}
+
+.tree-game .forest-hint {
+  bottom: calc(118px + var(--safe-bottom));
 }
 
 .tree-game .tray {
