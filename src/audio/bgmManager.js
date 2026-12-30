@@ -208,6 +208,9 @@ export function createBgmManager() {
       const token = ++volumeToken;
       fadeVolume(audio, targetVolume(), DUCK_MS, () => token === volumeToken);
     },
+    setDucking(active) {
+      api.duck(active);
+    },
     get currentTrack() {
       return currentTrack;
     },

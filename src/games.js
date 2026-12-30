@@ -1417,7 +1417,7 @@ function mountWords(ctx) {
     button.type = 'button';
     button.className = option.win ? 'choice spell win-word' : 'choice spell';
     button.textContent = option.label;
-    button.addEventListener('click', () => {
+    button.addEventListener('click', async () => {
       if (locked) return;
       showBubble(option.line);
       if (option.win) {
@@ -1429,9 +1429,20 @@ function mountWords(ctx) {
         ctx.whiteFlash();
         ctx.sparkle(22);
         popAt(ctx, button, 24, '⭐');
-        play.finish();
+        const voiceDone = ctx.playVoiceClip('117angel');
+        if (!ctx.soundEnabled) {
+          await new Promise((resolve) => window.setTimeout(resolve, 4000));
+        } else {
+          await Promise.race([
+            voiceDone,
+            new Promise((resolve) => window.setTimeout(resolve, 12000)),
+          ]);
+        }
+        if (ctx.alive()) play.finish();
         return;
       }
+      const clip = option.label.includes('Абра') ? '117abra' : '117chixus';
+      ctx.playVoiceClip(clip);
       ctx.play(option.sound);
       ctx.shake();
       bg.classList.remove('wobble');

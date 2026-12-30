@@ -1,3 +1,4 @@
+import { rmSync } from 'node:fs';
 import { defineConfig } from 'vite';
 
 function cacheHeaders() {
@@ -28,6 +29,12 @@ export default defineConfig({
       name: 'cache-headers',
       configurePreviewServer(server) {
         server.middlewares.use(cacheHeaders());
+      },
+    },
+    {
+      name: 'exclude-raw-voice',
+      closeBundle() {
+        rmSync('dist/assets/audio/raw_voice', { recursive: true, force: true });
       },
     },
   ],

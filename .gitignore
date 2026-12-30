@@ -2,3 +2,5 @@ node_modules
 dist
 .DS_Store
 *.local
+raw_voice_backup/
+public/assets/audio/raw_voice/

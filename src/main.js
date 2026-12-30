@@ -3,6 +3,7 @@ import { CHAPTERS, COMICS, FLOW, nextId, seenBefore } from './config/assets.js';
 import { FOREST_SCENES } from './config/forest.js';
 import { createAudio } from './audio.js';
 import { createBgmManager } from './audio/bgmManager.js';
+import { createVoiceManager } from './audio/voiceManager.ts';
 import { createSpeech, NARRATION_ENABLED } from './speech.js';
 import {
   burst,
@@ -31,6 +32,7 @@ const screen = document.querySelector('#screen');
 const devToggle = document.querySelector('#dev-toggle');
 const devPanel = document.querySelector('#dev-panel');
 const voiceToggle = document.querySelector('#voice-toggle');
+const voiceReplay = document.querySelector('#voice-replay');
 const uiToggle = document.querySelector('#ui-toggle');
 const pageNum = document.querySelector('#page-num');
 const pageJump = document.querySelector('#page-jump');
@@ -39,12 +41,19 @@ const pickerBackdrop = document.querySelector('#picker-backdrop');
 
 const audio = createAudio();
 const bgm = createBgmManager();
+const voice = createVoiceManager({
+  bgm,
+  onSpeakingChange(speaking) {
+    voiceReplay.classList.toggle('is-speaking', speaking);
+    voiceReplay.setAttribute('aria-pressed', String(speaking));
+  },
+});
 const speech = createSpeech({
   onVoiceStart() {
-    bgm.duck(true);
+    bgm.setDucking(true);
   },
   onVoiceEnd() {
-    bgm.duck(false);
+    bgm.setDucking(false);
   },
 });
 const game = { scene: 'c1', seen: new Set(), startFrame: 0, startLine: 0 };
@@ -78,9 +87,15 @@ const ctx = {
     return game.startLine;
   },
   alive: () => false,
+  get soundEnabled() {
+    return soundOn;
+  },
   play(name) {
     if (!soundOn) return;
     audio.play(name);
+  },
+  playVoiceClip(name) {
+    return voice.playClip(name);
   },
   say(text, url, force = false) {
     if (!NARRATION_ENABLED) return;
@@ -140,6 +155,8 @@ const ctx = {
     pageNum.textContent = String(page);
     pageNum.setAttribute('aria-label', `Страница ${page}`);
     bgm.setPage(page);
+    voice.setPage(page);
+    voice.playPage(page);
     preloadAround(page, totalPages(), urlsForPage);
     queueMicrotask(() => syncAmbient());
   },
@@ -412,7 +429,8 @@ function goto(id, frame = 0, line = 0) {
   clearFxTimers();
   document.querySelector('#fx').replaceChildren();
   speech.cancel();
-  bgm.duck(false);
+  voice.stop();
+  bgm.setDucking(false);
   stage.classList.remove('shake');
   game.scene = id;
   game.seen = new Set(seenBefore(id));
@@ -453,6 +471,14 @@ function bootTelegram() {
   document.querySelector('script[src*="telegram-web-app"]')?.addEventListener('load', start, { once: true });
 }
 
+voiceReplay.addEventListener('click', () => {
+  audio.unlock();
+  bgm.unlock();
+  voice.unlock();
+  if (!soundOn) return;
+  voice.replay();
+});
+
 voiceToggle.addEventListener('click', () => {
   soundOn = !soundOn;
   speech.enabled = NARRATION_ENABLED && soundOn;
@@ -460,13 +486,17 @@ voiceToggle.addEventListener('click', () => {
   voiceToggle.setAttribute('aria-pressed', String(soundOn));
   voiceToggle.setAttribute('aria-label', soundOn ? 'Звук сказки включён' : 'Звук сказки выключен');
   bgm.setSoundEnabled(soundOn);
+  voice.setSoundEnabled(soundOn);
   if (!soundOn) {
     speech.cancel();
-    bgm.duck(false);
+    voice.stop();
+    bgm.setDucking(false);
   } else {
     audio.unlock();
     bgm.unlock();
+    voice.unlock();
     audio.play('click');
+    voice.replay();
   }
 });
 
@@ -492,12 +522,14 @@ devPanel.addEventListener('click', (event) => {
   if (!page) return;
   audio.unlock();
   bgm.unlock();
+  voice.unlock();
   gotoPage(page);
 });
 
 pageNum.addEventListener('click', () => {
   audio.unlock();
   bgm.unlock();
+  voice.unlock();
   if (pageJumpOpen) closePageJump();
   else openPageJump();
 });
@@ -512,6 +544,7 @@ pageJumpGrid.addEventListener('click', (event) => {
   if (!button) return;
   audio.unlock();
   bgm.unlock();
+  voice.unlock();
   gotoPage(button.dataset.page);
 });
 
@@ -523,6 +556,7 @@ stage.addEventListener('pointerdown', (event) => {
   }
   audio.unlock();
   bgm.unlock();
+  voice.unlock();
 }, { capture: true });
 
 stage.addEventListener('click', (event) => {
@@ -551,5 +585,5 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 }
 
 if (import.meta.env.DEV) {
-  window.__M = { goto, gotoPage, audio, speech, game, bgm };
+  window.__M = { goto, gotoPage, audio, speech, game, bgm, voice };
 }
