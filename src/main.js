@@ -15,6 +15,7 @@ import {
   iceFlash,
   mountSalute,
   sparkle,
+  startAmbient,
   startSky,
   whiteFlash,
   beastFlash,
@@ -59,6 +60,7 @@ let restoreUiClick = false;
 let pageJumpReady = false;
 let devReady = false;
 const sky = startSky(document.querySelector('#sky'));
+const ambient = startAmbient(stage);
 
 const ctx = {
   stage,
@@ -139,6 +141,7 @@ const ctx = {
     pageNum.setAttribute('aria-label', `Страница ${page}`);
     bgm.setPage(page);
     preloadAround(page, totalPages(), urlsForPage);
+    queueMicrotask(() => syncAmbient());
   },
 };
 
@@ -206,6 +209,34 @@ function urlsForPage(page) {
 function syncSky() {
   const covered = Boolean(screen.querySelector('.book, .forest-game'));
   sky.setCovered(covered);
+}
+
+const INDOOR_PAGES = new Set([
+  2, 5, 6, 7, 8, 9, 10, 11, 12, 13,
+  31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
+  47, 48, 49, 50, 51, 52,
+  127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140,
+]);
+
+function ambientMode(page) {
+  if (page >= 73 && page <= 95) return 'mist';
+  if (page === 96 || page === 97) return 'rays';
+  if (INDOOR_PAGES.has(page)) return 'rays';
+  return 'snow';
+}
+
+function syncAmbient() {
+  const page = currentPage();
+  const mode = ambientMode(page);
+  if (screen.querySelector('.book-flake') && mode === 'snow') {
+    ambient.setMode('');
+    return;
+  }
+  if (screen.querySelector('.book-atmo .book-flake.is-gold') && mode === 'rays') {
+    ambient.setMode('');
+    return;
+  }
+  ambient.setMode(mode);
 }
 
 function pageLabel(from, to) {
@@ -395,6 +426,7 @@ function goto(id, frame = 0, line = 0) {
   if (scene.kind === 'comic') stop = mountComic(ctx, id);
   else stop = mountGame(ctx, id);
   syncSky();
+  syncAmbient();
   renderDev();
 }
 

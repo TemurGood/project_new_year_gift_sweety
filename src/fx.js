@@ -221,6 +221,110 @@ export function floatText(stage, x, y, text) {
   layerOf(stage).appendChild(node);
 }
 
+function addFallingBits(layer, count, gold) {
+  for (let index = 0; index < count; index += 1) {
+    const bit = document.createElement('i');
+    const glyph = !gold && Math.random() > 0.7;
+    bit.className = gold ? 'book-flake is-gold' : 'book-flake';
+    if (glyph) bit.textContent = '❄';
+    bit.style.left = `${Math.random() * 100}%`;
+    bit.style.animationDuration = `${5.2 + Math.random() * 5.4}s`;
+    bit.style.animationDelay = `${-Math.random() * 7}s`;
+    bit.style.setProperty('--size', glyph ? `${11 + Math.random() * 8}px` : `${4 + Math.random() * (gold ? 4 : 5)}px`);
+    bit.style.opacity = String(gold ? 0.55 + Math.random() * 0.3 : 0.4 + Math.random() * 0.4);
+    layer.appendChild(bit);
+  }
+}
+
+export function startAmbient(host) {
+  const layer = document.createElement('div');
+  layer.id = 'ambient';
+  layer.setAttribute('aria-hidden', 'true');
+  host.appendChild(layer);
+
+  const snow = document.createElement('div');
+  snow.className = 'ambient-snow';
+  addFallingBits(snow, 12, false);
+  addFallingBits(snow, 7, true);
+
+  const rays = document.createElement('div');
+  rays.className = 'ambient-rays';
+  addFallingBits(rays, 9, true);
+
+  const mist = document.createElement('div');
+  mist.className = 'ambient-mist';
+  const puffs = Array.from({ length: 6 }, () => {
+    const puff = document.createElement('i');
+    mist.appendChild(puff);
+    return puff;
+  });
+  const mistTimers = [];
+  let mistRunning = false;
+
+  function laterMist(fn, ms) {
+    const id = window.setTimeout(() => {
+      const index = mistTimers.indexOf(id);
+      if (index >= 0) mistTimers.splice(index, 1);
+      fn();
+    }, ms);
+    mistTimers.push(id);
+  }
+
+  function placePuff(puff) {
+    puff.style.left = `${2 + Math.random() * 68}%`;
+    puff.style.top = `${4 + Math.random() * 66}%`;
+    puff.style.width = `${28 + Math.random() * 8}%`;
+    puff.style.height = `${20 + Math.random() * 6}%`;
+  }
+
+  function cyclePuff(puff) {
+    if (!mistRunning) return;
+    placePuff(puff);
+    puff.classList.remove('is-on');
+    void puff.offsetWidth;
+    window.requestAnimationFrame(() => {
+      if (mistRunning) puff.classList.add('is-on');
+    });
+    laterMist(() => {
+      if (!mistRunning) return;
+      puff.classList.remove('is-on');
+      laterMist(() => {
+        if (!mistRunning) return;
+        laterMist(() => cyclePuff(puff), 1000);
+      }, 5000);
+    }, 5000);
+  }
+
+  function stopMist() {
+    mistRunning = false;
+    mistTimers.forEach((id) => window.clearTimeout(id));
+    mistTimers.length = 0;
+    puffs.forEach((puff) => puff.classList.remove('is-on'));
+  }
+
+  function startMist() {
+    if (mistRunning) return;
+    mistRunning = true;
+    puffs.forEach((puff, index) => {
+      laterMist(() => cyclePuff(puff), index * 900);
+    });
+  }
+
+  layer.append(snow, rays, mist);
+
+  return {
+    setMode(mode) {
+      layer.hidden = !mode;
+      layer.dataset.mode = mode || '';
+      if (mode === 'mist') {
+        startMist();
+        return;
+      }
+      stopMist();
+    },
+  };
+}
+
 export function startSky(canvas) {
   const context = canvas.getContext('2d');
   const stars = Array.from({ length: 70 }, () => ({

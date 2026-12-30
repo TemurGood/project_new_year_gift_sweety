@@ -4,16 +4,20 @@ import { prepareImage, replayBookImage } from './ui.js';
 const SNOW = {
   storm: 22,
   warm: 0,
-  frost: 28,
-  ice: 26,
-  alone: 16,
-  window: 14,
-  chest: 10,
-  ready: 12,
+  frost: 0,
+  ice: 0,
+  alone: 0,
+  window: 0,
+  chest: 0,
+  ready: 0,
 };
 
 const MOTES = {
   warm: 14,
+  frost: 10,
+  ice: 10,
+  alone: 9,
+  window: 9,
   chest: 12,
   ready: 8,
 };

@@ -107,6 +107,45 @@ body {
   overflow: hidden;
 }
 
+#ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+#ambient[hidden] {
+  display: none;
+}
+
+#ambient .ambient-snow,
+#ambient .ambient-rays,
+#ambient .ambient-mist {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+#ambient[data-mode='snow'] .ambient-snow,
+#ambient[data-mode='rays'] .ambient-rays,
+#ambient[data-mode='mist'] .ambient-mist {
+  display: block;
+}
+
+.ambient-mist i {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(236, 232, 250, 0.66), rgba(186, 176, 220, 0.24) 48%, transparent 74%);
+  filter: blur(10px);
+  opacity: 0;
+  transition: opacity 5s linear;
+}
+
+.ambient-mist i.is-on {
+  opacity: 0.92;
+}
+
 #dev-toggle {
   position: absolute;
   z-index: 20;
@@ -3114,5 +3153,9 @@ button:focus-visible {
   .book-bubble,
   .book-img {
     opacity: 1;
+  }
+
+  #ambient {
+    display: none;
   }
 }
