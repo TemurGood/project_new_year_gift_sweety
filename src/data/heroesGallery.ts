@@ -123,7 +123,7 @@ export const HEROES_GALLERY: HeroCard[] = [
   {
     id: 'ice-dragon',
     name: 'Ледяной Дракон',
-    title: 'Повелитель Тьмы Мама 😉',
+    title: 'Повелитель Тьмы — Мама 😉',
     src: '/assets/sprites/char_ice_dragon.png',
   },
 ];
