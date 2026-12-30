@@ -33,6 +33,7 @@ const screen = document.querySelector('#screen');
 const devToggle = document.querySelector('#dev-toggle');
 const devPanel = document.querySelector('#dev-panel');
 const voiceToggle = document.querySelector('#voice-toggle');
+const papaToggle = document.querySelector('#papa-toggle');
 const voiceReplay = document.querySelector('#voice-replay');
 const uiToggle = document.querySelector('#ui-toggle');
 const pageNum = document.querySelector('#page-num');
@@ -68,6 +69,7 @@ let jumpToken = 0;
 let devOpen = false;
 let pageJumpOpen = false;
 let soundOn = true;
+let papaVoiceOn = true;
 let uiHidden = false;
 let restoreUiClick = false;
 let pageJumpReady = false;
@@ -93,6 +95,9 @@ const ctx = {
   alive: () => false,
   get soundEnabled() {
     return soundOn;
+  },
+  get voiceEnabled() {
+    return soundOn && papaVoiceOn;
   },
   play(name) {
     if (!soundOn) return;
@@ -502,13 +507,42 @@ function bootTelegram() {
   document.querySelector('script[src*="telegram-web-app"]')?.addEventListener('load', start, { once: true });
 }
 
+function paintPapaToggle() {
+  papaToggle.textContent = papaVoiceOn ? '🎙️' : '🤫';
+  papaToggle.setAttribute('aria-pressed', String(papaVoiceOn));
+  papaToggle.setAttribute('aria-label', papaVoiceOn ? 'Озвучка Папы включена' : 'Озвучка Папы выключена');
+}
+
+function syncPapaVoice() {
+  voice.setSoundEnabled(soundOn && papaVoiceOn);
+  if (!papaVoiceOn || !soundOn) {
+    voice.stop();
+    bgm.setDucking(false);
+  }
+}
+
 voiceReplay.addEventListener('click', () => {
   audio.unlock();
   bgm.unlock();
   voice.unlock();
   sfx.unlock();
   if (!soundOn) return;
+  if (!papaVoiceOn) {
+    papaVoiceOn = true;
+    paintPapaToggle();
+    syncPapaVoice();
+  }
   voice.replay();
+});
+
+papaToggle.addEventListener('click', () => {
+  papaVoiceOn = !papaVoiceOn;
+  paintPapaToggle();
+  audio.unlock();
+  bgm.unlock();
+  voice.unlock();
+  sfx.unlock();
+  syncPapaVoice();
 });
 
 voiceToggle.addEventListener('click', () => {
@@ -518,11 +552,10 @@ voiceToggle.addEventListener('click', () => {
   voiceToggle.setAttribute('aria-pressed', String(soundOn));
   voiceToggle.setAttribute('aria-label', soundOn ? 'Звук сказки включён' : 'Звук сказки выключен');
   bgm.setSoundEnabled(soundOn);
-  voice.setSoundEnabled(soundOn);
   sfx.setSoundEnabled(soundOn);
+  syncPapaVoice();
   if (!soundOn) {
     speech.cancel();
-    voice.stop();
     sfx.stopBirds();
     bgm.setDucking(false);
   } else {

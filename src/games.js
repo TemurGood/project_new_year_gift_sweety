@@ -1444,7 +1444,7 @@ function mountWords(ctx) {
         ctx.sparkle(22);
         popAt(ctx, button, 24, '⭐');
         const voiceDone = ctx.playVoiceClip('117angel');
-        if (!ctx.soundEnabled) {
+        if (!ctx.voiceEnabled) {
           await new Promise((resolve) => window.setTimeout(resolve, 4000));
         } else {
           await Promise.race([
