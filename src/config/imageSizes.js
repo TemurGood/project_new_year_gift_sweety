@@ -139,7 +139,7 @@ export const IMAGE_SIZES = {
   '/assets/illustrations/Shield_saves.jpg': [1530, 2720],
   '/assets/illustrations/Star_saved1.jpg': [1512, 2688],
   '/assets/illustrations/Star_saved2.jpg': [1512, 2688],
-  '/assets/sprites/char_boriykhoja_jedi.png': [1157, 1866],
+  '/assets/sprites/char_boriyxoja_jedi.png': [1157, 1866],
   '/assets/sprites/char_mehrinur_knight_with_ring.png': [1202, 1767],
   '/assets/sprites/enemy_archminion_kamikaze.png': [1646, 1598],
   '/assets/sprites/enemy_bear_minion.png': [1305, 1694],

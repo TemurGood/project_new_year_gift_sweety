@@ -16,7 +16,7 @@ export const FOREST_ART = {
   log: '/assets/sprites/obs_log.png',
   snowdrift: '/assets/sprites/obs_snowdrift.png',
   knightRing: '/assets/sprites/char_mehrinur_knight_with_ring.png',
-  jedi: '/assets/sprites/char_boriykhoja_jedi.png',
+  jedi: '/assets/sprites/char_boriyxoja_jedi.png',
 };
 
 export const MINION_SPRITES = [
@@ -89,7 +89,7 @@ export const FOREST_SCENES = {
       motes: 10,
       fx: 'sparkle',
       lines: [
-        'Дарую тебе Кольцо Света. Когда придёт время, оно поможет тебе в трудный момент.',
+        'Дарую тебе кольцо света "Сямпукунь". Когда придёт время, оно поможет тебе в трудную минуту.',
       ],
     },
     {

@@ -3,6 +3,7 @@ import { bindImageFallbacks, prepareImage, replayBookImage } from './ui.js';
 import { mountPrologue } from './prologue.js';
 import { mountForestStory } from './storybook.js';
 import { mountTitle } from './title.js';
+import { closeHeroesScroll, openHeroesScroll } from './components/HeroesScrollModal.tsx';
 
 export function mountComic(ctx, comicId) {
   if (comicId === 'c0') return mountTitle(ctx);
@@ -186,7 +187,12 @@ export function mountComic(ctx, comicId) {
     }
     if (frame.menu) {
       const [first, second, restart] = bar.querySelectorAll('button');
-      first.addEventListener('click', () => ctx.play('click'));
+      first.addEventListener('click', () => {
+        openHeroesScroll({
+          host: ctx.stage,
+          playSfx: (name) => ctx.sfx(name),
+        });
+      });
       second.addEventListener('click', () => ctx.play('click'));
       restart.addEventListener('click', () => {
         ctx.play('magic');
@@ -234,5 +240,6 @@ export function mountComic(ctx, comicId) {
   return () => {
     timers.forEach((id) => window.clearTimeout(id));
     clearSalute();
+    closeHeroesScroll();
   };
 }
