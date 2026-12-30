@@ -63,6 +63,7 @@ function makePlayer(url) {
   audio.loop = true;
   audio.preload = 'auto';
   audio.volume = 0;
+  audio.setAttribute('playsinline', 'true');
   return audio;
 }
 
@@ -152,7 +153,9 @@ export function createBgmManager() {
     if (currentTrack === next && players[next] && !players[next].paused) {
       fadeToken += 1;
       const token = ++volumeToken;
+      players[next].muted = !canPlay();
       await fadeVolume(players[next], targetVolume(), DUCK_MS, () => token === volumeToken);
+      if (token === volumeToken) players[next].muted = !canPlay();
       return;
     }
     const token = ++fadeToken;
@@ -165,9 +168,12 @@ export function createBgmManager() {
     if (!canRun()) {
       incoming.pause();
       incoming.volume = 0;
+      incoming.muted = true;
       outgoing?.pause();
+      if (outgoing) outgoing.muted = true;
       return;
     }
+    incoming.muted = !canPlay();
     try {
       await incoming.play();
     } catch {
@@ -176,8 +182,10 @@ export function createBgmManager() {
     if (token !== fadeToken || !canRun()) {
       incoming.pause();
       incoming.volume = 0;
+      incoming.muted = true;
       return;
     }
+    incoming.muted = !canPlay();
     const fades = [fadeVolume(incoming, targetVolume(), FADE_MS, () => token === fadeToken)];
     if (outgoing && outgoing !== incoming) {
       fades.push(fadeVolume(outgoing, 0, FADE_MS, () => token === fadeToken));
@@ -187,6 +195,7 @@ export function createBgmManager() {
     if (outgoing && outgoing !== incoming) {
       outgoing.pause();
       outgoing.currentTime = 0;
+      outgoing.muted = true;
     }
   }
 
@@ -206,6 +215,16 @@ export function createBgmManager() {
       Object.values(players).forEach((audio) => {
         audio.pause();
         audio.volume = 0;
+        audio.muted = true;
+      });
+      return;
+    }
+    if (!soundOn) {
+      fadeToken += 1;
+      volumeToken += 1;
+      Object.values(players).forEach((audio) => {
+        audio.volume = 0;
+        audio.muted = true;
       });
       return;
     }
@@ -236,6 +255,7 @@ export function createBgmManager() {
         Object.values(players).forEach((audio) => {
           audio.pause();
           audio.volume = 0;
+          audio.muted = true;
         });
         return;
       }

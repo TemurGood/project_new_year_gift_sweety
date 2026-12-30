@@ -87,6 +87,7 @@ export function createVoiceManager({ bgm, onSpeakingChange }: VoiceHooks) {
 
   function haltElement() {
     audio.pause();
+    audio.muted = true;
     try {
       audio.currentTime = 0;
     } catch {
@@ -162,6 +163,7 @@ export function createVoiceManager({ bgm, onSpeakingChange }: VoiceHooks) {
       return;
     }
 
+    audio.muted = false;
     setDucking(true);
     setSpeaking(true);
     audio.play().catch(() => {
@@ -201,6 +203,7 @@ export function createVoiceManager({ bgm, onSpeakingChange }: VoiceHooks) {
       currentKey = key;
       queue = urls;
       if (queueIndex >= queue.length) queueIndex = 0;
+      audio.muted = false;
       setDucking(true);
       setSpeaking(true);
       audio.play().catch(() => {

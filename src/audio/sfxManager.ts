@@ -39,29 +39,73 @@ function varyRate() {
   return 1 + (Math.random() * 0.16 - 0.08);
 }
 
-export function createSfxManager(voice?: VoiceLike) {
-  let ctx: AudioContext | null = null;
+type SfxManagerOptions = {
+  context?: AudioContext;
+  preload?: boolean;
+};
+
+export function createSfxManager(voice?: VoiceLike, options?: SfxManagerOptions) {
+  let ctx: AudioContext | null = options?.context || null;
   let master: GainNode | null = null;
   let soundOn = true;
   let voiceActive = false;
+  let unlockedSilent = false;
   const buffers = new Map<string, AudioBuffer>();
   const missing = new Set<string>();
   const loading = new Map<string, Promise<AudioBuffer | null>>();
+  const activeNodes = new Set<AudioScheduledSourceNode>();
   let birdsSource: AudioBufferSourceNode | null = null;
   let birdsGain: GainNode | null = null;
   let birdsWanted = false;
 
+  function trackNode(node: AudioScheduledSourceNode) {
+    activeNodes.add(node);
+    node.addEventListener('ended', () => {
+      activeNodes.delete(node);
+    }, { once: true });
+  }
+
+  function stopActiveNodes() {
+    activeNodes.forEach((node) => {
+      try {
+        node.stop();
+      } catch {
+        // Node may already have stopped.
+      }
+      try {
+        node.disconnect();
+      } catch {
+        // Ignore disconnect errors.
+      }
+    });
+    activeNodes.clear();
+  }
+
   function ensure() {
     const AudioCtx = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return null;
-    if (!ctx) {
-      ctx = new AudioCtx();
+    if (!ctx) ctx = new AudioCtx();
+    if (!master) {
       master = ctx.createGain();
       master.gain.value = currentGain();
       master.connect(ctx.destination);
     }
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     return ctx;
+  }
+
+  function primeIosContext(audio: AudioContext) {
+    if (unlockedSilent) return;
+    unlockedSilent = true;
+    try {
+      const silent = audio.createBuffer(1, 1, 22050);
+      const source = audio.createBufferSource();
+      source.buffer = silent;
+      source.connect(audio.destination);
+      source.start(0);
+    } catch {
+      // Ignore if AudioContext is not ready yet.
+    }
   }
 
   function currentGain() {
@@ -106,6 +150,7 @@ export function createSfxManager(voice?: VoiceLike) {
     osc.frequency.setValueAtTime(freq, when);
     osc.detune.setValueAtTime(detune, when);
     osc.connect(gain);
+    trackNode(osc);
     osc.start(when);
     osc.stop(stopAt);
   }
@@ -117,6 +162,7 @@ export function createSfxManager(voice?: VoiceLike) {
     for (let i = 0; i < length; i += 1) data[i] = Math.random() * 2 - 1;
     const source = audio.createBufferSource();
     source.buffer = buffer;
+    trackNode(source);
     return source;
   }
 
@@ -134,6 +180,7 @@ export function createSfxManager(voice?: VoiceLike) {
     source.buffer = buffer;
     if (vary) source.playbackRate.value = varyRate();
     source.connect(master);
+    trackNode(source);
     source.start();
   }
 
@@ -389,38 +436,49 @@ export function createSfxManager(voice?: VoiceLike) {
     if (SYNTH_NAMES.has(name)) synth(name, options);
   }
 
-  [
-    'sfx_beam',
-    'sfx_rumble',
-    'sfx_fly',
-    'sfx_toy_catch',
-    'sfx_bunny_hop',
-    'sfx_ornament',
-    'sfx_lock_tick',
-    'sfx_lock_open',
-    'sfx_artifact',
-    'sfx_magic_dress',
-    'sfx_page',
-    'sfx_win',
-    'sfx_sword',
-    'sfx_chain',
-    'sfx_kiss',
-    'sfx_birds',
-  ].forEach((name) => {
-    loadBuffer(name);
-  });
+  if (options?.preload !== false) {
+    [
+      'sfx_beam',
+      'sfx_rumble',
+      'sfx_fly',
+      'sfx_toy_catch',
+      'sfx_bunny_hop',
+      'sfx_ornament',
+      'sfx_lock_tick',
+      'sfx_lock_open',
+      'sfx_artifact',
+      'sfx_magic_dress',
+      'sfx_page',
+      'sfx_win',
+      'sfx_sword',
+      'sfx_chain',
+      'sfx_kiss',
+      'sfx_birds',
+    ].forEach((name) => {
+      loadBuffer(name);
+    });
+  }
 
   return {
     unlock() {
-      ensure();
+      const audio = ensure();
+      if (audio) primeIosContext(audio);
     },
     play,
     startBirds,
     stopBirds,
+    stopAll() {
+      stopActiveNodes();
+      stopBirds(true);
+    },
     setSoundEnabled(enabled: boolean) {
       soundOn = Boolean(enabled);
-      if (!soundOn) stopBirds(true);
-      else if (birdsWanted) startBirds();
+      if (!soundOn) {
+        stopActiveNodes();
+        stopBirds(true);
+      } else if (birdsWanted) {
+        startBirds();
+      }
       applyGain();
     },
     setVoiceActive(active: boolean) {

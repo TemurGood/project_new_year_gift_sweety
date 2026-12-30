@@ -269,7 +269,10 @@ function urlsForPage(page) {
 }
 
 function syncSky() {
-  const covered = Boolean(screen.querySelector('.book, .forest-game'));
+  const stageFillsViewport =
+    stage.clientWidth >= window.innerWidth - 2 &&
+    stage.clientHeight >= window.innerHeight - 2;
+  const covered = stageFillsViewport && Boolean(screen.querySelector('.book, .forest-game'));
   sky.setCovered(covered);
 }
 
@@ -521,7 +524,26 @@ function goto(id, frame = 0, line = 0) {
   renderDev();
 }
 
+function syncViewportHeight() {
+  const telegram = window.Telegram?.WebApp;
+  const tgHeight = Number(telegram?.viewportStableHeight || telegram?.viewportHeight || 0);
+  const vvHeight = window.visualViewport?.height || 0;
+  const height = tgHeight > 0 ? tgHeight : Math.round(vvHeight || window.innerHeight);
+  if (height > 0) {
+    document.documentElement.style.setProperty('--tg-vh', `${height}px`);
+  }
+  syncSky();
+}
+
 function bootTelegram() {
+  syncViewportHeight();
+  window.addEventListener('resize', syncViewportHeight, { passive: true });
+  window.addEventListener('orientationchange', () => {
+    syncViewportHeight();
+    window.setTimeout(syncViewportHeight, 250);
+  }, { passive: true });
+  window.visualViewport?.addEventListener('resize', syncViewportHeight, { passive: true });
+
   const start = () => {
     const telegram = window.Telegram?.WebApp;
     if (!telegram) return;
@@ -529,13 +551,8 @@ function bootTelegram() {
     telegram.expand?.();
     telegram.disableVerticalSwipes?.();
     telegram.setHeaderColor?.('#070b1e');
-    const apply = () => {
-      if (telegram.viewportStableHeight) {
-        document.documentElement.style.setProperty('--tg-vh', `${telegram.viewportStableHeight}px`);
-      }
-    };
-    apply();
-    telegram.onEvent?.('viewportChanged', apply);
+    syncViewportHeight();
+    telegram.onEvent?.('viewportChanged', syncViewportHeight);
   };
   if (window.Telegram?.WebApp) {
     start();
@@ -683,6 +700,16 @@ window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && devOpen) closeDev();
   if (event.key === 'Escape' && isTrailerOpen()) closeTrailer();
 });
+
+document.addEventListener('contextmenu', (event) => {
+  if (event.target instanceof HTMLElement && event.target.closest('#stage')) {
+    event.preventDefault();
+  }
+});
+
+document.addEventListener('gesturestart', (event) => {
+  event.preventDefault();
+}, { passive: false });
 
 bootTelegram();
 renderDev();

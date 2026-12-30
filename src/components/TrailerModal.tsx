@@ -1,4 +1,6 @@
 import {
+  TRAILER_ANGEL_CLIP,
+  TRAILER_SNEEZE_CLIP,
   TRAILER_TIMELINE,
   trailerDurationMs,
   trailerImageUrls,
@@ -11,6 +13,7 @@ import { createSfxManager } from '../audio/sfxManager.ts';
 type TrailerOptions = {
   host: HTMLElement;
   startNow?: boolean;
+  soundEnabled?: () => boolean;
   pauseGameAudio?: () => void;
   resumeGameAudio?: () => void;
 };
@@ -23,10 +26,13 @@ const BGM_SRC: Record<string, string> = {
   bgm_finale: '/assets/audio/bgm/bgm_finale.mp3',
 };
 
+const BIRDS_SRC = '/assets/audio/sfx/sfx_birds.mp3';
 const LIVE_SFX = new Set(['sfx_roar', 'sfx_staff', 'sfx_kiss', 'sfx_sword', 'sfx_chain']);
 const BGM_VOLUME = 0.34;
 const BGM_DUCK = 0.12;
+const LIVE_SFX_VOLUME = 0.78;
 const CLIP_VOLUME = 0.92;
+const BIRDS_VOLUME = 0.22;
 const PRELOAD_MIN_MS = 700;
 
 let root: HTMLElement | null = null;
@@ -40,11 +46,23 @@ let playing = false;
 let currentBgm: string | null = null;
 let ducked = false;
 let activeScenes: TrailerScene[] = TRAILER_TIMELINE;
-const bgmPlayers = new Map<string, HTMLAudioElement>();
-const livePlayers: HTMLAudioElement[] = [];
-let clipPlayer: HTMLAudioElement | null = null;
-let birdsPlayer: HTMLAudioElement | null = null;
+
+// Unified Web Audio API graph for iOS-safe playback, volume control & ducking.
+let trailerCtx: AudioContext | null = null;
+let masterGain: GainNode | null = null;
+let bgmGain: GainNode | null = null;
+let bgmAudio: HTMLAudioElement | null = null;
+let bgmMediaSource: MediaElementAudioSourceNode | null = null;
+let bgmUsingGain = false;
+let bgmCurrentSrc = '';
 let trailerSfx: ReturnType<typeof createSfxManager> | null = null;
+let iosSilentPrimed = false;
+
+const decodedBuffers = new Map<string, AudioBuffer>();
+const decodingBuffers = new Map<string, Promise<AudioBuffer | null>>();
+const activeSources = new Set<AudioBufferSourceNode>();
+let clipSource: AudioBufferSourceNode | null = null;
+let birdsSource: AudioBufferSourceNode | null = null;
 
 function later(fn: () => void, ms: number) {
   const id = window.setTimeout(fn, ms);
@@ -61,6 +79,10 @@ function clearTimers() {
   }
 }
 
+function soundOn() {
+  return optionsRef?.soundEnabled ? optionsRef.soundEnabled() : true;
+}
+
 function resetHostScroll() {
   if (!hostEl) return;
   hostEl.scrollTop = 0;
@@ -71,6 +93,38 @@ function lockHostScroll() {
   resetHostScroll();
 }
 
+function ensureAudioContext() {
+  const AudioCtx = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AudioCtx) return null;
+  if (!trailerCtx) {
+    trailerCtx = new AudioCtx();
+    masterGain = trailerCtx.createGain();
+    masterGain.gain.value = soundOn() ? 1 : 0;
+    masterGain.connect(trailerCtx.destination);
+    bgmGain = trailerCtx.createGain();
+    bgmGain.gain.value = 0;
+    bgmGain.connect(masterGain);
+  }
+  if (trailerCtx.state === 'suspended') {
+    trailerCtx.resume().catch(() => {});
+  }
+  return trailerCtx;
+}
+
+function primeIosAudioContext(ctx: AudioContext) {
+  if (iosSilentPrimed) return;
+  iosSilentPrimed = true;
+  try {
+    const buffer = ctx.createBuffer(1, 1, 22050);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ctx.destination);
+    source.start(0);
+  } catch {
+    // Ignore if browser rejects before gesture settles.
+  }
+}
+
 function makeAudio(src: string, loop = false) {
   const audio = new Audio(src);
   audio.preload = 'auto';
@@ -79,35 +133,75 @@ function makeAudio(src: string, loop = false) {
   return audio;
 }
 
-function stopAudio(audio: HTMLAudioElement | null) {
-  if (!audio) return;
-  audio.pause();
+function ensureBgmAudio(initialSrc: string) {
+  if (!bgmAudio) {
+    bgmAudio = makeAudio(initialSrc, true);
+    bgmCurrentSrc = initialSrc;
+    const ctx = ensureAudioContext();
+    if (ctx && bgmGain && !bgmMediaSource) {
+      try {
+        bgmMediaSource = ctx.createMediaElementSource(bgmAudio);
+        bgmMediaSource.connect(bgmGain);
+        bgmAudio.volume = 1;
+        bgmUsingGain = true;
+      } catch {
+        bgmUsingGain = false;
+      }
+    }
+  }
+  return bgmAudio;
+}
+
+function stopSource(source: AudioBufferSourceNode | null) {
+  if (!source) return;
+  activeSources.delete(source);
   try {
-    audio.currentTime = 0;
+    source.stop();
   } catch {
-    // Some browsers throw before metadata is ready.
+    // Already stopped.
+  }
+  try {
+    source.disconnect();
+  } catch {
+    // Ignore disconnect errors.
   }
 }
 
 function stopLivePlayers() {
-  livePlayers.splice(0).forEach((audio) => stopAudio(audio));
-  stopAudio(clipPlayer);
-  stopAudio(birdsPlayer);
-  if (birdsPlayer) birdsPlayer.loop = false;
+  [...activeSources].forEach((source) => stopSource(source));
+  clipSource = null;
+  birdsSource = null;
 }
 
 function stopBgm() {
-  bgmPlayers.forEach((audio) => {
-    stopAudio(audio);
-    audio.volume = 0;
-  });
+  if (bgmAudio) {
+    bgmAudio.pause();
+    bgmAudio.muted = true;
+    try {
+      bgmAudio.currentTime = 0;
+    } catch {
+      // Ignore before metadata is ready.
+    }
+    if (!bgmUsingGain) bgmAudio.volume = 0;
+  }
+  if (bgmGain && trailerCtx) {
+    const now = trailerCtx.currentTime;
+    bgmGain.gain.cancelScheduledValues(now);
+    bgmGain.gain.setValueAtTime(0, now);
+  }
   currentBgm = null;
 }
 
 function stopTrailerAudio() {
   stopLivePlayers();
   stopBgm();
+  trailerSfx?.stopAll();
   trailerSfx?.setSoundEnabled(false);
+  if (masterGain && trailerCtx) {
+    const now = trailerCtx.currentTime;
+    masterGain.gain.cancelScheduledValues(now);
+    masterGain.gain.setValueAtTime(0, now);
+  }
 }
 
 function firstBgmName() {
@@ -115,51 +209,124 @@ function firstBgmName() {
   return first?.bgm && first.bgm !== 'keep' && first.bgm !== 'pause' ? first.bgm : 'bgm_mystery';
 }
 
-function unlockTrailerAudio() {
-  if (!trailerSfx) trailerSfx = createSfxManager();
-  trailerSfx.setSoundEnabled(true);
-  trailerSfx.unlock();
-  Object.keys(BGM_SRC).forEach((name) => {
-    if (!bgmPlayers.has(name)) bgmPlayers.set(name, makeAudio(BGM_SRC[name], true));
+function preloadAudioUrls() {
+  const urls = new Set<string>([TRAILER_SNEEZE_CLIP, TRAILER_ANGEL_CLIP, BIRDS_SRC]);
+  LIVE_SFX.forEach((name) => urls.add(`/assets/audio/sfx/${name}.mp3`));
+  activeScenes.forEach((scene) => {
+    scene.cues?.forEach((cue) => {
+      if (cue.clip) urls.add(cue.clip);
+      if (cue.sfx && LIVE_SFX.has(cue.sfx)) urls.add(`/assets/audio/sfx/${cue.sfx}.mp3`);
+      if (cue.birds) urls.add(BIRDS_SRC);
+    });
   });
-  if (!clipPlayer) {
-    clipPlayer = makeAudio('', false);
-    clipPlayer.volume = CLIP_VOLUME;
+  return [...urls];
+}
+
+function loadDecodedBuffer(url: string): Promise<AudioBuffer | null> {
+  if (decodedBuffers.has(url)) return Promise.resolve(decodedBuffers.get(url) || null);
+  if (decodingBuffers.has(url)) return decodingBuffers.get(url) || Promise.resolve(null);
+  const ctx = ensureAudioContext();
+  if (!ctx) return Promise.resolve(null);
+
+  const task = (async () => {
+    try {
+      const response = await fetch(url, { cache: 'force-cache' });
+      if (!response.ok) return null;
+      const raw = await response.arrayBuffer();
+      const buffer = await ctx.decodeAudioData(raw.slice(0));
+      decodedBuffers.set(url, buffer);
+      return buffer;
+    } catch {
+      return null;
+    } finally {
+      decodingBuffers.delete(url);
+    }
+  })();
+  decodingBuffers.set(url, task);
+  return task;
+}
+
+function warmBgmCache() {
+  const names = new Set<string>();
+  activeScenes.forEach((scene) => {
+    if (scene.bgm && scene.bgm !== 'keep' && scene.bgm !== 'pause') names.add(scene.bgm);
+  });
+  names.forEach((name) => {
+    const src = BGM_SRC[name];
+    if (src) fetch(src, { cache: 'force-cache' }).catch(() => {});
+  });
+}
+
+function unlockTrailerAudio() {
+  const ctx = ensureAudioContext();
+  if (ctx) {
+    primeIosAudioContext(ctx);
+    if (masterGain) {
+      const now = ctx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setValueAtTime(soundOn() ? 1 : 0, now);
+    }
   }
-  if (!birdsPlayer) {
-    birdsPlayer = makeAudio('/assets/audio/sfx/sfx_birds.mp3', true);
-    birdsPlayer.volume = 0.22;
+  if (!trailerSfx) {
+    trailerSfx = createSfxManager(undefined, { context: ctx || undefined, preload: true });
+  }
+  trailerSfx.setSoundEnabled(soundOn());
+  trailerSfx.unlock();
+  ensureBgmAudio(BGM_SRC[firstBgmName()]);
+}
+
+function setBgmVolume() {
+  const enabled = soundOn();
+  const target = !enabled ? 0 : ducked ? BGM_DUCK : BGM_VOLUME;
+  if (bgmAudio) {
+    bgmAudio.muted = !enabled;
+    if (!bgmUsingGain) bgmAudio.volume = target;
+  }
+  if (bgmGain && trailerCtx && bgmUsingGain) {
+    const now = trailerCtx.currentTime;
+    bgmGain.gain.cancelScheduledValues(now);
+    bgmGain.gain.setTargetAtTime(currentBgm ? target : 0, now, 0.05);
   }
 }
 
 function startOpeningBgm(token: number) {
   const name = firstBgmName();
-  bgmPlayers.forEach((audio, key) => {
-    if (key === name) return;
-    stopAudio(audio);
-    audio.volume = 0;
-  });
-  const audio = bgmPlayers.get(name) || makeAudio(BGM_SRC[name], true);
-  bgmPlayers.set(name, audio);
-  stopAudio(audio);
+  const src = BGM_SRC[name];
+  const audio = ensureBgmAudio(src);
+  audio.pause();
+  if (bgmCurrentSrc !== src) {
+    audio.src = src;
+    bgmCurrentSrc = src;
+  }
+  try {
+    audio.currentTime = 0;
+  } catch {
+    // Ignore before metadata loads.
+  }
   currentBgm = name;
   ducked = false;
-  audio.volume = BGM_VOLUME;
+  const enabled = soundOn();
+  audio.muted = !enabled;
+  if (!bgmUsingGain) audio.volume = enabled ? BGM_VOLUME : 0;
+  if (bgmGain && trailerCtx && bgmUsingGain) {
+    const now = trailerCtx.currentTime;
+    bgmGain.gain.cancelScheduledValues(now);
+    bgmGain.gain.setValueAtTime(enabled ? BGM_VOLUME : 0, now);
+  }
+  // Always call play() inside user gesture to unlock the reusable BGM element on iOS,
+  // even when muted (audio.muted = true guarantees silence on iOS).
   audio.play()
     .then(() => {
       if (token !== playToken || !root || currentBgm !== name) {
-        stopAudio(audio);
-        audio.volume = 0;
+        stopBgm();
+        return;
+      }
+      if (!soundOn()) {
+        audio.muted = true;
+        audio.pause();
       }
     })
     .catch(() => {});
-}
-
-function setBgmVolume() {
-  if (!currentBgm) return;
-  const audio = bgmPlayers.get(currentBgm);
-  if (!audio) return;
-  audio.volume = ducked ? BGM_DUCK : BGM_VOLUME;
 }
 
 async function playBgm(name: TrailerBgm | undefined, token: number) {
@@ -172,97 +339,127 @@ async function playBgm(name: TrailerBgm | undefined, token: number) {
     stopBgm();
     return;
   }
-  bgmPlayers.forEach((audio, key) => {
-    if (key === name) return;
-    stopAudio(audio);
-    audio.volume = 0;
-  });
-  if (currentBgm === name) {
+  const src = BGM_SRC[name];
+  if (!src) return;
+  const audio = ensureBgmAudio(src);
+  const enabled = soundOn();
+
+  if (currentBgm === name && bgmCurrentSrc === src) {
     setBgmVolume();
-    const audio = bgmPlayers.get(name);
-    if (audio?.paused) {
+    if (audio.paused && enabled) {
       try {
         await audio.play();
       } catch {
         return;
       }
       if (token !== playToken || !root || currentBgm !== name) {
-        stopAudio(audio);
-        audio.volume = 0;
+        stopBgm();
         return;
       }
       setBgmVolume();
     }
     return;
   }
-  const next = bgmPlayers.get(name) || makeAudio(BGM_SRC[name], true);
-  bgmPlayers.set(name, next);
-  currentBgm = name;
-  stopAudio(next);
-  next.volume = ducked ? BGM_DUCK : BGM_VOLUME;
+
+  audio.pause();
+  if (bgmCurrentSrc !== src) {
+    audio.src = src;
+    bgmCurrentSrc = src;
+  }
   try {
-    await next.play();
+    audio.currentTime = 0;
+  } catch {
+    // Ignore before metadata loads.
+  }
+  currentBgm = name;
+  audio.muted = !enabled;
+  const target = !enabled ? 0 : ducked ? BGM_DUCK : BGM_VOLUME;
+  if (!bgmUsingGain) audio.volume = target;
+  if (bgmGain && trailerCtx && bgmUsingGain) {
+    const now = trailerCtx.currentTime;
+    bgmGain.gain.cancelScheduledValues(now);
+    bgmGain.gain.setValueAtTime(target, now);
+  }
+  if (!enabled) return;
+
+  try {
+    await audio.play();
   } catch {
     return;
   }
   if (token !== playToken || !root || currentBgm !== name) {
-    stopAudio(next);
-    next.volume = 0;
+    stopBgm();
     return;
   }
   setBgmVolume();
 }
 
+async function playWebAudioBuffer(
+  url: string,
+  options: { volume: number; vary?: boolean; loop?: boolean; slot?: 'clip' | 'birds' },
+  token: number,
+) {
+  if (token !== playToken || !root || !soundOn()) return;
+  const ctx = ensureAudioContext();
+  if (!ctx || !masterGain) return;
+  if (ctx.state === 'suspended') {
+    ctx.resume().catch(() => {});
+  }
+  const buffer = await loadDecodedBuffer(url);
+  if (!buffer || token !== playToken || !root || !soundOn()) return;
+
+  if (options.slot === 'clip' && clipSource) {
+    stopSource(clipSource);
+    clipSource = null;
+  }
+  if (options.slot === 'birds' && birdsSource) {
+    stopSource(birdsSource);
+    birdsSource = null;
+  }
+
+  const source = ctx.createBufferSource();
+  const gain = ctx.createGain();
+  source.buffer = buffer;
+  source.loop = Boolean(options.loop);
+  if (options.vary) {
+    source.playbackRate.value = 0.92 + Math.random() * 0.16;
+  }
+  gain.gain.value = options.volume;
+  source.connect(gain);
+  gain.connect(masterGain);
+
+  activeSources.add(source);
+  if (options.slot === 'clip') clipSource = source;
+  if (options.slot === 'birds') birdsSource = source;
+
+  source.addEventListener('ended', () => {
+    activeSources.delete(source);
+    if (clipSource === source) clipSource = null;
+    if (birdsSource === source) birdsSource = null;
+    try {
+      gain.disconnect();
+    } catch {
+      // Ignore disconnect errors.
+    }
+  }, { once: true });
+
+  try {
+    source.start(0);
+  } catch {
+    activeSources.delete(source);
+  }
+}
+
 function playLiveSfx(name: string, vary = false, token: number) {
-  if (token !== playToken || !root) return;
-  const audio = makeAudio(`/assets/audio/sfx/${name}.mp3`);
-  audio.volume = 0.78;
-  if (vary) audio.playbackRate = 0.92 + Math.random() * 0.16;
-  livePlayers.push(audio);
-  const cleanup = () => {
-    const index = livePlayers.indexOf(audio);
-    if (index >= 0) livePlayers.splice(index, 1);
-  };
-  audio.addEventListener('ended', cleanup, { once: true });
-  audio.play()
-    .then(() => {
-      if (token !== playToken || !root) {
-        stopAudio(audio);
-        cleanup();
-      }
-    })
-    .catch(() => {
-      cleanup();
-    });
+  playWebAudioBuffer(`/assets/audio/sfx/${name}.mp3`, { volume: LIVE_SFX_VOLUME, vary }, token);
 }
 
 function playClip(src: string, token: number) {
-  if (token !== playToken || !root || !clipPlayer) return;
-  const player = clipPlayer;
-  stopAudio(player);
-  player.src = src;
-  player.volume = CLIP_VOLUME;
-  player.play()
-    .then(() => {
-      if (token !== playToken || !root) stopAudio(player);
-    })
-    .catch(() => {});
+  playWebAudioBuffer(src, { volume: CLIP_VOLUME, slot: 'clip' }, token);
 }
 
 function playBirds(token: number) {
-  if (token !== playToken || !root || !birdsPlayer) return;
-  const player = birdsPlayer;
-  stopAudio(player);
-  player.loop = true;
-  player.volume = 0.22;
-  player.play()
-    .then(() => {
-      if (token !== playToken || !root) {
-        stopAudio(player);
-        player.loop = false;
-      }
-    })
-    .catch(() => {});
+  playWebAudioBuffer(BIRDS_SRC, { volume: BIRDS_VOLUME, loop: true, slot: 'birds' }, token);
 }
 
 function fireCue(cue: TrailerCue, token: number) {
@@ -278,6 +475,7 @@ function fireCue(cue: TrailerCue, token: number) {
     playLiveSfx(cue.sfx, Boolean(cue.vary), token);
     return;
   }
+  if (!soundOn()) return;
   trailerSfx?.play(cue.sfx, { vary: cue.vary, step: cue.step, finale: cue.finale });
 }
 
@@ -370,6 +568,10 @@ function preloadImages(urls: string[]) {
   })));
 }
 
+function preloadAudioBuffers() {
+  return Promise.all(preloadAudioUrls().map((url) => loadDecodedBuffer(url)));
+}
+
 async function startPlayback(existingToken?: number) {
   if (!root) return;
   const token = existingToken ?? ++playToken;
@@ -398,6 +600,7 @@ async function beginFromGesture() {
   optionsRef?.pauseGameAudio?.();
   unlockTrailerAudio();
   startOpeningBgm(token);
+  warmBgmCache();
   root.classList.remove('is-gate');
   root.classList.add('is-loading');
   const gate = root.querySelector('.trailer-gate') as HTMLElement | null;
@@ -405,7 +608,10 @@ async function beginFromGesture() {
   if (gate) gate.hidden = true;
   if (loader) loader.hidden = false;
   const started = performance.now();
-  await preloadImages(trailerImageUrls(activeScenes));
+  await Promise.all([
+    preloadImages(trailerImageUrls(activeScenes)),
+    preloadAudioBuffers(),
+  ]);
   if (token !== playToken || !root) return;
   const wait = Math.max(0, PRELOAD_MIN_MS - (performance.now() - started));
   later(() => {
