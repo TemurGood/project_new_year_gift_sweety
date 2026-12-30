@@ -1396,8 +1396,8 @@ function mountWords(ctx) {
   const bg = ctx.screen.querySelector('.forest-bg');
   const row = ctx.screen.querySelector('.choice-col');
   const options = [
-    { label: 'Абра-кадабра', sound: 'funny', line: 'Абра-кадабра! Пшик! Это не слова! Попробуй еще!' },
-    { label: 'Чихус-максимус', sound: 'sneeze', line: 'Чихус-Максимус! Апчхи! Дракон смешно чихнул! Попробуй еще раз!' },
+    { label: 'Абра-кадабра', sound: 'funny', line: 'Абра-кадабра! Пшик! Это не те слова! Попробуй ещё!' },
+    { label: 'Чихус-максимус', sound: 'sneeze', line: 'Чихус-Максимус! Апчхи! Дракон смешно чихнул! Попробуй ещё раз!' },
     { label: '✨ Ангел во плоти ✨', win: true, line: 'Ангел во плоти!' },
   ];
   let locked = false;
