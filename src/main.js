@@ -256,7 +256,6 @@ function syncSfx(page) {
   if (!changed) return;
   if (RUMBLE_PAGES.has(page)) sfx.play('sfx_rumble');
   if (page === 13 || page === 122) sfx.play('sfx_magic_dress');
-  if (page === 118) sfx.play('sfx_beam');
   if (BATTLE_PAGES.has(page)) sfx.play('sfx_sword', { vary: true });
 }
 

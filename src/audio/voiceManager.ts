@@ -9,13 +9,30 @@ type VoiceHooks = {
 };
 
 const PAGE_117_CLIPS = new Set(['117', '117angel', '117chixus', '117abra']);
+const PAGE_INTRO_SFX: Record<number, string> = {
+  9: '/assets/audio/sfx/sfx_roar.mp3?v=20261230',
+  112: '/assets/audio/sfx/sfx_roar.mp3?v=20261230',
+  118: '/assets/audio/sfx/sfx_staff.mp3?v=20261230',
+};
+const VOICE_CACHE: Record<string, string> = {
+  '012': '20261230',
+  '020': '20261230',
+};
+const INTRO_GAP_MS = 180;
 
 function pageKey(page: number) {
   return String(Math.max(1, Number(page) || 1)).padStart(3, '0');
 }
 
 function clipUrl(name: string) {
-  return `/assets/audio/voice/${name}.mp3`;
+  const rev = VOICE_CACHE[name];
+  return rev ? `/assets/audio/voice/${name}.mp3?v=${rev}` : `/assets/audio/voice/${name}.mp3`;
+}
+
+function pageUrls(page: number) {
+  const key = pageKey(page);
+  const intro = PAGE_INTRO_SFX[page];
+  return intro ? [intro, clipUrl(key)] : [clipUrl(key)];
 }
 
 export function createVoiceManager({ bgm, onSpeakingChange }: VoiceHooks) {
@@ -30,7 +47,13 @@ export function createVoiceManager({ bgm, onSpeakingChange }: VoiceHooks) {
   let currentPage = 1;
   let currentKey = '';
   let pendingKey = '';
+  let pendingUrls: string[] | null = null;
+  let queue: string[] = [];
+  let queueIndex = 0;
+  let gapTimer = 0;
   let finishPlay: (() => void) | null = null;
+  let onEnded: (() => void) | null = null;
+  let onError: (() => void) | null = null;
 
   function setDucking(active: boolean) {
     if (typeof bgm.setDucking === 'function') bgm.setDucking(active);
@@ -49,6 +72,19 @@ export function createVoiceManager({ bgm, onSpeakingChange }: VoiceHooks) {
     done?.();
   }
 
+  function clearGap() {
+    if (!gapTimer) return;
+    window.clearTimeout(gapTimer);
+    gapTimer = 0;
+  }
+
+  function detach() {
+    if (onEnded) audio.removeEventListener('ended', onEnded);
+    if (onError) audio.removeEventListener('error', onError);
+    onEnded = null;
+    onError = null;
+  }
+
   function haltElement() {
     audio.pause();
     try {
@@ -61,65 +97,115 @@ export function createVoiceManager({ bgm, onSpeakingChange }: VoiceHooks) {
   function stop() {
     token += 1;
     pendingKey = '';
+    pendingUrls = null;
+    queue = [];
+    queueIndex = 0;
+    clearGap();
+    detach();
     haltElement();
     setSpeaking(false);
     setDucking(false);
     resolvePlay();
   }
 
-  function playKey(key: string) {
+  function finishSequence(mine: number) {
+    if (mine !== token) return;
+    detach();
+    queue = [];
+    queueIndex = 0;
+    setSpeaking(false);
+    setDucking(false);
+    resolvePlay();
+  }
+
+  function playCurrent(mine: number) {
+    if (mine !== token) return;
+    const url = queue[queueIndex];
+    if (!url) {
+      finishSequence(mine);
+      return;
+    }
+
+    detach();
+    audio.src = url;
+
+    const advance = (failed: boolean) => {
+      if (mine !== token) return;
+      detach();
+      const last = queueIndex >= queue.length - 1;
+      if (last) {
+        finishSequence(mine);
+        return;
+      }
+      const delay = failed ? 0 : INTRO_GAP_MS;
+      gapTimer = window.setTimeout(() => {
+        gapTimer = 0;
+        if (mine !== token) return;
+        queueIndex += 1;
+        playCurrent(mine);
+      }, delay);
+    };
+
+    onEnded = () => advance(false);
+    onError = () => advance(true);
+    audio.addEventListener('ended', onEnded);
+    audio.addEventListener('error', onError);
+
+    if (!soundOn) {
+      finishSequence(mine);
+      return;
+    }
+
+    if (!unlocked) {
+      pendingKey = currentKey;
+      pendingUrls = queue.slice();
+      return;
+    }
+
+    setDucking(true);
+    setSpeaking(true);
+    audio.play().catch(() => {
+      if (mine !== token) return;
+      pendingKey = currentKey;
+      pendingUrls = queue.slice();
+      setSpeaking(false);
+      setDucking(false);
+    });
+  }
+
+  function playUrls(key: string, urls: string[]) {
     stop();
     const mine = token;
     currentKey = key;
-    audio.src = clipUrl(key);
+    queue = urls.slice();
+    queueIndex = 0;
 
     return new Promise<void>((resolve) => {
       finishPlay = resolve;
-
-      const done = () => {
-        if (mine !== token) return;
-        audio.removeEventListener('ended', done);
-        audio.removeEventListener('error', done);
-        setSpeaking(false);
-        setDucking(false);
-        resolvePlay();
-      };
-
-      audio.addEventListener('ended', done);
-      audio.addEventListener('error', done);
-
-      if (!soundOn) {
-        done();
-        return;
-      }
-
-      if (!unlocked) {
-        pendingKey = key;
-        return;
-      }
-
-      setDucking(true);
-      setSpeaking(true);
-      audio.play().catch(() => {
-        if (mine !== token) return;
-        pendingKey = key;
-        setSpeaking(false);
-        setDucking(false);
-      });
+      playCurrent(mine);
     });
+  }
+
+  function playKey(key: string) {
+    return playUrls(key, [clipUrl(key)]);
   }
 
   return {
     unlock() {
       unlocked = true;
-      if (!pendingKey || !soundOn) return;
-      const key = pendingKey;
+      if (!pendingUrls || !soundOn) return;
+      const urls = pendingUrls;
+      const key = pendingKey || currentKey;
+      pendingUrls = null;
       pendingKey = '';
       currentKey = key;
+      queue = urls;
+      if (queueIndex >= queue.length) queueIndex = 0;
       setDucking(true);
       setSpeaking(true);
       audio.play().catch(() => {
         pendingKey = key;
+        pendingUrls = urls;
         setSpeaking(false);
         setDucking(false);
       });
@@ -139,11 +225,11 @@ export function createVoiceManager({ bgm, onSpeakingChange }: VoiceHooks) {
       }
       const key = pageKey(currentPage);
       if ((speaking || pendingKey === key) && currentKey === key) return Promise.resolve();
-      return playKey(key);
+      return playUrls(key, pageUrls(currentPage));
     },
     replay() {
       if (currentPage < 1) return Promise.resolve();
-      return playKey(pageKey(currentPage));
+      return playUrls(pageKey(currentPage), pageUrls(currentPage));
     },
     playClip(name: string) {
       const key = String(name || '').replace(/\.mp3$/i, '');
