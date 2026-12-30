@@ -451,7 +451,8 @@ async function playWebAudioBuffer(
 }
 
 function playLiveSfx(name: string, vary = false, token: number) {
-  playWebAudioBuffer(`/assets/audio/sfx/${name}.mp3`, { volume: LIVE_SFX_VOLUME, vary }, token);
+  const volume = name === 'sfx_kiss' ? LIVE_SFX_VOLUME * 1.2 : LIVE_SFX_VOLUME;
+  playWebAudioBuffer(`/assets/audio/sfx/${name}.mp3`, { volume, vary }, token);
 }
 
 function playClip(src: string, token: number) {

@@ -17,6 +17,9 @@ const PAGE_INTRO_SFX: Record<number, string> = {
 const PAGE_VOICE_OVERRIDE: Record<number, string[]> = {
   135: ['/assets/audio/sfx/sfx_kiss.mp3'],
 };
+const URL_GAIN_BOOST: Record<string, number> = {
+  '/assets/audio/sfx/sfx_kiss.mp3': 1.2,
+};
 const VOICE_CACHE: Record<string, string> = {
   '012': '20261230',
   '020': '20261230',
@@ -58,6 +61,85 @@ export function createVoiceManager({ bgm, onSpeakingChange }: VoiceHooks) {
   let finishPlay: (() => void) | null = null;
   let onEnded: (() => void) | null = null;
   let onError: (() => void) | null = null;
+  let boostCtx: AudioContext | null = null;
+  let boostSource: AudioBufferSourceNode | null = null;
+  let boostPrimed = false;
+  const boostBuffers = new Map<string, AudioBuffer>();
+
+  function ensureBoostContext() {
+    const AudioCtx = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!boostCtx) boostCtx = new AudioCtx();
+    if (boostCtx.state === 'suspended') boostCtx.resume().catch(() => {});
+    if (!boostPrimed) {
+      boostPrimed = true;
+      try {
+        const silent = boostCtx.createBuffer(1, 1, 22050);
+        const src = boostCtx.createBufferSource();
+        src.buffer = silent;
+        src.connect(boostCtx.destination);
+        src.start(0);
+      } catch {
+        // Ignore before user gesture settles.
+      }
+    }
+    return boostCtx;
+  }
+
+  function stopBoostSource() {
+    if (!boostSource) return;
+    const active = boostSource;
+    boostSource = null;
+    try {
+      active.stop();
+    } catch {
+      // Already stopped.
+    }
+    try {
+      active.disconnect();
+    } catch {
+      // Ignore disconnect errors.
+    }
+  }
+
+  async function playBoostedUrl(url: string, gainValue: number, mine: number, advance: (failed: boolean) => void) {
+    const ctx = ensureBoostContext();
+    if (!ctx) return false;
+    try {
+      let buffer = boostBuffers.get(url);
+      if (!buffer) {
+        const response = await fetch(url, { cache: 'force-cache' });
+        if (!response.ok) return false;
+        const raw = await response.arrayBuffer();
+        buffer = await ctx.decodeAudioData(raw.slice(0));
+        boostBuffers.set(url, buffer);
+      }
+      if (mine !== token || !soundOn) return true;
+      stopBoostSource();
+      const source = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      source.buffer = buffer;
+      gain.gain.value = gainValue;
+      source.connect(gain);
+      gain.connect(ctx.destination);
+      boostSource = source;
+      setDucking(true);
+      setSpeaking(true);
+      source.addEventListener('ended', () => {
+        if (boostSource === source) boostSource = null;
+        try {
+          gain.disconnect();
+        } catch {
+          // Ignore disconnect errors.
+        }
+        advance(false);
+      }, { once: true });
+      source.start(0);
+      return true;
+    } catch {
+      return false;
+    }
+  }
 
   function setDucking(active: boolean) {
     if (typeof bgm.setDucking === 'function') bgm.setDucking(active);
@@ -90,6 +172,7 @@ export function createVoiceManager({ bgm, onSpeakingChange }: VoiceHooks) {
   }
 
   function haltElement() {
+    stopBoostSource();
     audio.pause();
     audio.muted = true;
     try {
@@ -167,6 +250,24 @@ export function createVoiceManager({ bgm, onSpeakingChange }: VoiceHooks) {
       return;
     }
 
+    const boostGain = URL_GAIN_BOOST[url];
+    if (boostGain && boostGain !== 1) {
+      setDucking(true);
+      setSpeaking(true);
+      playBoostedUrl(url, boostGain, mine, advance).then((played) => {
+        if (played || mine !== token) return;
+        audio.muted = false;
+        audio.play().catch(() => {
+          if (mine !== token) return;
+          pendingKey = currentKey;
+          pendingUrls = queue.slice();
+          setSpeaking(false);
+          setDucking(false);
+        });
+      });
+      return;
+    }
+
     audio.muted = false;
     setDucking(true);
     setSpeaking(true);
@@ -199,6 +300,7 @@ export function createVoiceManager({ bgm, onSpeakingChange }: VoiceHooks) {
   return {
     unlock() {
       unlocked = true;
+      ensureBoostContext();
       if (!pendingUrls || !soundOn) return;
       const urls = pendingUrls;
       const key = pendingKey || currentKey;
