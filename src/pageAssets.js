@@ -120,6 +120,7 @@ function bgmUrlForPage(page) {
 export function audioUrlsForPage(page) {
   const urls = [];
   if (PAGE_INTRO_SFX[page]) urls.push(PAGE_INTRO_SFX[page]);
+  if (page === 135) urls.push('/assets/audio/sfx/sfx_kiss.mp3');
   const voice = voiceUrlForPage(page);
   if (voice) urls.push(voice);
   if (page === 117) {

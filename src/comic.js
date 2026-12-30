@@ -213,7 +213,6 @@ export function mountComic(ctx, comicId) {
       ctx.whiteFlash();
       ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.42, 28);
     } else if (frame.action.effect === 'kiss') {
-      ctx.sfx('sfx_kiss');
       ctx.flash();
       ctx.sparkle(16);
       ctx.burst(ctx.stage.clientWidth / 2, ctx.stage.clientHeight * 0.38, 22);

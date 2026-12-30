@@ -14,6 +14,9 @@ const PAGE_INTRO_SFX: Record<number, string> = {
   112: '/assets/audio/sfx/sfx_roar.mp3?v=20261230',
   118: '/assets/audio/sfx/sfx_staff.mp3?v=20261230',
 };
+const PAGE_VOICE_OVERRIDE: Record<number, string[]> = {
+  135: ['/assets/audio/sfx/sfx_kiss.mp3'],
+};
 const VOICE_CACHE: Record<string, string> = {
   '012': '20261230',
   '020': '20261230',
@@ -30,6 +33,7 @@ function clipUrl(name: string) {
 }
 
 function pageUrls(page: number) {
+  if (PAGE_VOICE_OVERRIDE[page]) return PAGE_VOICE_OVERRIDE[page];
   const key = pageKey(page);
   const intro = PAGE_INTRO_SFX[page];
   return intro ? [intro, clipUrl(key)] : [clipUrl(key)];
