@@ -166,7 +166,7 @@ export function mountComic(ctx, comicId) {
       return;
     }
     if (frame.replay) {
-      button.textContent = '❤️ Сыграть сказку ещё раз';
+      button.textContent = '❤️ Сыграть в сказку еще раз? ❤️';
       button.addEventListener('click', () => {
         ctx.play('magic');
         ctx.goto('c1');

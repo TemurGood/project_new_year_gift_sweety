@@ -185,7 +185,7 @@ function mountRunner(ctx) {
     <section class="forest-game flight-game">
       <canvas class="flight-world"></canvas>
       <div class="meter" aria-hidden="true"><i></i></div>
-      <p class="forest-hint is-top">Нажми 👆, чтобы парить</p>
+      <p class="forest-hint is-top">Нажми 👆, чтобы парить!</p>
     </section>`;
   const view = {
     root: ctx.screen.querySelector('.flight-game'),
@@ -549,18 +549,11 @@ function mountMage(ctx) {
       button.type = 'button';
       button.className = 'choice';
       button.textContent = String(value);
-      if (value === answer) button.dataset.right = '1';
       button.addEventListener('click', () => {
         if (locked) return;
         if (value !== answer) {
           ctx.play('funny');
           ctx.shake();
-          const right = row.querySelector('[data-right="1"]');
-          right.classList.remove('need');
-          void right.offsetWidth;
-          right.classList.add('need');
-          hint.textContent = `Их ${answer}! Нажми ${answer}.`;
-          ctx.say(`Их ${answer}! Нажми ${answer}.`);
           return;
         }
         locked = true;
@@ -1059,7 +1052,7 @@ function mountLockpick(ctx) {
     ctx.flash();
     meter.style.width = `${(pins / 3) * 100}%`;
     if (pins >= 3) {
-      hint.textContent = 'Клетка открыта!';
+      hint.hidden = true;
       ctx.sparkle(16);
       play.finish();
       return;
@@ -1361,7 +1354,7 @@ function mountBattle(ctx) {
       }
       paint();
       if (totalCharge() >= need * 3) {
-        hint.textContent = 'Артефакты заряжены!';
+        hint.hidden = true;
         ctx.whiteFlash();
         play.finish();
         return;
@@ -1396,15 +1389,28 @@ function mountWords(ctx) {
         <div class="choice-col"></div>
       </div>
       <p class="forest-hint is-top">Какие же слова всегда говорил Папа?!</p>
+      <p class="book-bubble is-high is-empty" aria-live="polite"></p>
     </section>`;
   const hint = ctx.screen.querySelector('.forest-hint');
+  const bubble = ctx.screen.querySelector('.book-bubble');
   const bg = ctx.screen.querySelector('.forest-bg');
   const row = ctx.screen.querySelector('.choice-col');
   const options = [
-    { label: 'Абра-кадабра', sound: 'funny', line: 'Пшик! Это не те слова. Попробуй ещё!' },
-    { label: 'Чихус-максимус', sound: 'sneeze', line: 'Дракон смешно чихнул! Попробуй ещё!' },
-    { label: '✨ Ангел во плоти ✨', win: true },
+    { label: 'Абра-кадабра', sound: 'funny', line: 'Абра-кадабра! Пшик! Это не слова! Попробуй еще!' },
+    { label: 'Чихус-максимус', sound: 'sneeze', line: 'Чихус-Максимус! Апчхи! Дракон смешно чихнул! Попробуй еще раз!' },
+    { label: '✨ Ангел во плоти ✨', win: true, line: 'Ангел во плоти!' },
   ];
+  let locked = false;
+
+  function showBubble(text) {
+    hint.hidden = true;
+    bubble.textContent = text;
+    bubble.classList.remove('is-empty', 'is-in');
+    void bubble.offsetWidth;
+    bubble.classList.add('is-in');
+    ctx.say(text);
+  }
+
   options.sort(() => Math.random() - 0.5);
   options.forEach((option) => {
     const button = document.createElement('button');
@@ -1412,21 +1418,22 @@ function mountWords(ctx) {
     button.className = option.win ? 'choice spell win-word' : 'choice spell';
     button.textContent = option.label;
     button.addEventListener('click', () => {
+      if (locked) return;
+      showBubble(option.line);
       if (option.win) {
+        locked = true;
+        row.querySelectorAll('button').forEach((choice) => {
+          choice.disabled = true;
+        });
         ctx.play('magic');
         ctx.whiteFlash();
         ctx.sparkle(22);
         popAt(ctx, button, 24, '⭐');
-        hint.hidden = true;
-        hint.textContent = '';
         play.finish();
         return;
       }
       ctx.play(option.sound);
       ctx.shake();
-      hint.hidden = false;
-      hint.textContent = option.line;
-      ctx.say(option.line);
       bg.classList.remove('wobble');
       void bg.offsetWidth;
       bg.classList.add('wobble');
