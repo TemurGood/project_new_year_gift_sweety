@@ -1,5 +1,34 @@
 import { ASSETS_CONFIG, COMICS } from './config/assets.js';
 import { FOREST_ART, FOREST_SCENES, MINION_SPRITES } from './config/forest.js';
+import { HEROES_GALLERY } from './data/heroesGallery.ts';
+import { TRAILER_ANGEL_CLIP, TRAILER_SNEEZE_CLIP, trailerImageUrls } from './data/trailerTimeline.ts';
+
+const NO_VOICE_PAGES = new Set([135, 143]);
+const VOICE_REV = {
+  '012': '20261230',
+  '020': '20261230',
+};
+const PAGE_INTRO_SFX = {
+  9: '/assets/audio/sfx/sfx_roar.mp3?v=20261230',
+  112: '/assets/audio/sfx/sfx_roar.mp3?v=20261230',
+  118: '/assets/audio/sfx/sfx_staff.mp3?v=20261230',
+};
+const PAGE_BGM_RANGES = [
+  { url: '/assets/audio/bgm/bgm_ball.mp3', ranges: [[0, 2], [50, 52], [65, 72]] },
+  { url: '/assets/audio/bgm/bgm_mystery.mp3', ranges: [[3, 13], [38, 39], [73, 83], [87, 91], [98, 103]] },
+  { url: '/assets/audio/bgm/bgm_adventure.mp3', ranges: [[16, 31], [40, 43], [53, 57], [85, 86], [93, 97]] },
+  { url: '/assets/audio/bgm/bgm_battle.mp3', ranges: [[14, 15], [32, 37], [44, 49], [58, 64], [104, 118]] },
+  { url: '/assets/audio/bgm/bgm_finale.mp3', ranges: [[119, 143]] },
+];
+const ALL_LIVE_SFX = [
+  '/assets/audio/sfx/sfx_birds.mp3',
+  '/assets/audio/sfx/sfx_chain.mp3',
+  '/assets/audio/sfx/sfx_kiss.mp3',
+  '/assets/audio/sfx/sfx_roar.mp3',
+  '/assets/audio/sfx/sfx_staff.mp3',
+  '/assets/audio/sfx/sfx_sword.mp3',
+  TRAILER_SNEEZE_CLIP,
+];
 
 const TREE_TOYS = [
   '/assets/sprites/toys/toy_red_bauble.png',
@@ -74,4 +103,43 @@ export function imagesForPlace(id, frameIndex = 0) {
   if (frame.ill) urls.push(ASSETS_CONFIG.illustrations[frame.ill]?.image);
   if (frame.sprite?.src) urls.push(frame.sprite.src);
   return unique(urls);
+}
+
+function voiceUrlForPage(page) {
+  if (page < 1 || NO_VOICE_PAGES.has(page)) return null;
+  const key = String(page).padStart(3, '0');
+  const rev = VOICE_REV[key];
+  return rev ? `/assets/audio/voice/${key}.mp3?v=${rev}` : `/assets/audio/voice/${key}.mp3`;
+}
+
+function bgmUrlForPage(page) {
+  const hit = PAGE_BGM_RANGES.find((item) => item.ranges.some(([from, to]) => page >= from && page <= to));
+  return hit ? hit.url : null;
+}
+
+export function audioUrlsForPage(page) {
+  const urls = [];
+  if (PAGE_INTRO_SFX[page]) urls.push(PAGE_INTRO_SFX[page]);
+  const voice = voiceUrlForPage(page);
+  if (voice) urls.push(voice);
+  if (page === 117) {
+    urls.push(
+      '/assets/audio/voice/117angel.mp3',
+      '/assets/audio/voice/117chixus.mp3',
+      '/assets/audio/voice/117abra.mp3',
+    );
+  }
+  const bgm = bgmUrlForPage(page);
+  if (bgm) urls.push(bgm);
+  return unique(urls);
+}
+
+export function extraPreloadUrls() {
+  return unique([
+    ...HEROES_GALLERY.map((hero) => hero.src),
+    ...trailerImageUrls(),
+    TRAILER_ANGEL_CLIP,
+    ...ALL_LIVE_SFX,
+    ...PAGE_BGM_RANGES.map((item) => item.url),
+  ]);
 }

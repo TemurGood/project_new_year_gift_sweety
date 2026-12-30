@@ -26,8 +26,8 @@ import { escapeHtml } from './ui.js';
 import { mountComic } from './comic.js';
 import { closeTrailer, isTrailerOpen, openTrailerPreview } from './components/TrailerModal.tsx';
 import { mountGame } from './games.js';
-import { imagesForPlace } from './pageAssets.js';
-import { preloadAround, preloadUrls } from './preload.js';
+import { audioUrlsForPage, extraPreloadUrls, imagesForPlace } from './pageAssets.js';
+import { getCacheProgress, preloadAround, preloadUrls, syncBackgroundCache } from './preload.js';
 
 const stage = document.querySelector('#stage');
 const screen = document.querySelector('#screen');
@@ -181,7 +181,13 @@ const ctx = {
     if (page >= 1) voice.playPage(page);
     else voice.stop();
     syncSfx(page);
-    preloadAround(page, totalPages(), urlsForPage);
+    const last = totalPages();
+    preloadAround(page, last, urlsForPage);
+    syncBackgroundCache(page, last, {
+      imageUrlsForPage: urlsForPage,
+      audioUrlsForPage,
+      extraUrls: extraPreloadUrls,
+    });
     queueMicrotask(() => syncAmbient());
   },
 };
@@ -727,5 +733,5 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 }
 
 if (import.meta.env.DEV) {
-  window.__M = { goto, gotoPage, audio, speech, game, bgm, voice, sfx, openTrailer: () => launchTrailer(true), closeTrailer };
+  window.__M = { goto, gotoPage, audio, speech, game, bgm, voice, sfx, getCacheProgress, openTrailer: () => launchTrailer(true), closeTrailer };
 }
