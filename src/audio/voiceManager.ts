@@ -129,15 +129,20 @@ export function createVoiceManager({ bgm, onSpeakingChange }: VoiceHooks) {
       if (!soundOn) stop();
     },
     setPage(page: number) {
-      currentPage = Math.max(1, Number(page) || 1);
+      currentPage = Math.max(0, Number(page) || 0);
     },
     playPage(page = currentPage) {
-      currentPage = Math.max(1, Number(page) || 1);
+      currentPage = Math.max(0, Number(page) || 0);
+      if (currentPage < 1) {
+        stop();
+        return Promise.resolve();
+      }
       const key = pageKey(currentPage);
       if ((speaking || pendingKey === key) && currentKey === key) return Promise.resolve();
       return playKey(key);
     },
     replay() {
+      if (currentPage < 1) return Promise.resolve();
       return playKey(pageKey(currentPage));
     },
     playClip(name: string) {

@@ -207,6 +207,15 @@ export const ASSETS_CONFIG = {
 const PAPA_LINE = 'Спасибо, дочка, что спасла меня... Ты самая лучшая Принцесса-Рыцарь королевства, я тебя очень люблю, ты мой настоящий Ангел во плоти и хранитель!';
 
 export const COMICS = {
+  c0: {
+    kicker: 'Старт',
+    frames: [
+      {
+        image: '/assets/illustrations/Prologue0.jpg',
+        alt: 'Светлое царство в солнечный зимний день',
+      },
+    ],
+  },
   c1: {
     kicker: 'Пролог',
     living: true,
@@ -613,11 +622,16 @@ export const COMICS = {
         fx: 'fireworks',
         replay: true,
       }),
+      frame('savingPapa20', '', {
+        fx: 'fireworks',
+        menu: true,
+      }),
     ],
   },
 };
 
 export const FLOW = [
+  { id: 'c0', kind: 'comic', act: 'Акт 1', title: 'Начало' },
   { id: 'c1', kind: 'comic', act: 'Акт 1', title: 'Пролог. Старт' },
   { id: 'f1', kind: 'comic', act: 'Акт 1', title: 'Лес. Феруза в плену' },
   { id: 'g1', kind: 'game', act: 'Акт 1', title: 'Игра 1. Спасти Оракула' },
@@ -711,7 +725,7 @@ export const CHAPTERS = [
       { num: 23, title: 'Ледяной дракон', from: 112, to: 116 },
       { trial: true, title: 'Заветные слова Папы', from: 117, to: 117 },
       { num: 24, title: 'Мама свободна', from: 118, to: 126 },
-      { num: 25, title: 'Папа просыпается', from: 127, to: 142 },
+      { num: 25, title: 'Папа просыпается', from: 127, to: 143 },
     ],
   },
 ];

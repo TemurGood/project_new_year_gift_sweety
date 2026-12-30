@@ -2,8 +2,10 @@ import { COMICS, ASSETS_CONFIG } from './config/assets.js';
 import { bindImageFallbacks, prepareImage, replayBookImage } from './ui.js';
 import { mountPrologue } from './prologue.js';
 import { mountForestStory } from './storybook.js';
+import { mountTitle } from './title.js';
 
 export function mountComic(ctx, comicId) {
+  if (comicId === 'c0') return mountTitle(ctx);
   if (comicId === 'c1') return mountPrologue(ctx);
   if (comicId === 'f1' || comicId === 'c2') return mountForestStory(ctx, comicId);
   const comic = COMICS[comicId];
@@ -97,7 +99,7 @@ export function mountComic(ctx, comicId) {
 
   function advance() {
     const frame = comic.frames[index];
-    if (frame.action || frame.replay) return;
+    if (frame.action || frame.replay || frame.menu) return;
     ctx.play('click');
     if (index >= comic.frames.length - 1) ctx.gotoNext();
     else {
@@ -125,7 +127,7 @@ export function mountComic(ctx, comicId) {
     ctx.setSlide(index);
     const card = ASSETS_CONFIG.illustrations[frame.ill];
     const voiceUrl = frame.voiceFile ? ASSETS_CONFIG.voices[frame.voiceFile] : null;
-    const buttonClass = frame.action || frame.replay ? 'book-rescue' : 'book-next';
+    const buttonClass = frame.action || frame.replay || frame.menu ? 'book-rescue' : 'book-next';
     ensureBook();
     const book = ctx.screen.querySelector('.book');
     const art = book.querySelector('.book-art');
@@ -152,7 +154,15 @@ export function mountComic(ctx, comicId) {
     void bubble.offsetWidth;
     if (text) bubble.classList.add('is-in');
     const bar = book.querySelector('.book-bar');
-    bar.innerHTML = frame.action || frame.replay ? `<button class="${buttonClass}" type="button"></button>` : '';
+    bar.classList.toggle('is-menu', Boolean(frame.menu));
+    if (frame.menu) {
+      bar.innerHTML = `
+        <button class="book-rescue" type="button">👑 Наши Герои 👑</button>
+        <button class="book-rescue" type="button">🎬 Трейлер 🎬</button>
+        <button class="book-rescue" type="button">❤️ Сыграть в сказку ещё раз ❤️</button>`;
+    } else {
+      bar.innerHTML = frame.action || frame.replay ? `<button class="${buttonClass}" type="button"></button>` : '';
+    }
     const button = bar.querySelector('button');
     const spoken = frame.voice || text;
     if (spoken) ctx.say(spoken, voiceUrl || null);
@@ -166,8 +176,19 @@ export function mountComic(ctx, comicId) {
       return;
     }
     if (frame.replay) {
-      button.textContent = '❤️ Сыграть в сказку еще раз? ❤️';
+      button.textContent = '❤️❤️ Конец! ❤️❤️';
       button.addEventListener('click', () => {
+        ctx.play('magic');
+        index += 1;
+        paint();
+      });
+      return;
+    }
+    if (frame.menu) {
+      const [first, second, restart] = bar.querySelectorAll('button');
+      first.addEventListener('click', () => ctx.play('click'));
+      second.addEventListener('click', () => ctx.play('click'));
+      restart.addEventListener('click', () => {
         ctx.play('magic');
         ctx.goto('c1');
       });

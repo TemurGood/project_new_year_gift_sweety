@@ -6,11 +6,11 @@ const DUCK_MS = 280;
 const TRACKS = ['bgm_ball', 'bgm_mystery', 'bgm_adventure', 'bgm_battle', 'bgm_finale'];
 
 const PAGE_TRACKS = [
-  { track: 'bgm_ball', ranges: [[1, 2], [50, 52], [65, 72]] },
+  { track: 'bgm_ball', ranges: [[0, 2], [50, 52], [65, 72]] },
   { track: 'bgm_mystery', ranges: [[3, 13], [38, 39], [73, 83], [87, 91], [98, 103]] },
   { track: 'bgm_adventure', ranges: [[16, 31], [40, 43], [53, 57], [85, 86], [93, 97]] },
   { track: 'bgm_battle', ranges: [[14, 15], [32, 37], [44, 49], [58, 64], [104, 118]] },
-  { track: 'bgm_finale', ranges: [[119, 142]] },
+  { track: 'bgm_finale', ranges: [[119, 143]] },
 ];
 
 function inRanges(page, ranges) {
@@ -129,7 +129,23 @@ export function createBgmManager() {
     return players[track];
   }
 
+  async function stopPlayback() {
+    const token = ++fadeToken;
+    volumeToken += 1;
+    const outgoing = currentTrack ? players[currentTrack] : null;
+    currentTrack = null;
+    if (!outgoing) return;
+    await fadeVolume(outgoing, 0, FADE_MS, () => token === fadeToken);
+    if (token !== fadeToken) return;
+    outgoing.pause();
+    outgoing.currentTime = 0;
+  }
+
   async function playTrack(track) {
+    if (!track) {
+      await stopPlayback();
+      return;
+    }
     const next = resolvePlayable(track);
     if (!next) return;
     if (currentTrack === next && players[next] && !players[next].paused) {
@@ -194,7 +210,7 @@ export function createBgmManager() {
       syncPlayback();
     },
     setPage(page) {
-      currentPage = Math.max(1, Number(page) || 1);
+      currentPage = Math.max(0, Number(page) || 0);
       if (canRun()) playTrack(preferredTrack(currentPage));
     },
     setSoundEnabled(enabled) {

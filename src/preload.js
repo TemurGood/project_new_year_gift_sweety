@@ -34,7 +34,7 @@ export function preloadAround(page, last, urlsForPage, radius = 3) {
     pages.push(page + distance, page - distance);
   }
   pages.forEach((next) => {
-    if (next < 1 || next > last) return;
+    if (next < 0 || next > last) return;
     urlsForPage(next).forEach((url) => {
       keep.add(url);
       warm(url);

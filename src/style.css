@@ -1571,6 +1571,15 @@ button:focus-visible {
   50% { transform: scale(1.08); }
 }
 
+.stage.is-title #voice-toggle,
+.stage.is-title #papa-toggle,
+.stage.is-title #voice-replay,
+.stage.is-title #ui-toggle,
+.stage.is-title #page-num,
+.stage.is-title #dev-toggle,
+.stage.is-title #dev-panel,
+.stage.is-title #page-jump,
+.stage.is-title #picker-backdrop,
 .stage.is-ui-hidden #voice-toggle,
 .stage.is-ui-hidden #papa-toggle,
 .stage.is-ui-hidden #voice-replay,
@@ -2368,6 +2377,21 @@ button:focus-visible {
 
 .book-bar:empty {
   display: none;
+}
+
+.book-bar.is-menu {
+  left: 46px;
+  right: 46px;
+  gap: 8px;
+}
+
+.book-bar.is-menu .book-rescue {
+  width: 100%;
+  max-width: none;
+  min-height: 52px;
+  padding: 8px 12px;
+  font-size: clamp(0.95rem, 3.8vw, 1.15rem);
+  white-space: nowrap;
 }
 
 .book-next,

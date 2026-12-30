@@ -167,9 +167,15 @@ const ctx = {
     const page = pageOf(game.scene, index, line);
     pageNum.textContent = String(page);
     pageNum.setAttribute('aria-label', `Страница ${page}`);
+    stage.classList.toggle('is-title', page === 0);
+    if (page === 0) {
+      closeDev();
+      closePageJump();
+    }
     bgm.setPage(page);
     voice.setPage(page);
-    voice.playPage(page);
+    if (page >= 1) voice.playPage(page);
+    else voice.stop();
     syncSfx(page);
     preloadAround(page, totalPages(), urlsForPage);
     queueMicrotask(() => syncAmbient());
@@ -193,7 +199,7 @@ function slidesIn(id) {
 }
 
 function pageOf(sceneId, frameIndex, lineIndex = 0) {
-  let page = 1;
+  let page = 0;
   for (const item of FLOW) {
     if (item.id === sceneId) {
       const frames = framesOf(sceneId);
@@ -207,11 +213,11 @@ function pageOf(sceneId, frameIndex, lineIndex = 0) {
 }
 
 function totalPages() {
-  return FLOW.reduce((sum, item) => sum + slidesIn(item.id), 0);
+  return FLOW.reduce((sum, item) => sum + slidesIn(item.id), 0) - 1;
 }
 
 function locatePage(page) {
-  let cursor = 1;
+  let cursor = 0;
   for (const item of FLOW) {
     const frames = framesOf(item.id);
     if (!frames) {
@@ -229,7 +235,8 @@ function locatePage(page) {
 }
 
 function currentPage() {
-  return Number(pageNum.textContent) || 1;
+  const page = Number(pageNum.textContent);
+  return Number.isFinite(page) ? page : 0;
 }
 
 let lastSfxPage = 0;
@@ -244,7 +251,7 @@ function syncSfx(page) {
   const changed = lastSfxPage !== page;
   if (lastSfxPage && changed) sfx.play('sfx_page');
   lastSfxPage = page;
-  if (page >= 135 && page <= 142) sfx.startBirds();
+  if (page >= 135 && page <= 143) sfx.startBirds();
   else sfx.stopBirds();
   if (!changed) return;
   if (RUMBLE_PAGES.has(page)) sfx.play('sfx_rumble');
@@ -387,7 +394,7 @@ function setUiHidden(hidden) {
 
 function gamePageSet() {
   const pages = new Set();
-  let page = 1;
+  let page = 0;
   for (const item of FLOW) {
     if (item.kind === 'game') pages.add(page);
     page += slidesIn(item.id);
@@ -446,7 +453,8 @@ function openPageJump() {
 
 async function gotoPage(page) {
   const last = totalPages();
-  const next = Math.min(last, Math.max(1, Number(page) || 1));
+  const raw = Number(page);
+  const next = Math.min(last, Math.max(0, Number.isFinite(raw) ? raw : 0));
   const place = locatePage(next);
   if (!place) return;
   const token = ++jumpToken;
@@ -564,7 +572,7 @@ voiceToggle.addEventListener('click', () => {
     voice.unlock();
     sfx.unlock();
     audio.play('click');
-    if (currentPage() >= 135 && currentPage() <= 142) sfx.startBirds();
+    if (currentPage() >= 135 && currentPage() <= 143) sfx.startBirds();
   }
 });
 
@@ -648,7 +656,7 @@ window.addEventListener('keydown', (event) => {
 bootTelegram();
 renderDev();
 speech.cancel();
-goto('c1');
+goto('c0');
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
