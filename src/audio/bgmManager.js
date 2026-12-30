@@ -72,6 +72,7 @@ export function createBgmManager() {
   let ready = false;
   let unlocked = false;
   let soundOn = true;
+  let suspended = false;
   let ducked = false;
   let currentTrack = null;
   let currentPage = 1;
@@ -79,7 +80,7 @@ export function createBgmManager() {
   let volumeToken = 0;
 
   function canRun() {
-    return ready && unlocked;
+    return ready && unlocked && !suspended;
   }
 
   function canPlay() {
@@ -149,11 +150,13 @@ export function createBgmManager() {
     const next = resolvePlayable(track);
     if (!next) return;
     if (currentTrack === next && players[next] && !players[next].paused) {
+      fadeToken += 1;
       const token = ++volumeToken;
       await fadeVolume(players[next], targetVolume(), DUCK_MS, () => token === volumeToken);
       return;
     }
     const token = ++fadeToken;
+    volumeToken += 1;
     const incoming = await ensurePlayer(next);
     if (!incoming || token !== fadeToken) return;
     const outgoingName = currentTrack;
@@ -168,6 +171,11 @@ export function createBgmManager() {
     try {
       await incoming.play();
     } catch {
+      return;
+    }
+    if (token !== fadeToken || !canRun()) {
+      incoming.pause();
+      incoming.volume = 0;
       return;
     }
     const fades = [fadeVolume(incoming, targetVolume(), FADE_MS, () => token === fadeToken)];
@@ -193,6 +201,7 @@ export function createBgmManager() {
   async function syncPlayback() {
     if (!ready) return;
     if (!canRun()) {
+      fadeToken += 1;
       volumeToken += 1;
       Object.values(players).forEach((audio) => {
         audio.pause();
@@ -215,6 +224,21 @@ export function createBgmManager() {
     },
     setSoundEnabled(enabled) {
       soundOn = Boolean(enabled);
+      syncPlayback();
+    },
+    setSuspended(active) {
+      const next = Boolean(active);
+      if (suspended === next) return;
+      suspended = next;
+      if (suspended) {
+        fadeToken += 1;
+        volumeToken += 1;
+        Object.values(players).forEach((audio) => {
+          audio.pause();
+          audio.volume = 0;
+        });
+        return;
+      }
       syncPlayback();
     },
     duck(active) {

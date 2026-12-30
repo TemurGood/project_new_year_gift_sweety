@@ -65,14 +65,20 @@ export function createSfxManager(voice?: VoiceLike) {
   }
 
   function currentGain() {
+    if (!soundOn) return 0;
     const speaking = voiceActive || Boolean(voice?.speaking);
     return speaking ? DUCK_GAIN : BASE_GAIN;
   }
 
   function applyGain() {
     if (!master || !ctx) return;
-    master.gain.setTargetAtTime(currentGain(), ctx.currentTime, 0.04);
-    if (birdsGain) birdsGain.gain.setTargetAtTime(soundOn ? currentGain() * 0.55 : 0, ctx.currentTime, 0.08);
+    const target = currentGain();
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setTargetAtTime(target, ctx.currentTime, soundOn ? 0.04 : 0.015);
+    if (birdsGain) {
+      birdsGain.gain.cancelScheduledValues(ctx.currentTime);
+      birdsGain.gain.setTargetAtTime(soundOn ? target * 0.55 : 0, ctx.currentTime, 0.05);
+    }
   }
 
   function env(audio: AudioContext, dest: AudioNode, when: number, peak: number, attack: number, release: number) {
@@ -316,7 +322,7 @@ export function createSfxManager(voice?: VoiceLike) {
     return task;
   }
 
-  function stopBirds() {
+  function stopBirds(immediate = false) {
     birdsWanted = false;
     if (!ctx || !birdsGain || !birdsSource) {
       birdsSource = null;
@@ -324,9 +330,21 @@ export function createSfxManager(voice?: VoiceLike) {
       return;
     }
     const now = ctx.currentTime;
-    birdsGain.gain.cancelScheduledValues(now);
-    birdsGain.gain.setTargetAtTime(0.0001, now, 0.25);
     const source = birdsSource;
+    const gain = birdsGain;
+    birdsSource = null;
+    birdsGain = null;
+    gain.gain.cancelScheduledValues(now);
+    if (immediate) {
+      gain.gain.setValueAtTime(0, now);
+      try {
+        source.stop();
+      } catch {
+        // The birds loop may already have stopped.
+      }
+      return;
+    }
+    gain.gain.setTargetAtTime(0.0001, now, 0.25);
     window.setTimeout(() => {
       try {
         source.stop();
@@ -334,8 +352,6 @@ export function createSfxManager(voice?: VoiceLike) {
         // The birds loop may already have stopped.
       }
     }, 900);
-    birdsSource = null;
-    birdsGain = null;
   }
 
   async function startBirds() {
@@ -344,7 +360,7 @@ export function createSfxManager(voice?: VoiceLike) {
     const audio = ensure();
     if (!audio || !master) return;
     const buffer = await loadBuffer('sfx_birds');
-    if (!birdsWanted || !buffer || birdsSource) return;
+    if (!birdsWanted || !soundOn || !buffer || birdsSource) return;
     const source = audio.createBufferSource();
     const gain = audio.createGain();
     source.buffer = buffer;
@@ -403,7 +419,7 @@ export function createSfxManager(voice?: VoiceLike) {
     stopBirds,
     setSoundEnabled(enabled: boolean) {
       soundOn = Boolean(enabled);
-      if (!soundOn) stopBirds();
+      if (!soundOn) stopBirds(true);
       else if (birdsWanted) startBirds();
       applyGain();
     },

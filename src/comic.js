@@ -4,6 +4,7 @@ import { mountPrologue } from './prologue.js';
 import { mountForestStory } from './storybook.js';
 import { mountTitle } from './title.js';
 import { closeHeroesScroll, openHeroesScroll } from './components/HeroesScrollModal.tsx';
+import { closeTrailer } from './components/TrailerModal.tsx';
 
 export function mountComic(ctx, comicId) {
   if (comicId === 'c0') return mountTitle(ctx);
@@ -159,7 +160,7 @@ export function mountComic(ctx, comicId) {
     if (frame.menu) {
       bar.innerHTML = `
         <button class="book-rescue" type="button">👑 Наши Герои 👑</button>
-        <button class="book-rescue" type="button">🎬 Трейлер 🎬</button>
+        <button class="book-rescue" type="button">🎬 Кино про Мехринур 🎬</button>
         <button class="book-rescue" type="button">❤️ Сыграть в сказку ещё раз ❤️</button>`;
     } else {
       bar.innerHTML = frame.action || frame.replay ? `<button class="${buttonClass}" type="button"></button>` : '';
@@ -193,7 +194,9 @@ export function mountComic(ctx, comicId) {
           playSfx: (name) => ctx.sfx(name),
         });
       });
-      second.addEventListener('click', () => ctx.play('click'));
+      second.addEventListener('click', () => {
+        ctx.openTrailer();
+      });
       restart.addEventListener('click', () => {
         ctx.play('magic');
         ctx.goto('c1');
@@ -241,5 +244,6 @@ export function mountComic(ctx, comicId) {
     timers.forEach((id) => window.clearTimeout(id));
     clearSalute();
     closeHeroesScroll();
+    closeTrailer();
   };
 }

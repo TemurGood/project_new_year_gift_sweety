@@ -24,6 +24,7 @@ import {
 } from './fx.js';
 import { escapeHtml } from './ui.js';
 import { mountComic } from './comic.js';
+import { closeTrailer, isTrailerOpen, openTrailerPreview } from './components/TrailerModal.tsx';
 import { mountGame } from './games.js';
 import { imagesForPlace } from './pageAssets.js';
 import { preloadAround, preloadUrls } from './preload.js';
@@ -159,6 +160,9 @@ const ctx = {
   },
   goto(id) {
     goto(id);
+  },
+  openTrailer() {
+    launchTrailer(true);
   },
   gotoNext() {
     goto(nextId(game.scene));
@@ -373,6 +377,31 @@ function closeDev() {
   syncPicker();
 }
 
+function pauseGameAudioForTrailer() {
+  speech.cancel();
+  voice.stop();
+  sfx.setSoundEnabled(false);
+  bgm.setSuspended(true);
+}
+
+function resumeGameAudioAfterTrailer() {
+  bgm.setSuspended(false);
+  bgm.setSoundEnabled(soundOn);
+  sfx.setSoundEnabled(soundOn);
+  if (soundOn && currentPage() >= 135 && currentPage() <= 143) sfx.startBirds();
+}
+
+function launchTrailer(startNow = false) {
+  closeDev();
+  closePageJump();
+  openTrailerPreview({
+    host: stage,
+    startNow,
+    pauseGameAudio: pauseGameAudioForTrailer,
+    resumeGameAudio: resumeGameAudioAfterTrailer,
+  });
+}
+
 function closePageJump() {
   pageJumpOpen = false;
   pageJump.hidden = true;
@@ -468,6 +497,7 @@ function goto(id, frame = 0, line = 0) {
   ctx.alive = () => gen === generation;
   stop();
   stop = () => {};
+  closeTrailer();
   clearFxTimers();
   document.querySelector('#fx').replaceChildren();
   speech.cancel();
@@ -627,6 +657,7 @@ pageJumpGrid.addEventListener('click', (event) => {
 });
 
 stage.addEventListener('pointerdown', (event) => {
+  if (isTrailerOpen()) return;
   if (uiHidden) {
     restoreUiClick = true;
     event.stopPropagation();
@@ -650,12 +681,17 @@ window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && uiHidden) setUiHidden(false);
   if (event.key === 'Escape' && pageJumpOpen) closePageJump();
   if (event.key === 'Escape' && devOpen) closeDev();
+  if (event.key === 'Escape' && isTrailerOpen()) closeTrailer();
 });
 
 bootTelegram();
 renderDev();
 speech.cancel();
 goto('c0');
+
+if (new URLSearchParams(window.location.search).get('trailerPreview') === '1') {
+  launchTrailer(false);
+}
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -664,5 +700,5 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 }
 
 if (import.meta.env.DEV) {
-  window.__M = { goto, gotoPage, audio, speech, game, bgm, voice, sfx };
+  window.__M = { goto, gotoPage, audio, speech, game, bgm, voice, sfx, openTrailer: () => launchTrailer(true), closeTrailer };
 }
