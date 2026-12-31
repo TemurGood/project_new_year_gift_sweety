@@ -69,8 +69,10 @@ let generation = 0;
 let jumpToken = 0;
 let devOpen = false;
 let pageJumpOpen = false;
+const AUDIO_MODES = ['all', 'no_bgm', 'no_voice'];
 let soundOn = true;
-let papaVoiceOn = true;
+let audioMode = 'all';
+let audioToastTimer = 0;
 let uiHidden = false;
 let restoreUiClick = false;
 let pageJumpReady = false;
@@ -98,7 +100,7 @@ const ctx = {
     return soundOn;
   },
   get voiceEnabled() {
-    return soundOn && papaVoiceOn;
+    return soundOn && audioMode !== 'no_voice';
   },
   play(name) {
     if (!soundOn) return;
@@ -395,9 +397,7 @@ function pauseGameAudioForTrailer() {
 
 function resumeGameAudioAfterTrailer() {
   bgm.setSuspended(false);
-  bgm.setSoundEnabled(soundOn);
-  sfx.setSoundEnabled(soundOn);
-  if (soundOn && currentPage() >= 135 && currentPage() <= 143) sfx.startBirds();
+  syncAudioState();
 }
 
 function launchTrailer(startNow = false) {
@@ -406,6 +406,7 @@ function launchTrailer(startNow = false) {
   openTrailerPreview({
     host: stage,
     startNow,
+    bgmEnabled: () => soundOn && audioMode !== 'no_bgm',
     pauseGameAudio: pauseGameAudioForTrailer,
     resumeGameAudio: resumeGameAudioAfterTrailer,
   });
@@ -567,64 +568,117 @@ function bootTelegram() {
   document.querySelector('script[src*="telegram-web-app"]')?.addEventListener('load', start, { once: true });
 }
 
-function paintPapaToggle() {
-  papaToggle.textContent = papaVoiceOn ? '🎙️' : '🤫';
-  papaToggle.setAttribute('aria-pressed', String(papaVoiceOn));
-  papaToggle.setAttribute('aria-label', papaVoiceOn ? 'Озвучка Папы включена' : 'Озвучка Папы выключена');
+const AUDIO_MODE_META = {
+  all: {
+    icon: '🎙️',
+    slashed: false,
+    pressed: true,
+    label: 'Звук: музыка и озвучка Папы включены',
+    toast: 'Музыка и голос включены',
+  },
+  no_bgm: {
+    icon: '🎵',
+    slashed: true,
+    pressed: false,
+    label: 'Музыка выключена (озвучка и эффекты работают)',
+    toast: 'Только без музыки',
+  },
+  no_voice: {
+    icon: '🤫',
+    slashed: false,
+    pressed: false,
+    label: 'Озвучка Папы выключена (музыка и эффекты работают)',
+    toast: 'Без озвучки Папы',
+  },
+};
+
+const audioModeToast = document.createElement('div');
+audioModeToast.className = 'audio-mode-toast';
+audioModeToast.setAttribute('role', 'status');
+audioModeToast.setAttribute('aria-live', 'polite');
+stage.append(audioModeToast);
+
+function showAudioModeToast(mode = audioMode) {
+  const meta = AUDIO_MODE_META[mode] || AUDIO_MODE_META.all;
+  audioModeToast.textContent = meta.toast;
+  audioModeToast.classList.add('is-visible');
+  if (audioToastTimer) window.clearTimeout(audioToastTimer);
+  audioToastTimer = window.setTimeout(() => {
+    audioModeToast.classList.remove('is-visible');
+    audioToastTimer = 0;
+  }, 1200);
 }
 
-function syncPapaVoice() {
-  voice.setSoundEnabled(soundOn && papaVoiceOn);
-  if (!papaVoiceOn || !soundOn) {
+function paintPapaToggle() {
+  const meta = AUDIO_MODE_META[audioMode] || AUDIO_MODE_META.all;
+  papaToggle.textContent = meta.icon;
+  papaToggle.dataset.mode = audioMode;
+  papaToggle.classList.toggle('is-slashed', meta.slashed);
+  papaToggle.setAttribute('aria-pressed', String(meta.pressed));
+  papaToggle.setAttribute('aria-label', meta.label);
+}
+
+function syncAudioState() {
+  const effectiveBgmOn = soundOn && audioMode !== 'no_bgm';
+  const effectiveVoiceOn = soundOn && audioMode !== 'no_voice';
+  const effectiveSfxOn = soundOn;
+
+  speech.enabled = NARRATION_ENABLED && effectiveVoiceOn;
+  bgm.setSoundEnabled(effectiveBgmOn);
+  sfx.setSoundEnabled(effectiveSfxOn);
+  voice.setSoundEnabled(effectiveVoiceOn);
+
+  if (!effectiveVoiceOn) {
+    speech.cancel();
     voice.stop();
     bgm.setDucking(false);
+  }
+  if (!effectiveSfxOn) {
+    sfx.stopBirds();
+  } else if (!isTrailerOpen() && currentPage() >= 135 && currentPage() <= 143) {
+    sfx.startBirds();
   }
 }
 
 voiceReplay.addEventListener('click', () => {
+  if (!soundOn) return;
+  if (audioMode === 'no_voice') {
+    audioMode = 'all';
+    paintPapaToggle();
+    showAudioModeToast();
+    syncAudioState();
+  }
   audio.unlock();
   bgm.unlock();
   voice.unlock();
   sfx.unlock();
-  if (!soundOn) return;
-  if (!papaVoiceOn) {
-    papaVoiceOn = true;
-    paintPapaToggle();
-    syncPapaVoice();
-  }
   voice.replay();
 });
 
 papaToggle.addEventListener('click', () => {
-  papaVoiceOn = !papaVoiceOn;
+  const nextIndex = (AUDIO_MODES.indexOf(audioMode) + 1) % AUDIO_MODES.length;
+  audioMode = AUDIO_MODES[nextIndex];
   paintPapaToggle();
+  showAudioModeToast();
+  syncAudioState();
   audio.unlock();
   bgm.unlock();
   voice.unlock();
   sfx.unlock();
-  syncPapaVoice();
 });
 
 voiceToggle.addEventListener('click', () => {
   soundOn = !soundOn;
-  speech.enabled = NARRATION_ENABLED && soundOn;
   voiceToggle.textContent = soundOn ? '🔊' : '🔇';
   voiceToggle.setAttribute('aria-pressed', String(soundOn));
   voiceToggle.setAttribute('aria-label', soundOn ? 'Звук сказки включён' : 'Звук сказки выключен');
-  bgm.setSoundEnabled(soundOn);
-  sfx.setSoundEnabled(soundOn);
-  syncPapaVoice();
-  if (!soundOn) {
-    speech.cancel();
-    sfx.stopBirds();
-    bgm.setDucking(false);
-  } else {
+  syncAudioState();
+  if (soundOn) {
     audio.unlock();
     bgm.unlock();
     voice.unlock();
     sfx.unlock();
     audio.play('click');
-    if (currentPage() >= 135 && currentPage() <= 143) sfx.startBirds();
   }
 });
 
@@ -718,6 +772,8 @@ document.addEventListener('gesturestart', (event) => {
 }, { passive: false });
 
 bootTelegram();
+paintPapaToggle();
+syncAudioState();
 renderDev();
 speech.cancel();
 goto('c0');

@@ -1585,6 +1585,47 @@ button:focus-visible {
 
 #papa-toggle {
   bottom: calc(44px + var(--safe-bottom));
+  overflow: hidden;
+}
+
+#papa-toggle.is-slashed::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: #b91c1c;
+  box-shadow: 0 0 0 1px rgba(255, 244, 214, 0.85);
+  transform: translate(-50%, -50%) rotate(-45deg);
+  pointer-events: none;
+}
+
+.audio-mode-toast {
+  position: absolute;
+  left: 50%;
+  top: calc(14px + var(--safe-top));
+  z-index: 30;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 212, 138, 0.48);
+  background: rgba(7, 11, 30, 0.84);
+  color: #fff6e4;
+  font: 700 0.82rem/1.2 Nunito, sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transform: translate(-50%, -6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.audio-mode-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 #ui-toggle {

@@ -14,6 +14,7 @@ type TrailerOptions = {
   host: HTMLElement;
   startNow?: boolean;
   soundEnabled?: () => boolean;
+  bgmEnabled?: () => boolean;
   pauseGameAudio?: () => void;
   resumeGameAudio?: () => void;
 };
@@ -28,8 +29,8 @@ const BGM_SRC: Record<string, string> = {
 
 const BIRDS_SRC = '/assets/audio/sfx/sfx_birds.mp3';
 const LIVE_SFX = new Set(['sfx_roar', 'sfx_staff', 'sfx_kiss', 'sfx_sword', 'sfx_chain']);
-const BGM_VOLUME = 0.34;
-const BGM_DUCK = 0.12;
+const BGM_VOLUME = 0.17;
+const BGM_DUCK = 0.06;
 const LIVE_SFX_VOLUME = 0.78;
 const CLIP_VOLUME = 0.92;
 const BIRDS_VOLUME = 0.22;
@@ -81,6 +82,11 @@ function clearTimers() {
 
 function soundOn() {
   return optionsRef?.soundEnabled ? optionsRef.soundEnabled() : true;
+}
+
+function bgmOn() {
+  if (!soundOn()) return false;
+  return optionsRef?.bgmEnabled ? optionsRef.bgmEnabled() : true;
 }
 
 function resetHostScroll() {
@@ -276,7 +282,7 @@ function unlockTrailerAudio() {
 }
 
 function setBgmVolume() {
-  const enabled = soundOn();
+  const enabled = bgmOn();
   const target = !enabled ? 0 : ducked ? BGM_DUCK : BGM_VOLUME;
   if (bgmAudio) {
     bgmAudio.muted = !enabled;
@@ -305,7 +311,7 @@ function startOpeningBgm(token: number) {
   }
   currentBgm = name;
   ducked = false;
-  const enabled = soundOn();
+  const enabled = bgmOn();
   audio.muted = !enabled;
   if (!bgmUsingGain) audio.volume = enabled ? BGM_VOLUME : 0;
   if (bgmGain && trailerCtx && bgmUsingGain) {
@@ -314,14 +320,14 @@ function startOpeningBgm(token: number) {
     bgmGain.gain.setValueAtTime(enabled ? BGM_VOLUME : 0, now);
   }
   // Always call play() inside user gesture to unlock the reusable BGM element on iOS,
-  // even when muted (audio.muted = true guarantees silence on iOS).
+  // even when muted (audio.muted = true + gain 0 guarantees silence on iOS).
   audio.play()
     .then(() => {
       if (token !== playToken || !root || currentBgm !== name) {
         stopBgm();
         return;
       }
-      if (!soundOn()) {
+      if (!bgmOn()) {
         audio.muted = true;
         audio.pause();
       }
@@ -342,7 +348,7 @@ async function playBgm(name: TrailerBgm | undefined, token: number) {
   const src = BGM_SRC[name];
   if (!src) return;
   const audio = ensureBgmAudio(src);
-  const enabled = soundOn();
+  const enabled = bgmOn();
 
   if (currentBgm === name && bgmCurrentSrc === src) {
     setBgmVolume();

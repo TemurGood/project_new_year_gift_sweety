@@ -1,5 +1,5 @@
-const BASE_VOLUME = 0.28;
-const DUCK_VOLUME = 0.11;
+const BASE_VOLUME = 0.14;
+const DUCK_VOLUME = 0.055;
 const FADE_MS = 1200;
 const DUCK_MS = 280;
 
@@ -70,6 +70,10 @@ function makePlayer(url) {
 export function createBgmManager() {
   const urls = {};
   const players = {};
+  const gains = {};
+  const levels = {};
+  let bgmCtx = null;
+  let iosPrimed = false;
   let ready = false;
   let unlocked = false;
   let soundOn = true;
@@ -93,13 +97,75 @@ export function createBgmManager() {
     return ducked ? DUCK_VOLUME : BASE_VOLUME;
   }
 
-  function fadeVolume(audio, to, ms, isActive) {
+  function ensureAudioContext() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!bgmCtx) bgmCtx = new AudioCtx();
+    if (bgmCtx.state === 'suspended') bgmCtx.resume().catch(() => {});
+    if (!iosPrimed) {
+      iosPrimed = true;
+      try {
+        const silent = bgmCtx.createBuffer(1, 1, 22050);
+        const src = bgmCtx.createBufferSource();
+        src.buffer = silent;
+        src.connect(bgmCtx.destination);
+        src.start(0);
+      } catch {
+        // Ignore before user gesture settles.
+      }
+    }
+    return bgmCtx;
+  }
+
+  function attachGain(track, audio) {
+    if (!audio || gains[track]) return gains[track] || null;
+    const ctx = ensureAudioContext();
+    if (!ctx) return null;
+    try {
+      const source = ctx.createMediaElementSource(audio);
+      const gain = ctx.createGain();
+      const initial = levels[track] ?? 0;
+      gain.gain.value = initial;
+      source.connect(gain);
+      gain.connect(ctx.destination);
+      audio.volume = 1;
+      gains[track] = gain;
+      return gain;
+    } catch {
+      return null;
+    }
+  }
+
+  function setTrackLevel(track, value) {
+    const clamped = Math.max(0, Math.min(1, value));
+    levels[track] = clamped;
+    const gain = gains[track];
+    if (gain && bgmCtx) {
+      const now = bgmCtx.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(clamped, now);
+      return;
+    }
+    const audio = players[track];
+    if (audio) audio.volume = clamped;
+  }
+
+  function haltAllPlayers() {
+    Object.entries(players).forEach(([track, audio]) => {
+      audio.pause();
+      audio.muted = true;
+      setTrackLevel(track, 0);
+    });
+  }
+
+  function fadeVolume(track, to, ms, isActive) {
     return new Promise((resolve) => {
+      const audio = players[track];
       if (!audio) {
         resolve();
         return;
       }
-      const from = audio.volume;
+      const from = levels[track] ?? (gains[track] ? gains[track].gain.value : audio.volume);
       const started = performance.now();
       const step = (now) => {
         if (!isActive()) {
@@ -107,7 +173,7 @@ export function createBgmManager() {
           return;
         }
         const t = Math.min(1, (now - started) / Math.max(1, ms));
-        audio.volume = Math.max(0, Math.min(1, from + (to - from) * t));
+        setTrackLevel(track, from + (to - from) * t);
         if (t < 1) requestAnimationFrame(step);
         else resolve();
       };
@@ -127,20 +193,26 @@ export function createBgmManager() {
 
   async function ensurePlayer(track) {
     if (!track || !urls[track]) return null;
-    if (!players[track]) players[track] = makePlayer(urls[track]);
+    if (!players[track]) {
+      players[track] = makePlayer(urls[track]);
+      levels[track] = 0;
+    }
+    attachGain(track, players[track]);
     return players[track];
   }
 
   async function stopPlayback() {
     const token = ++fadeToken;
     volumeToken += 1;
-    const outgoing = currentTrack ? players[currentTrack] : null;
+    const outgoingName = currentTrack;
+    const outgoing = outgoingName ? players[outgoingName] : null;
     currentTrack = null;
     if (!outgoing) return;
-    await fadeVolume(outgoing, 0, FADE_MS, () => token === fadeToken);
+    await fadeVolume(outgoingName, 0, FADE_MS, () => token === fadeToken);
     if (token !== fadeToken) return;
     outgoing.pause();
     outgoing.currentTime = 0;
+    outgoing.muted = true;
   }
 
   async function playTrack(track) {
@@ -148,13 +220,21 @@ export function createBgmManager() {
       await stopPlayback();
       return;
     }
+    if (!canPlay()) {
+      fadeToken += 1;
+      volumeToken += 1;
+      haltAllPlayers();
+      return;
+    }
     const next = resolvePlayable(track);
     if (!next) return;
+    ensureAudioContext();
     if (currentTrack === next && players[next] && !players[next].paused) {
       fadeToken += 1;
       const token = ++volumeToken;
+      attachGain(next, players[next]);
       players[next].muted = !canPlay();
-      await fadeVolume(players[next], targetVolume(), DUCK_MS, () => token === volumeToken);
+      await fadeVolume(next, targetVolume(), DUCK_MS, () => token === volumeToken);
       if (token === volumeToken) players[next].muted = !canPlay();
       return;
     }
@@ -165,37 +245,41 @@ export function createBgmManager() {
     const outgoingName = currentTrack;
     const outgoing = outgoingName ? players[outgoingName] : null;
     currentTrack = next;
-    if (!canRun()) {
+    if (!canPlay()) {
       incoming.pause();
-      incoming.volume = 0;
+      setTrackLevel(next, 0);
       incoming.muted = true;
-      outgoing?.pause();
-      if (outgoing) outgoing.muted = true;
+      if (outgoing && outgoingName) {
+        outgoing.pause();
+        outgoing.muted = true;
+        setTrackLevel(outgoingName, 0);
+      }
       return;
     }
-    incoming.muted = !canPlay();
+    incoming.muted = false;
     try {
       await incoming.play();
     } catch {
       return;
     }
-    if (token !== fadeToken || !canRun()) {
+    if (token !== fadeToken || !canPlay()) {
       incoming.pause();
-      incoming.volume = 0;
+      setTrackLevel(next, 0);
       incoming.muted = true;
       return;
     }
-    incoming.muted = !canPlay();
-    const fades = [fadeVolume(incoming, targetVolume(), FADE_MS, () => token === fadeToken)];
-    if (outgoing && outgoing !== incoming) {
-      fades.push(fadeVolume(outgoing, 0, FADE_MS, () => token === fadeToken));
+    incoming.muted = false;
+    const fades = [fadeVolume(next, targetVolume(), FADE_MS, () => token === fadeToken)];
+    if (outgoing && outgoing !== incoming && outgoingName) {
+      fades.push(fadeVolume(outgoingName, 0, FADE_MS, () => token === fadeToken));
     }
     await Promise.all(fades);
     if (token !== fadeToken) return;
-    if (outgoing && outgoing !== incoming) {
+    if (outgoing && outgoing !== incoming && outgoingName) {
       outgoing.pause();
       outgoing.currentTime = 0;
       outgoing.muted = true;
+      setTrackLevel(outgoingName, 0);
     }
   }
 
@@ -204,28 +288,15 @@ export function createBgmManager() {
       urls[name] = await resolveTrackUrl(name);
     }));
     ready = true;
-    if (canRun()) await playTrack(preferredTrack(currentPage));
+    if (canPlay()) await playTrack(preferredTrack(currentPage));
   }
 
   async function syncPlayback() {
     if (!ready) return;
-    if (!canRun()) {
+    if (!canPlay()) {
       fadeToken += 1;
       volumeToken += 1;
-      Object.values(players).forEach((audio) => {
-        audio.pause();
-        audio.volume = 0;
-        audio.muted = true;
-      });
-      return;
-    }
-    if (!soundOn) {
-      fadeToken += 1;
-      volumeToken += 1;
-      Object.values(players).forEach((audio) => {
-        audio.volume = 0;
-        audio.muted = true;
-      });
+      haltAllPlayers();
       return;
     }
     await playTrack(preferredTrack(currentPage));
@@ -235,11 +306,15 @@ export function createBgmManager() {
     boot,
     unlock() {
       unlocked = true;
+      ensureAudioContext();
+      Object.entries(players).forEach(([track, audio]) => {
+        attachGain(track, audio);
+      });
       syncPlayback();
     },
     setPage(page) {
       currentPage = Math.max(0, Number(page) || 0);
-      if (canRun()) playTrack(preferredTrack(currentPage));
+      if (canPlay()) playTrack(preferredTrack(currentPage));
     },
     setSoundEnabled(enabled) {
       soundOn = Boolean(enabled);
@@ -252,21 +327,16 @@ export function createBgmManager() {
       if (suspended) {
         fadeToken += 1;
         volumeToken += 1;
-        Object.values(players).forEach((audio) => {
-          audio.pause();
-          audio.volume = 0;
-          audio.muted = true;
-        });
+        haltAllPlayers();
         return;
       }
       syncPlayback();
     },
     duck(active) {
       ducked = Boolean(active);
-      const audio = currentTrack ? players[currentTrack] : null;
-      if (!audio || !canPlay()) return;
+      if (!currentTrack || !players[currentTrack] || !canPlay()) return;
       const token = ++volumeToken;
-      fadeVolume(audio, targetVolume(), DUCK_MS, () => token === volumeToken);
+      fadeVolume(currentTrack, targetVolume(), DUCK_MS, () => token === volumeToken);
     },
     setDucking(active) {
       api.duck(active);
@@ -275,8 +345,8 @@ export function createBgmManager() {
       return currentTrack;
     },
     get volume() {
-      const audio = currentTrack ? players[currentTrack] : null;
-      return audio ? audio.volume : 0;
+      if (!currentTrack) return 0;
+      return levels[currentTrack] ?? 0;
     },
     get paused() {
       const audio = currentTrack ? players[currentTrack] : null;
