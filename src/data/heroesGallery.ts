@@ -75,7 +75,7 @@ export const HEROES_GALLERY: HeroCard[] = [
   {
     id: 'baxtiyor',
     name: 'Бахтиёр',
-    title: 'Генерал Богатого Королевства',
+    title: 'Почча-Генерал Богатого Королевства',
     src: '/assets/sprites/char_baxtiyor_general.png',
   },
   {
