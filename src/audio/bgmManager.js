@@ -27,37 +27,6 @@ function preferredTrack(page) {
   return 'bgm_adventure';
 }
 
-function looksLikeAudio(type, bytes) {
-  const mime = String(type || '').toLowerCase();
-  if (mime.includes('text/html') || mime.includes('application/json')) return false;
-  if (mime.includes('audio') || mime.includes('mpeg') || mime.includes('ogg') || mime.includes('octet-stream')) {
-    return true;
-  }
-  if (!bytes?.length) return false;
-  const id3 = bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33;
-  const frame = bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0;
-  return id3 || frame;
-}
-
-async function fileExists(url) {
-  try {
-    const probe = await fetch(url, { method: 'GET', headers: { Range: 'bytes=0-15' }, cache: 'no-store' });
-    if (!probe.ok && probe.status !== 206) return false;
-    const bytes = new Uint8Array(await probe.arrayBuffer());
-    return looksLikeAudio(probe.headers.get('content-type'), bytes);
-  } catch {
-    return false;
-  }
-}
-
-async function resolveTrackUrl(name) {
-  const candidates = [`/assets/audio/bgm/${name}.mp3`, `/assets/audio/${name}.mp3`];
-  for (const url of candidates) {
-    if (await fileExists(url)) return url;
-  }
-  return null;
-}
-
 function makePlayer(url) {
   const audio = new Audio(url);
   audio.loop = true;
@@ -68,18 +37,19 @@ function makePlayer(url) {
 }
 
 export function createBgmManager() {
-  const urls = {};
+  const urls = Object.fromEntries(TRACKS.map((name) => [name, `/assets/audio/bgm/${name}.mp3`]));
   const players = {};
   const gains = {};
   const levels = {};
   let bgmCtx = null;
   let iosPrimed = false;
-  let ready = false;
+  let ready = true;
   let unlocked = false;
   let soundOn = true;
   let suspended = false;
   let ducked = false;
   let currentTrack = null;
+  let startingTrack = null;
   let currentPage = 1;
   let fadeToken = 0;
   let volumeToken = 0;
@@ -151,6 +121,7 @@ export function createBgmManager() {
   }
 
   function haltAllPlayers() {
+    startingTrack = null;
     Object.entries(players).forEach(([track, audio]) => {
       audio.pause();
       audio.muted = true;
@@ -191,7 +162,7 @@ export function createBgmManager() {
     return TRACKS.find((name) => urls[name]) || null;
   }
 
-  async function ensurePlayer(track) {
+  function ensurePlayer(track) {
     if (!track || !urls[track]) return null;
     if (!players[track]) {
       players[track] = makePlayer(urls[track]);
@@ -204,6 +175,7 @@ export function createBgmManager() {
   async function stopPlayback() {
     const token = ++fadeToken;
     volumeToken += 1;
+    startingTrack = null;
     const outgoingName = currentTrack;
     const outgoing = outgoingName ? players[outgoingName] : null;
     currentTrack = null;
@@ -229,23 +201,28 @@ export function createBgmManager() {
     const next = resolvePlayable(track);
     if (!next) return;
     ensureAudioContext();
-    if (currentTrack === next && players[next] && !players[next].paused) {
-      fadeToken += 1;
-      const token = ++volumeToken;
-      attachGain(next, players[next]);
-      players[next].muted = !canPlay();
-      await fadeVolume(next, targetVolume(), DUCK_MS, () => token === volumeToken);
-      if (token === volumeToken) players[next].muted = !canPlay();
-      return;
+    if (currentTrack === next && players[next]) {
+      if (startingTrack === next) return;
+      if (!players[next].paused) {
+        fadeToken += 1;
+        const token = ++volumeToken;
+        attachGain(next, players[next]);
+        players[next].muted = !canPlay();
+        await fadeVolume(next, targetVolume(), DUCK_MS, () => token === volumeToken);
+        if (token === volumeToken) players[next].muted = !canPlay();
+        return;
+      }
     }
     const token = ++fadeToken;
-    volumeToken += 1;
-    const incoming = await ensurePlayer(next);
-    if (!incoming || token !== fadeToken) return;
+    const volToken = ++volumeToken;
+    const incoming = ensurePlayer(next);
+    if (!incoming) return;
     const outgoingName = currentTrack;
     const outgoing = outgoingName ? players[outgoingName] : null;
     currentTrack = next;
+    startingTrack = next;
     if (!canPlay()) {
+      startingTrack = null;
       incoming.pause();
       setTrackLevel(next, 0);
       incoming.muted = true;
@@ -260,20 +237,29 @@ export function createBgmManager() {
     try {
       await incoming.play();
     } catch {
+      if (startingTrack === next) startingTrack = null;
+      if (currentTrack === next && incoming.paused) currentTrack = null;
       return;
     }
-    if (token !== fadeToken || !canPlay()) {
+    if (startingTrack === next) startingTrack = null;
+    if (!canPlay() || currentTrack !== next) {
       incoming.pause();
       setTrackLevel(next, 0);
       incoming.muted = true;
       return;
     }
+    if (token !== fadeToken) return;
     incoming.muted = false;
-    const fades = [fadeVolume(next, targetVolume(), FADE_MS, () => token === fadeToken)];
-    if (outgoing && outgoing !== incoming && outgoingName) {
-      fades.push(fadeVolume(outgoingName, 0, FADE_MS, () => token === fadeToken));
-    }
-    await Promise.all(fades);
+    const incomingFade = fadeVolume(
+      next,
+      targetVolume(),
+      FADE_MS,
+      () => token === fadeToken && volToken === volumeToken,
+    );
+    const outgoingFade = outgoing && outgoing !== incoming && outgoingName
+      ? fadeVolume(outgoingName, 0, FADE_MS, () => token === fadeToken)
+      : Promise.resolve();
+    await Promise.all([incomingFade, outgoingFade]);
     if (token !== fadeToken) return;
     if (outgoing && outgoing !== incoming && outgoingName) {
       outgoing.pause();
@@ -284,9 +270,6 @@ export function createBgmManager() {
   }
 
   async function boot() {
-    await Promise.all(TRACKS.map(async (name) => {
-      urls[name] = await resolveTrackUrl(name);
-    }));
     ready = true;
     if (canPlay()) await playTrack(preferredTrack(currentPage));
   }
@@ -334,7 +317,7 @@ export function createBgmManager() {
     },
     duck(active) {
       ducked = Boolean(active);
-      if (!currentTrack || !players[currentTrack] || !canPlay()) return;
+      if (!currentTrack || !players[currentTrack] || !canPlay() || startingTrack === currentTrack) return;
       const token = ++volumeToken;
       fadeVolume(currentTrack, targetVolume(), DUCK_MS, () => token === volumeToken);
     },
